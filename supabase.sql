@@ -18,7 +18,9 @@ grant insert on public.precios to anon;
 drop policy if exists "insertar anonimo" on public.precios;
 create policy "insertar anonimo" on public.precios for insert to anon with check (true);
 
--- Lo único que se publica: la mediana por producto y cadena, con al menos 3 tickets en 90 días.
+-- Lo único que se publica: la mediana por producto y cadena de los últimos 90 días.
+-- Puesta en marcha: hasta el 6 de enero de 2027 basta 1 ticket; después, al menos 2.
+-- (Aviso para el futuro: con mucha gente, subir a 3 o más para que un precio falso no cuente.)
 create or replace function public.medianas()
 returns table(prod text, cadena text, unidad numeric, n bigint, ultima date)
 language sql security definer set search_path = public stable as $$
@@ -28,7 +30,7 @@ language sql security definer set search_path = public stable as $$
   from precios
   where semana > current_date - 90
   group by prod, cadena
-  having count(*) >= 3;
+  having count(*) >= case when current_date < date '2027-01-06' then 1 else 2 end;
 $$;
 
 revoke all on function public.medianas() from public;

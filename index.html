@@ -545,7 +545,7 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
  <p>Cada precio sale de la mejor fuente que haya, en este orden:</p>
  <p><b>1. Lo que tú cambies a mano</b> en Compra → «Ver y corregir precios».</p>
  <p><b>2. Tus tickets.</b> Sube la foto en la pestaña Compra: cada producto que reconozca pasa a tener el precio que pagaste. La foto se lee en tu móvil y no se sube a ningún sitio.</p>
- <p id="prComm"><b>3. Precios compartidos.</b> Si otras personas han subido tickets de tu misma cadena, se usa la mediana de lo que han pagado en los últimos 3 meses (solo si hay al menos 3 tickets). No se sabe quién los subió.</p>
+ <p id="prComm"><b>3. Precios compartidos.</b> Si otras personas han subido tickets de tu misma cadena, se usa la mediana de lo que han pagado en los últimos 3 meses (desde 2 tickets; durante el primer mes, desde el primero). No se sabe quién los subió.</p>
  <p><b>4. Estimaciones.</b> Si no hay nada de lo anterior, un precio puesto a mano (diciembre de 2026) y ajustado a cada cadena con el estudio de supermercados de la OCU. No se actualizan solos.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="prClose">Entendido</button></div></div></div></div>
 <div class="vp" id="legal" hidden role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="prbox lgbox">
@@ -556,7 +556,7 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
  <p><b>Tus datos son tuyos.</b> Todo se guarda solo en este navegador: no hay cuentas y las fotos de los tickets se leen en tu propio móvil.</p>
  <div class="bkx"><p><b>Guarda una copia de vez en cuando.</b> Como no hay cuentas, tus datos se pierden si borras el historial o los datos del navegador, si cambias de móvil o si usas el modo incógnito. En iPhone, además, Safari puede borrar los datos de una web que no abres en varias semanas: instalar Menudo en la pantalla de inicio lo evita.</p>
  <ol><li><b>Guardar:</b> pulsa «Guardar copia». En el móvil se abre el menú de compartir: guárdala en Drive, iCloud o Archivos, o mándatela por correo. En el ordenador va a Descargas.</li><li><b>Recuperar:</b> en el móvil nuevo, abre Menudo → «Aviso y privacidad» → «Cargar una copia» y elige ese archivo. Vuelve todo: menú, precios, congelador y tus recetas.</li></ol><p class="warn">La copia es un archivo .json pequeño. Te lo recordamos una vez al mes.</p></div>
- <div id="lgShare"><p><b>Precios compartidos (opcional).</b> Si lo activas, de cada ticket se envía solo: el producto, la cadena, el precio por kilo o unidad y la semana. Nada más: ni la foto, ni la tienda concreta, ni tu ubicación, ni nada que te identifique. Se guardan en una base de datos gratuita (Supabase) y solo se publica la mediana de cada producto cuando hay al menos 3 tickets.</p>
+ <div id="lgShare"><p><b>Precios compartidos (opcional).</b> Si lo activas, de cada ticket se envía solo: el producto, la cadena, el precio por kilo o unidad y la semana. Nada más: ni la foto, ni la tienda concreta, ni tu ubicación, ni nada que te identifique. Se guardan en una base de datos gratuita (Supabase) y solo se publica la mediana de cada producto (el precio del medio), nunca los tickets sueltos.</p>
  <label class="tgl"><input type="checkbox" id="shTgl"> Compartir de forma anónima los precios de mis tickets</label></div>
  <p><b>Supermercados.</b> Elegir tu cadena ajusta los precios a lo que suele costar allí: usamos el índice de precios de cada cadena del estudio de supermercados de la OCU de 2026, los precios compartidos de esa cadena y tus tickets. Aun así, cada tienda y cada oferta cambian: son precios aproximados. Menudo no está afiliada a ninguna cadena ni recibe nada de ellas.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="bkShare">Guardar copia</button><button class="btn" id="bkExp">Descargar archivo</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Cargar una copia<input type="file" accept="application/json,.json" id="bkImp" hidden></label><button class="btn" id="lgClose">Cerrar</button></div>
@@ -565,7 +565,7 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
 <div class="vp" id="shDlg" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="prbox">
  <h2 id="shT">¿Ayudas a mejorar los precios?</h2>
  <p>Puedes compartir los precios de este ticket para que a otras personas de tu misma cadena les salgan precios reales. Es anónimo:</p>
- <ul class="shl"><li><b>Se envía:</b> producto, cadena, precio por kilo o unidad y la semana.</li><li><b>No se envía:</b> la foto, la tienda, tu ubicación ni nada que te identifique.</li><li>Solo se muestra la mediana cuando hay al menos 3 tickets.</li></ul>
+ <ul class="shl"><li><b>Se envía:</b> producto, cadena, precio por kilo o unidad y la semana.</li><li><b>No se envía:</b> la foto, la tienda, tu ubicación ni nada que te identifique.</li><li>Solo se publica la mediana de cada producto, nunca tu ticket suelto.</li></ul>
  <p class="warn">Lo puedes cambiar cuando quieras en «Aviso y privacidad».</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="shYes">Sí, compartir</button><button class="btn" id="shNo">No, gracias</button></div></div></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>

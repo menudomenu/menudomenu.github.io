@@ -1,7 +1,7 @@
-/* Configuración de Menudo.
-   Para activar los precios compartidos, pega aquí la URL y la clave pública (anon) de tu proyecto de Supabase.
-   Si se quedan vacías, la app funciona igual pero sin precios compartidos. */
+/* Configuración de Menudo: precios compartidos con Supabase.
+   Esta clave es "publishable": está pensada para ir dentro de la web y solo permite
+   lo que deja la base de datos (añadir precios y leer medianas). Nunca pongas aquí la clave secret. */
 window.MENUDO_CFG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://cokiminkczwyzckwymai.supabase.co",
+  supabaseKey: "sb_publishable_ppxoNoREH_kTvZ6En7_YqA_Lze-2ACN"
 };
