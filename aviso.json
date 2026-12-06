@@ -1,0 +1,7 @@
+{
+  "activo": false,
+  "id": "1",
+  "texto": "El sábado de 10:00 a 11:00 Menudo estará en mantenimiento. Por si acaso, guarda una copia de tus datos.",
+  "copia": true,
+  "hasta": "2026-12-31T23:59"
+}

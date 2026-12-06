@@ -25,3 +25,9 @@ Si `config.js` está vacío, la app funciona igual sin precios compartidos.
 
 ## Recetas de temporada
 `temporada.json` se descarga cada vez que abres la app. Para las novedades del mes o del trimestre basta con reemplazar ese archivo: no hace falta tocar nada más.
+
+## Aviso para todos los usuarios (mantenimiento, novedades)
+Edita `aviso.json` en GitHub (lápiz → Commit changes): pon `"activo": true`, escribe el `texto` y, si quieres que aparezca el botón de copia, `"copia": true`. Cambia `"id"` cada vez que pongas un aviso nuevo. Se quita poniendo `"activo": false` o cuando pasa la fecha `"hasta"`.
+
+## ¿Se borran los datos al actualizar?
+No. Los datos viven en el navegador de cada persona, ligados a la dirección `menudomenu.github.io`. Subir archivos nuevos a GitHub cambia la app, no los datos. Solo se perderían si cambia la dirección (por ejemplo, al pasar a un dominio propio): para eso está «Guardar copia» y el aviso.
