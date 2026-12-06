@@ -2084,9 +2084,9 @@ function vToggle(){if(!V)return;if(!V.play&&V.i===V.r.steps.length-1&&V.el>=vDur
 
 /* ---- temporizadores ---- */
 const TM=[];
-function startTimer(min,lbl){const t={lbl,end:Date.now()+min*60000,id:Date.now()};TM.push(t);drawTimers()}
+function startTimer(min,lbl){try{unlockAudio()}catch(e){}const t={lbl,end:Date.now()+min*60000,id:Date.now(),lb:0};TM.push(t);drawTimers()}
 function drawTimers(){const el=$("#timers");el.innerHTML=TM.map(t=>{const ms=Math.max(0,t.end-Date.now()),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return`<div class="tmr${ms===0?" ring":""}"><span><small>${esc(t.lbl)}</small><b class="num">${ms===0?"¡Listo!":`${m}:${String(s).padStart(2,"0")}`}</b></span><button data-tmx="${t.id}" aria-label="Quitar temporizador">×</button></div>`}).join("");el.hidden=!TM.length}
-setInterval(()=>{if(!TM.length)return;TM.forEach(t=>{if(!t.rung&&Date.now()>=t.end){t.rung=1;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{beep()}catch(e){}}});drawTimers()},1000);
+setInterval(()=>{if(!TM.length)return;TM.forEach(t=>{const now=Date.now();if(now>=t.end&&now-t.end<90000&&now-(t.lb||0)>=4000){t.lb=now;t.rung=1;try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}try{beep()}catch(e){}if(!t.nt){t.nt=1;try{if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("⏱ "+t.lbl,{body:"¡Tiempo!"})}catch(e){}}}});drawTimers()},1000);
 
 /* ================= CONGELADOR, SEMANAS Y RECETAS NUEVAS ================= */
 const STEAK=`<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#f3ede2"/>${PC.steak(RNG(5),40,40,1.1,-15)}</svg>`;
@@ -2405,7 +2405,8 @@ SEASSET=new Set(seasIds());renderTemp();loadTemp();
 
 /* ================= MODO COCINAR ================= */
 let CK=null,WL=null,ACX=null;
-function beep(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const t0=ACX.currentTime;for(let k=0;k<3;k++){const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;o.connect(g);g.connect(ACX.destination);g.gain.setValueAtTime(.0001,t0+k*.45);g.gain.exponentialRampToValueAtTime(.35,t0+k*.45+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+k*.45+.3);o.start(t0+k*.45);o.stop(t0+k*.45+.32)}}catch(e){}}
+function unlockAudio(){ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==="suspended")ACX.resume();const o=ACX.createOscillator(),g=ACX.createGain();g.gain.value=.0001;o.connect(g);g.connect(ACX.destination);o.start();o.stop(ACX.currentTime+.05);try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+function beep(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==="suspended")ACX.resume();const t0=ACX.currentTime;for(let k=0;k<3;k++){const o=ACX.createOscillator(),g=ACX.createGain();o.type='square';o.frequency.value=k%2?988:784;o.connect(g);g.connect(ACX.destination);g.gain.setValueAtTime(.0001,t0+k*.45);g.gain.exponentialRampToValueAtTime(.5,t0+k*.45+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+k*.45+.3);o.start(t0+k*.45);o.stop(t0+k*.45+.32)}}catch(e){}}
 async function wakeOn(){try{if("wakeLock" in navigator)WL=await navigator.wakeLock.request("screen")}catch(e){}}
 function wakeOff(){try{WL&&WL.release()}catch(e){}WL=null}
 document.addEventListener("visibilitychange",()=>{if(CK&&document.visibilityState==="visible")wakeOn()});
