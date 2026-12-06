@@ -15,3 +15,10 @@ y los tickets se leen en su propio móvil con Tesseract.js (se descarga gratis d
 
 ## Publicar cambios
 Sube el nuevo index.html y cambia en sw.js `menudo-v1` por `menudo-v2` (y así cada vez), para que los móviles cojan la versión nueva.
+
+## Precios compartidos (opcional)
+1. Crea un proyecto gratis en https://supabase.com (no pide tarjeta).
+2. En SQL Editor pega el contenido de `supabase.sql` y pulsa Run.
+3. En Project Settings → API copia la "Project URL" y la clave "anon public".
+4. Pégalas en `config.js`. La clave anon es pública por diseño: solo permite añadir precios y leer medianas.
+Si `config.js` está vacío, la app funciona igual sin precios compartidos.
