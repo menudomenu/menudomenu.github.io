@@ -1,60 +1,734 @@
 {
-  "version": "2026-12-a",
-  "titulo": "Novedades de invierno",
-  "nota": "Este mes: calabaza, alcachofa, coliflor y naranja. Cuatro recetas nuevas, todas en menos de 30 minutos de trabajo.",
-  "ingredientes": {
-    "calabaza": ["Calabaza", "Fruta y verdura", "g", 26, 1, 6.5, 0.1, "", "v"],
-    "alcachofa": ["Corazones de alcachofa (bote)", "Conservas", "g", 35, 2.5, 5, 0.2, "", "v"],
-    "coliflor": ["Coliflor", "Fruta y verdura", "g", 25, 2, 4, 0.3, "", "v"],
-    "naranja": ["Naranjas", "Fruta y verdura", "g", 45, 0.9, 10, 0.2, "", "v"],
-    "aceitunas": ["Aceitunas negras", "Conservas", "g", 150, 1, 3, 15, "", "v"],
-    "puerro": ["Puerro", "Fruta y verdura", "g", 30, 1.5, 6, 0.3, "", "v"]
-  },
-  "precios": {
-    "calabaza": [1000, 1.6], "alcachofa": [390, 2.2], "coliflor": [700, 1.9],
-    "naranja": [2000, 2.5], "aceitunas": [200, 1.1], "puerro": [600, 1.5]
-  },
-  "dibujos": {
-    "calabaza": ["carC", 12, 1.3], "alcachofa": ["zuc", 8, 1.1], "coliflor": ["broc", 7, 1.1],
-    "naranja": ["lemon", 2, 1.1], "aceitunas": ["bean", 12, 1], "puerro": ["cuc", 6, 1]
-  },
-  "nombres": {"calabaza": "Calabaza", "alcachofa": "Alcachofas", "coliflor": "Coliflor", "naranja": "Naranjas", "aceitunas": "Aceitunas", "puerro": "Puerro"},
-  "recetas": [
-    {"n": "Crema de calabaza con picatostes", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego", "batidora"], "tags": "lig inv vege", "keep": true, "L": "soup:#e8892e",
-     "ing": {"calabaza": 250, "zanahoria": 50, "puerro": 40, "patata": 60, "caldo": 250, "aceite": 10, "pan_bar": 25, "q_batido": 30, "sal": 1, "pimienta": 0.2},
-     "steps": [
-      "cortar|calabaza,zanahoria,puerro,patata|6|Pela la calabaza y córtala en dados con la zanahoria y la patata. El puerro, en rodajas.",
-      "sofreir|puerro|4|Pocha el puerro con la mitad del aceite 4 min a fuego medio.",
-      "hervir|calabaza,zanahoria,patata,caldo,sal|20|Añade el resto de verdura y el caldo justo para cubrir. 20 min a fuego medio, hasta que todo esté blando.",
-      "triturar|calabaza,q_batido|3|Tritura con el queso batido hasta que quede fina. Si está espesa, añade un poco de caldo.",
-      "tostar|pan_bar|4|Corta el pan en dados y dóralos en una sartén con el resto del aceite: son los picatostes.",
-      "emplatar|pan_bar,pimienta|1|Sirve con los picatostes y un poco de pimienta."],
-     "tip": "Se congela muy bien sin los picatostes: haz el doble y guárdala en raciones."},
-    {"n": "Alcachofas salteadas con jamón y huevo", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "med lig inv", "keep": false, "L": "skillet:#c9b06a",
-     "ing": {"alcachofa": 180, "jamon": 30, "ajo": 3, "huevo": 1, "aceite": 10, "cilantro": 3, "pan_bar": 40, "sal": 0.5},
-     "steps": [
-      "cortar|alcachofa,jamon,ajo|3|Escurre las alcachofas y pártelas por la mitad. Jamón en tiras y ajo laminado.",
-      "sofreir|ajo,jamon|2|Dora el ajo y el jamón en el aceite 2 min.",
-      "saltear|alcachofa|5|Añade las alcachofas, cara cortada abajo, y déjalas 4-5 min hasta que se doren.",
-      "plancha|huevo|3|Haz hueco en la sartén y cuaja el huevo, tapado, 3 min.",
-      "emplatar|cilantro,pan_bar|1|Perejil picado por encima y pan para mojar la yema."],
-     "tip": "Con alcachofas frescas: quita las hojas duras, frota con limón y cuécelas 15 min antes de saltear."},
-    {"n": "Coliflor al ajoarriero con patata", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "eco lig vege inv", "keep": true, "L": "plate",
-     "ing": {"coliflor": 300, "patata": 150, "huevo": 1, "ajo": 4, "pim_dulce": 1.5, "vinagre": 5, "aceite": 15, "sal": 1},
-     "steps": [
-      "cortar|coliflor,patata,ajo|5|Separa la coliflor en ramilletes, la patata en trozos y el ajo en láminas.",
-      "hervir|coliflor,patata,huevo,sal|12|Cuécelo todo junto en agua con sal 10-12 min. Escurre y pela el huevo.",
-      "sofreir|ajo|2|Dora el ajo en el aceite a fuego suave.",
-      "sofreir|pim_dulce,vinagre|1|Fuera del fuego añade el pimentón y el vinagre: chisporrotea, es normal.",
-      "emplatar|coliflor,patata,huevo|1|Riega la coliflor y la patata con el ajoarriero y pon el huevo en cuartos."],
-     "tip": "Un chorrito del agua de cocer la coliflor en el sofrito hace que la salsa ligue mejor."},
-    {"n": "Remojón granadino de naranja y bacalao", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "med inv", "keep": false, "L": "plate",
-     "ing": {"naranja": 250, "bacalao": 100, "cebolla": 30, "aceitunas": 25, "huevo": 1, "aceite": 12, "sal": 0.3},
-     "steps": [
-      "hervir|huevo|10|Cuece el huevo 10 min y enfríalo.",
-      "hervir|bacalao|3|Cuece el bacalao desalado 3 min en agua sin que llegue a hervir fuerte. Escurre y desmígalo.",
-      "cortar|naranja,cebolla|5|Pela las naranjas a lo vivo y córtalas en rodajas. Cebolla en juliana muy fina.",
-      "emplatar|naranja,bacalao,cebolla,aceitunas,huevo,aceite|2|Monta la naranja, el bacalao, la cebolla, las aceitunas y el huevo en cuartos. Aceite y una pizca de sal."],
-     "tip": "Es un plato granadino de invierno: dulce, salado y fresco a la vez."}
+ "version": "2026-12-b",
+ "ingredientes": {
+  "calabaza": [
+   "Calabaza",
+   "Fruta y verdura",
+   "g",
+   26,
+   1,
+   6.5,
+   0.1,
+   "",
+   "v"
+  ],
+  "alcachofa": [
+   "Corazones de alcachofa (bote)",
+   "Conservas",
+   "g",
+   35,
+   2.5,
+   5,
+   0.2,
+   "",
+   "v"
+  ],
+  "coliflor": [
+   "Coliflor",
+   "Fruta y verdura",
+   "g",
+   25,
+   2,
+   4,
+   0.3,
+   "",
+   "v"
+  ],
+  "naranja": [
+   "Naranjas",
+   "Fruta y verdura",
+   "g",
+   45,
+   0.9,
+   10,
+   0.2,
+   "",
+   "v"
+  ],
+  "aceitunas": [
+   "Aceitunas negras",
+   "Conservas",
+   "g",
+   150,
+   1,
+   3,
+   15,
+   "",
+   "v"
+  ],
+  "puerro": [
+   "Puerro",
+   "Fruta y verdura",
+   "g",
+   30,
+   1.5,
+   6,
+   0.3,
+   "",
+   "v"
+  ],
+  "esparrago": [
+   "Espárragos trigueros",
+   "Fruta y verdura",
+   "g",
+   20,
+   2.2,
+   2,
+   0.2,
+   "",
+   "v"
+  ],
+  "habas": [
+   "Habas baby congeladas",
+   "Congelados",
+   "g",
+   70,
+   6,
+   8,
+   0.5,
+   "",
+   "v"
+  ],
+  "fresa": [
+   "Fresas",
+   "Fruta y verdura",
+   "g",
+   32,
+   0.7,
+   7,
+   0.3,
+   "",
+   "v"
+  ],
+  "sandia": [
+   "Sandía",
+   "Fruta y verdura",
+   "g",
+   30,
+   0.6,
+   7.5,
+   0.2,
+   "",
+   "v"
+  ],
+  "setas": [
+   "Setas variadas",
+   "Fruta y verdura",
+   "g",
+   30,
+   3,
+   3,
+   0.4,
+   "",
+   "v"
   ]
+ },
+ "precios": {
+  "calabaza": [
+   1000,
+   1.6
+  ],
+  "alcachofa": [
+   390,
+   2.2
+  ],
+  "coliflor": [
+   700,
+   1.9
+  ],
+  "naranja": [
+   2000,
+   2.5
+  ],
+  "aceitunas": [
+   200,
+   1.1
+  ],
+  "puerro": [
+   600,
+   1.5
+  ],
+  "esparrago": [
+   250,
+   1.9
+  ],
+  "habas": [
+   450,
+   2.3
+  ],
+  "fresa": [
+   500,
+   2.2
+  ],
+  "sandia": [
+   2000,
+   1.8
+  ],
+  "setas": [
+   300,
+   2.5
+  ]
+ },
+ "dibujos": {
+  "calabaza": [
+   "carC",
+   12,
+   1.3
+  ],
+  "alcachofa": [
+   "zuc",
+   8,
+   1.1
+  ],
+  "coliflor": [
+   "broc",
+   7,
+   1.1
+  ],
+  "naranja": [
+   "lemon",
+   2,
+   1.1
+  ],
+  "aceitunas": [
+   "bean",
+   12,
+   1
+  ],
+  "puerro": [
+   "cuc",
+   6,
+   1
+  ],
+  "esparrago": [
+   "pepG",
+   8,
+   1.2
+  ],
+  "habas": [
+   "pea",
+   22,
+   1.3
+  ],
+  "fresa": [
+   "berry",
+   10,
+   1.4
+  ],
+  "sandia": [
+   "tomS",
+   4,
+   1.2
+  ],
+  "setas": [
+   "mush",
+   9,
+   1
+  ]
+ },
+ "nombres": {
+  "calabaza": "Calabaza",
+  "alcachofa": "Alcachofas",
+  "coliflor": "Coliflor",
+  "naranja": "Naranjas",
+  "aceitunas": "Aceitunas",
+  "puerro": "Puerro",
+  "esparrago": "Trigueros",
+  "habas": "Habas",
+  "fresa": "Fresas",
+  "sandia": "Sandía",
+  "setas": "Setas"
+ },
+ "recetas": [
+  {
+   "n": "Crema de calabaza con picatostes",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego",
+    "batidora"
+   ],
+   "tags": "lig inv vege",
+   "keep": true,
+   "L": "soup:#e8892e",
+   "ing": {
+    "calabaza": 250,
+    "zanahoria": 50,
+    "puerro": 40,
+    "patata": 60,
+    "caldo": 250,
+    "aceite": 10,
+    "pan_bar": 25,
+    "q_batido": 30,
+    "sal": 1,
+    "pimienta": 0.2
+   },
+   "steps": [
+    "cortar|calabaza,zanahoria,puerro,patata|6|Pela la calabaza y córtala en dados con la zanahoria y la patata. El puerro, en rodajas.",
+    "sofreir|puerro|4|Pocha el puerro con la mitad del aceite 4 min a fuego medio.",
+    "hervir|calabaza,zanahoria,patata,caldo,sal|20|Añade el resto de verdura y el caldo justo para cubrir. 20 min a fuego medio, hasta que todo esté blando.",
+    "triturar|calabaza,q_batido|3|Tritura con el queso batido hasta que quede fina. Si está espesa, añade un poco de caldo.",
+    "tostar|pan_bar|4|Corta el pan en dados y dóralos en una sartén con el resto del aceite: son los picatostes.",
+    "emplatar|pan_bar,pimienta|1|Sirve con los picatostes y un poco de pimienta."
+   ],
+   "tip": "Se congela muy bien sin los picatostes: haz el doble y guárdala en raciones.",
+   "meses": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "n": "Alcachofas salteadas con jamón y huevo",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med lig inv",
+   "keep": false,
+   "L": "skillet:#c9b06a",
+   "ing": {
+    "alcachofa": 180,
+    "jamon": 30,
+    "ajo": 3,
+    "huevo": 1,
+    "aceite": 10,
+    "cilantro": 3,
+    "pan_bar": 40,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|alcachofa,jamon,ajo|3|Escurre las alcachofas y pártelas por la mitad. Jamón en tiras y ajo laminado.",
+    "sofreir|ajo,jamon|2|Dora el ajo y el jamón en el aceite 2 min.",
+    "saltear|alcachofa|5|Añade las alcachofas, cara cortada abajo, y déjalas 4-5 min hasta que se doren.",
+    "plancha|huevo|3|Haz hueco en la sartén y cuaja el huevo, tapado, 3 min.",
+    "emplatar|cilantro,pan_bar|1|Perejil picado por encima y pan para mojar la yema."
+   ],
+   "tip": "Con alcachofas frescas: quita las hojas duras, frota con limón y cuécelas 15 min antes de saltear.",
+   "meses": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "n": "Coliflor al ajoarriero con patata",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "eco lig vege inv",
+   "keep": true,
+   "L": "plate",
+   "ing": {
+    "coliflor": 300,
+    "patata": 150,
+    "huevo": 1,
+    "ajo": 4,
+    "pim_dulce": 1.5,
+    "vinagre": 5,
+    "aceite": 15,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|coliflor,patata,ajo|5|Separa la coliflor en ramilletes, la patata en trozos y el ajo en láminas.",
+    "hervir|coliflor,patata,huevo,sal|12|Cuécelo todo junto en agua con sal 10-12 min. Escurre y pela el huevo.",
+    "sofreir|ajo|2|Dora el ajo en el aceite a fuego suave.",
+    "sofreir|pim_dulce,vinagre|1|Fuera del fuego añade el pimentón y el vinagre: chisporrotea, es normal.",
+    "emplatar|coliflor,patata,huevo|1|Riega la coliflor y la patata con el ajoarriero y pon el huevo en cuartos."
+   ],
+   "tip": "Un chorrito del agua de cocer la coliflor en el sofrito hace que la salsa ligue mejor.",
+   "meses": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "n": "Remojón granadino de naranja y bacalao",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med inv",
+   "keep": false,
+   "L": "plate",
+   "ing": {
+    "naranja": 250,
+    "bacalao": 100,
+    "cebolla": 30,
+    "aceitunas": 25,
+    "huevo": 1,
+    "aceite": 12,
+    "sal": 0.3
+   },
+   "steps": [
+    "hervir|huevo|10|Cuece el huevo 10 min y enfríalo.",
+    "hervir|bacalao|3|Cuece el bacalao desalado 3 min en agua sin que llegue a hervir fuerte. Escurre y desmígalo.",
+    "cortar|naranja,cebolla|5|Pela las naranjas a lo vivo y córtalas en rodajas. Cebolla en juliana muy fina.",
+    "emplatar|naranja,bacalao,cebolla,aceitunas,huevo,aceite|2|Monta la naranja, el bacalao, la cebolla, las aceitunas y el huevo en cuartos. Aceite y una pizca de sal."
+   ],
+   "tip": "Es un plato granadino de invierno: dulce, salado y fresco a la vez.",
+   "meses": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "n": "Revuelto de trigueros y gambas",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med lig pro",
+   "keep": false,
+   "L": "scramble",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "esparrago": 150,
+    "huevo": 2,
+    "gambas": 70,
+    "ajo": 2,
+    "aceite": 10,
+    "pan_bar": 40,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|esparrago,ajo|3|Quita la parte dura de los espárragos (se parte sola al doblarlos) y córtalos en trozos de 3 cm. Ajo laminado.",
+    "saltear|esparrago,ajo|5|Saltéalos con el aceite y el ajo 4-5 min a fuego medio-alto, hasta que estén tiernos pero crujientes.",
+    "saltear|gambas,sal|2|Añade las gambas con sal y 1-2 min, hasta que cambien de color.",
+    "mezclar|huevo|2|Baja el fuego, echa los huevos batidos y remueve despacio. Apaga cuando aún estén jugosos.",
+    "emplatar|pan_bar|1|Con pan tostado al lado."
+   ],
+   "tip": "El revuelto se termina de cuajar con el calor residual: apágalo antes de que te parezca hecho."
+  },
+  {
+   "n": "Habas salteadas con jamón y huevo",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "eco pro",
+   "keep": true,
+   "L": "skillet:#7fae4a",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "habas": 200,
+    "jamon": 35,
+    "cebolla": 50,
+    "ajo": 2,
+    "huevo": 1,
+    "aceite": 10,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|cebolla,ajo,jamon|3|Cebolla en juliana fina, ajo picado y jamón en taquitos.",
+    "sofreir|cebolla,ajo|5|Pocha la cebolla y el ajo con el aceite 5 min.",
+    "sofreir|jamon|1|Añade el jamón 1 min.",
+    "saltear|habas,sal|8|Echa las habas congeladas con un chorrito de agua, tapa y 6-8 min, removiendo de vez en cuando.",
+    "plancha|huevo|3|Haz hueco y cuaja el huevo encima, tapado, 3 min."
+   ],
+   "tip": "Las habas baby no hace falta pelarlas: por eso son las congeladas las que más se usan en casa."
+  },
+  {
+   "n": "Ensalada de fresas, espinacas y pollo",
+   "m": "cn",
+   "c": "med",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "lig pro",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "pollo_pech": 130,
+    "fresa": 120,
+    "espinacas": 60,
+    "feta": 40,
+    "nueces": 15,
+    "aceite": 10,
+    "vinagre": 6,
+    "miel": 4,
+    "sal": 0.5
+   },
+   "steps": [
+    "plancha|pollo_pech,sal|8|Pollo a la plancha con sal, 4 min por lado. Déjalo reposar y córtalo en tiras.",
+    "cortar|fresa|3|Lava las fresas y córtalas en cuartos.",
+    "mezclar|aceite,vinagre,miel|1|Bate el aceite, el vinagre, la miel y una pizca de sal: es la vinagreta.",
+    "emplatar|espinacas,fresa,feta,nueces,pollo_pech|2|Espinacas de base, fresas, feta desmenuzado, nueces y el pollo. Aliña al servir."
+   ],
+   "tip": "La fresa con vinagre (mejor si es de Módena) es una combinación clásica: no es raro, pruébalo."
+  },
+  {
+   "n": "Pipirrana jaenera con atún y huevo",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med lig ver",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "tomate": 250,
+    "pim_verde": 60,
+    "pepino": 80,
+    "cebolla": 30,
+    "atun": 80,
+    "huevo": 1,
+    "aceite": 12,
+    "vinagre": 6,
+    "sal": 1
+   },
+   "steps": [
+    "hervir|huevo|10|Cuece el huevo 10 min y enfríalo.",
+    "cortar|tomate,pim_verde,pepino,cebolla|6|Pica en dados pequeños el tomate, el pimiento, el pepino y la cebolla, todos del mismo tamaño.",
+    "mezclar|atun,aceite,vinagre,sal|2|Mezcla con el atún escurrido, el aceite, el vinagre y la sal.",
+    "reposar||15r|Déjala 15 min en la nevera para que suelte jugo.",
+    "emplatar|huevo|1|Sirve con el huevo picado por encima y pan para mojar."
+   ],
+   "tip": "Aguanta 2 días en la nevera: al segundo día está todavía mejor."
+  },
+  {
+   "n": "Ensalada de sandía, feta y garbanzos",
+   "m": "cn",
+   "c": "med",
+   "heat": 0,
+   "eq": [],
+   "tags": "lig vege ver",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "sandia": 250,
+    "garbanzos": 150,
+    "feta": 50,
+    "pepino": 60,
+    "cebolla": 20,
+    "aceite": 10,
+    "limon": 8,
+    "oregano": 0.3,
+    "sal": 0.3
+   },
+   "steps": [
+    "cortar|sandia,pepino,cebolla|5|Corta la sandía en dados sin pepitas, el pepino en medias lunas y la cebolla muy fina.",
+    "mezclar|garbanzos,aceite,limon,oregano,sal|2|Escurre y lava los garbanzos y alíñalos con aceite, limón, orégano y sal.",
+    "emplatar|sandia,feta,garbanzos|2|Junta todo y desmenuza el feta por encima. Sin fuego."
+   ],
+   "tip": "Cómela recién hecha: si la dejas mucho rato, la sandía suelta agua."
+  },
+  {
+   "n": "Calabacines rellenos de atún gratinados",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "horno|airfryer"
+   ],
+   "tags": "lig pro",
+   "keep": true,
+   "L": "gratin:#7fae4a",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "calabacin": 300,
+    "atun": 100,
+    "tom_frito": 60,
+    "cebolla": 40,
+    "q_rallado": 20,
+    "aceite": 6,
+    "sal": 0.5,
+    "oregano": 0.3
+   },
+   "steps": [
+    "cortar|calabacin,cebolla|4|Parte los calabacines a lo largo y vacíalos con una cuchara. Pica la pulpa y la cebolla.",
+    "horno|calabacin|12|Hornea las barquitas con sal y aceite a 200 °C 12 min (air fryer 8 min).",
+    "sofreir|cebolla,calabacin|6|Mientras, sofríe la cebolla y la pulpa 6 min.",
+    "mezclar|atun,tom_frito,oregano|2|Añade el atún y el tomate frito y mezcla.",
+    "horno|q_rallado|8|Rellena, cubre con queso y gratina a 220 °C 8 min."
+   ],
+   "tip": "Se pueden dejar rellenos el día antes y gratinar al momento."
+  },
+  {
+   "n": "Revuelto de setas con jamón",
+   "m": "n",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "lig pro",
+   "keep": false,
+   "L": "scramble",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "setas": 200,
+    "huevo": 2,
+    "jamon": 25,
+    "ajo": 3,
+    "aceite": 10,
+    "cilantro": 3,
+    "pan_bar": 40,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|setas,ajo,jamon|4|Limpia las setas con un papel húmedo (sin mojarlas) y córtalas. Ajo laminado y jamón en tiras.",
+    "saltear|setas,ajo,sal|6|Saltéalas a fuego fuerte con el aceite y el ajo hasta que se evapore el agua y se doren.",
+    "saltear|jamon|1|Añade el jamón 1 min.",
+    "mezclar|huevo|2|Baja el fuego, echa los huevos batidos y remueve hasta que cuajen jugosos.",
+    "emplatar|cilantro,pan_bar|1|Perejil picado y pan tostado."
+   ],
+   "tip": "Las setas, en sartén muy caliente y sin amontonar: si no, se cuecen en vez de dorarse."
+  },
+  {
+   "n": "Boniato asado con pollo especiado y yogur",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "horno|airfryer"
+   ],
+   "tags": "pro",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "boniato": 250,
+    "pollo_pech": 130,
+    "yogur": 60,
+    "pim_ahum": 1,
+    "comino": 0.5,
+    "aceite": 10,
+    "sal": 1,
+    "cilantro": 3
+   },
+   "steps": [
+    "cortar|boniato,pollo_pech|5|Parte el boniato en gajos con piel y el pollo en dados grandes.",
+    "marinar|pollo_pech,pim_ahum,comino,aceite,sal|2|Mezcla el pollo con el pimentón, el comino, la mitad del aceite y sal.",
+    "horno|boniato|15|Hornea el boniato con el resto del aceite a 200 °C 15 min (air fryer 190 °C 12 min).",
+    "horno|pollo_pech,boniato|15|Añade el pollo a la bandeja y 15 min más, hasta que el boniato esté blando y el pollo dorado.",
+    "emplatar|yogur,cilantro|1|Sirve con el yogur con una pizca de sal y perejil."
+   ],
+   "tip": "Bandeja única: mientras se hace, tú haces otra cosa."
+  },
+  {
+   "n": "Calabaza asada con garbanzos y feta",
+   "m": "cn",
+   "c": "med",
+   "heat": 0,
+   "eq": [
+    "horno|airfryer"
+   ],
+   "tags": "vege med",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "calabaza": 250,
+    "garbanzos": 150,
+    "feta": 40,
+    "espinacas": 40,
+    "comino": 0.5,
+    "aceite": 10,
+    "miel": 5,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|calabaza|5|Pela la calabaza y córtala en dados de 2 cm.",
+    "mezclar|garbanzos,calabaza,comino,aceite,sal|2|Mezcla la calabaza y los garbanzos escurridos con el aceite, el comino y la sal.",
+    "horno|calabaza,garbanzos|25|Hornea a 210 °C 25 min (air fryer 200 °C 18 min), removiendo a mitad, hasta que la calabaza se dore.",
+    "emplatar|espinacas,feta,miel|2|Sobre espinacas, con el feta desmenuzado y un hilo de miel."
+   ],
+   "tip": "Los garbanzos quedan crujientes por fuera: sécalos bien antes de hornear."
+  }
+ ],
+ "temporadas": [
+  {
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "titulo": "Novedades de invierno",
+   "nota": "Calabaza, alcachofa, coliflor y naranja: cuatro recetas de cuchara y de mercado, todas en menos de 30 minutos de trabajo."
+  },
+  {
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "titulo": "Novedades de primavera",
+   "nota": "Llegan los espárragos trigueros, las habas y las fresas. Recetas frescas y rápidas."
+  },
+  {
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "titulo": "Novedades de verano",
+   "nota": "Tomate, pepino, calabacín y sandía en su mejor momento: casi sin encender el fuego."
+  },
+  {
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "titulo": "Novedades de otoño",
+   "nota": "Setas, boniato y calabaza: platos de horno que se hacen casi solos."
+  }
+ ]
 }
