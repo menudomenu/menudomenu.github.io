@@ -64,7 +64,15 @@ returns json language sql security definer set search_path = public stable as $$
     'pasos', (select coalesce(json_agg(x order by x.paso),'[]') from (select substr(e,6)::int paso, count(distinct u) usuarios from eventos where d > current_date - 30 and e ~ '^paso_[0-9]+$' group by e) x),
     'pantallas', (select coalesce(json_agg(x order by x.min desc),'[]') from (select substr(e,6) pantalla, round(sum(v)/60.0,1) min, round(avg(v)) seg_media from eventos where d > current_date - 30 and e ~ '^pant_' group by e) x),
     'repiten', (select count(*) from (select u from eventos where d > current_date - 30 group by u having count(distinct d) > 1) r),
-    'usuarios_30d', (select count(distinct u) from eventos where d > current_date - 30)
+    'usuarios_30d', (select count(distinct u) from eventos where d > current_date - 30),
+    'meses', (select coalesce(json_agg(x order by x.mes),'[]') from (select to_char(d,'YYYY-MM') mes, count(distinct u) usuarios, count(*) filter (where e='menu_generado') menus from eventos group by 1) x),
+    'total', json_build_object(
+      'desde', (select min(d) from eventos),
+      'dispositivos', greatest((select count(*) from eventos where e='dispositivo_nuevo'), (select coalesce(max(n),0) from (select count(distinct u) n from eventos group by to_char(d,'YYYY-MM')) m)),
+      'menus', (select count(*) from eventos where e='menu_generado'),
+      'tickets', (select count(*) from eventos where e='ticket_guardado'),
+      'cocinadas', (select count(*) from eventos where e='cocinar'),
+      'aperturas', (select count(*) from eventos where e='app_abierta'))
   ) end;
 $$;
 revoke all on function public.estadisticas(text) from public;

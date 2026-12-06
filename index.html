@@ -2525,7 +2525,7 @@ function ev(e,v){if(!COMM_ON()||S.stats===false||!/^[a-z0-9_]{2,30}$/.test(e))re
 function evScr(id){const now=Date.now();if(SCR&&now-SCRT>2000)ev("pant_"+SCR.replace(/[^a-z_]/g,""),(now-SCRT)/1000);SCR=id;SCRT=now}
 function evFlush(){if(!EVQ.length||!COMM_ON())return;const rows=EVQ.splice(0);try{fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/eventos",{method:"POST",keepalive:true,headers:Object.assign(sbH(),{Prefer:"return=minimal"}),body:JSON.stringify(rows)}).catch(()=>{})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){evScr(SCR);evFlush()}else{SCRT=Date.now()}});
-setTimeout(()=>{ev("app_abierta");evFlush()},1500);setInterval(evFlush,60000);
+setTimeout(()=>{ev("app_abierta");if(!store.get("evnew",false)&&COMM_ON()&&S.stats!==false){ev("dispositivo_nuevo");store.set("evnew",true)}evFlush()},1500);setInterval(evFlush,60000);
 document.addEventListener("change",e=>{if(e.target.id==="stTgl"){S.stats=e.target.checked;persist()}});
 if(CFG.goatcounter&&S.stats!==false){const g=document.createElement("script");g.async=true;g.dataset.goatcounter="https://"+CFG.goatcounter+".goatcounter.com/count";g.src="//gc.zgo.at/count.js";document.head.appendChild(g)}
 
