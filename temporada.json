@@ -1,5 +1,5 @@
 {
- "version": "2026-12-b",
+ "version": "2026-12-c",
  "ingredientes": {
   "calabaza": [
    "Calabaza",
@@ -121,6 +121,94 @@
    0.4,
    "",
    "v"
+  ],
+  "kiwi": [
+   "Kiwis",
+   "Fruta y verdura",
+   "g",
+   61,
+   1.1,
+   15,
+   0.5,
+   "",
+   "v"
+  ],
+  "mandarina": [
+   "Mandarinas",
+   "Fruta y verdura",
+   "g",
+   53,
+   0.8,
+   13,
+   0.3,
+   "",
+   "v"
+  ],
+  "lombarda": [
+   "Col lombarda",
+   "Fruta y verdura",
+   "g",
+   31,
+   1.4,
+   7,
+   0.2,
+   "",
+   "v"
+  ],
+  "acelga": [
+   "Acelgas",
+   "Fruta y verdura",
+   "g",
+   20,
+   1.8,
+   3.7,
+   0.2,
+   "",
+   "v"
+  ],
+  "melon": [
+   "Melón",
+   "Fruta y verdura",
+   "g",
+   34,
+   0.8,
+   8,
+   0.2,
+   "",
+   "v"
+  ],
+  "melocoton": [
+   "Melocotones",
+   "Fruta y verdura",
+   "g",
+   39,
+   0.9,
+   10,
+   0.3,
+   "",
+   "v"
+  ],
+  "pera": [
+   "Peras",
+   "Fruta y verdura",
+   "g",
+   57,
+   0.4,
+   15,
+   0.1,
+   "",
+   "v"
+  ],
+  "granada": [
+   "Granada",
+   "Fruta y verdura",
+   "g",
+   83,
+   1.7,
+   19,
+   1.2,
+   "",
+   "v"
   ]
  },
  "precios": {
@@ -167,6 +255,38 @@
   "setas": [
    300,
    2.5
+  ],
+  "kiwi": [
+   1000,
+   3.2
+  ],
+  "mandarina": [
+   1500,
+   2.6
+  ],
+  "lombarda": [
+   1000,
+   1.4
+  ],
+  "acelga": [
+   500,
+   1.6
+  ],
+  "melon": [
+   2500,
+   3.0
+  ],
+  "melocoton": [
+   1000,
+   2.6
+  ],
+  "pera": [
+   1000,
+   2.2
+  ],
+  "granada": [
+   600,
+   2.0
   ]
  },
  "dibujos": {
@@ -224,6 +344,46 @@
    "mush",
    9,
    1
+  ],
+  "kiwi": [
+   "cuc",
+   6,
+   1.2
+  ],
+  "mandarina": [
+   "carC",
+   8,
+   1.4
+  ],
+  "lombarda": [
+   "onion",
+   6,
+   1.1
+  ],
+  "acelga": [
+   "leaf",
+   12,
+   1
+  ],
+  "melon": [
+   "potC",
+   10,
+   1.6
+  ],
+  "melocoton": [
+   "carC",
+   7,
+   1.4
+  ],
+  "pera": [
+   "app",
+   4,
+   1
+  ],
+  "granada": [
+   "berry",
+   22,
+   0.8
   ]
  },
  "nombres": {
@@ -237,7 +397,15 @@
   "habas": "Habas",
   "fresa": "Fresas",
   "sandia": "Sandía",
-  "setas": "Setas"
+  "setas": "Setas",
+  "kiwi": "Kiwi",
+  "mandarina": "Mandarina",
+  "lombarda": "Lombarda",
+  "acelga": "Acelgas",
+  "melon": "Melón",
+  "melocoton": "Melocotón",
+  "pera": "Pera",
+  "granada": "Granada"
  },
  "recetas": [
   {
@@ -691,6 +859,665 @@
     "emplatar|espinacas,feta,miel|2|Sobre espinacas, con el feta desmenuzado y un hilo de miel."
    ],
    "tip": "Los garbanzos quedan crujientes por fuera: sécalos bien antes de hornear."
+  },
+  {
+   "n": "Yogur con kiwi, mandarina y avena",
+   "m": "ds",
+   "c": "casa",
+   "heat": 0,
+   "eq": [],
+   "tags": "lig",
+   "keep": false,
+   "L": "bowlb:#faf5ea",
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "ing": {
+    "yogur": 150,
+    "kiwi": 80,
+    "mandarina": 80,
+    "avena": 30,
+    "miel": 5
+   },
+   "steps": [
+    "cortar|kiwi,mandarina|3|Pela el kiwi y córtalo en rodajas. Separa la mandarina en gajos.",
+    "emplatar|yogur,avena,kiwi,mandarina,miel|2|Yogur en un cuenco, la avena por encima, la fruta y un hilo de miel."
+   ],
+   "tip": "Dos piezas de fruta de invierno y la mitad de la vitamina C del día, sin encender nada."
+  },
+  {
+   "n": "Lomo con lombarda y manzana",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "ing": {
+    "cerdo": 140,
+    "lombarda": 200,
+    "manzana": 100,
+    "cebolla": 40,
+    "aceite": 12,
+    "vinagre": 6,
+    "sal": 1,
+    "pimienta": 0.2
+   },
+   "steps": [
+    "cortar|lombarda,manzana,cebolla|5|Corta la lombarda en tiras finas, la manzana en dados y la cebolla en juliana.",
+    "sofreir|cebolla,lombarda|10|Rehoga la cebolla y la lombarda con la mitad del aceite 10 min, tapado, removiendo de vez en cuando.",
+    "sofreir|manzana,vinagre,sal|5|Añade la manzana y el vinagre y 5 min más: el vinagre mantiene el morado bonito.",
+    "plancha|cerdo,sal,pimienta|6|Lomo a la plancha con el resto del aceite, 2-3 min por lado."
+   ],
+   "tip": "La lombarda aguanta 4 días en la nevera: haz el doble y te sirve de guarnición toda la semana."
+  },
+  {
+   "n": "Crema de puerros con huevo",
+   "m": "n",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego",
+    "batidora"
+   ],
+   "tags": "lig inv",
+   "keep": true,
+   "L": "soup:#e6dfb8",
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "ing": {
+    "puerro": 150,
+    "patata": 150,
+    "caldo": 300,
+    "leche": 60,
+    "huevo": 1,
+    "aceite": 10,
+    "sal": 1,
+    "pimienta": 0.2
+   },
+   "steps": [
+    "cortar|puerro,patata|4|Lava bien el puerro (la tierra se esconde entre las capas) y córtalo en rodajas. Patata en trozos.",
+    "sofreir|puerro|5|Pocha el puerro con el aceite 5 min sin que coja color.",
+    "hervir|patata,caldo,huevo,sal|18|Añade la patata y el caldo y cuece 18 min. Mete el huevo en la olla los últimos 10 min.",
+    "triturar|puerro,patata,leche|3|Saca el huevo, añade la leche y tritura hasta que quede fina.",
+    "emplatar|huevo,pimienta|1|Sirve con el huevo picado y pimienta."
+   ],
+   "tip": "Fría en verano es una vichyssoise."
+  },
+  {
+   "n": "Acelgas con patata y huevo",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "eco lig inv vege",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "ing": {
+    "acelga": 250,
+    "patata": 150,
+    "huevo": 1,
+    "ajo": 3,
+    "pim_dulce": 1,
+    "aceite": 12,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|acelga,patata,ajo|5|Separa las pencas de las hojas y córtalo todo. Patata en dados y ajo laminado.",
+    "hervir|patata,acelga,huevo,sal|12|Cuece la patata y las pencas 6 min, añade las hojas y el huevo y 6 min más. Escurre.",
+    "sofreir|ajo,pim_dulce|2|Dora el ajo en el aceite y, fuera del fuego, el pimentón.",
+    "emplatar|huevo|1|Riega las acelgas con el refrito y pon el huevo en cuartos."
+   ],
+   "tip": "El refrito de ajo y pimentón vale para cualquier verdura cocida."
+  },
+  {
+   "n": "Pollo a la naranja con arroz",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    12,
+    1,
+    2
+   ],
+   "ing": {
+    "pollo_mus": 170,
+    "naranja": 150,
+    "miel": 8,
+    "soja": 8,
+    "ajo": 2,
+    "arroz": 70,
+    "aceite": 8,
+    "sal": 0.5
+   },
+   "steps": [
+    "hervir|arroz,sal|15|Cuece el arroz 15 min.",
+    "cortar|pollo_mus,ajo|3|Pollo en trozos y ajo picado. Exprime la naranja (deja unas rodajas para decorar).",
+    "sofreir|pollo_mus,sal|8|Dora el pollo en el aceite 8 min.",
+    "hervir|naranja,miel,soja,ajo|6|Añade el zumo, la miel, la soja y el ajo y deja reducir 5-6 min hasta que la salsa brille."
+   ],
+   "tip": "Si la salsa queda líquida, 1 cucharadita de maicena en agua fría la espesa en un minuto."
+  },
+  {
+   "n": "Salmón con trigueros a la plancha",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego",
+    "micro"
+   ],
+   "tags": "med pro",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "salmon": 150,
+    "esparrago": 150,
+    "patata": 120,
+    "limon": 10,
+    "aceite": 10,
+    "sal": 1
+   },
+   "steps": [
+    "micro|patata|6|Patata en rodajas, tapada en el microondas 6 min con un poco de agua.",
+    "plancha|esparrago,sal|6|Espárragos a la plancha con la mitad del aceite 5-6 min, dándoles la vuelta.",
+    "plancha|salmon,sal|7|Salmón con la piel abajo 4 min y 2-3 min por el otro lado.",
+    "emplatar|limon|1|Todo junto con limón por encima."
+   ],
+   "tip": "La piel bien seca y la plancha muy caliente: queda crujiente y no se pega."
+  },
+  {
+   "n": "Crema de guisantes con jamón crujiente",
+   "m": "n",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego",
+    "batidora"
+   ],
+   "tags": "lig",
+   "keep": true,
+   "L": "soup:#8fbf4a",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "guisantes": 200,
+    "patata": 60,
+    "cebolla": 40,
+    "caldo": 300,
+    "jamon": 25,
+    "aceite": 8,
+    "sal": 0.5
+   },
+   "steps": [
+    "cortar|cebolla,patata|3|Cebolla y patata en trozos.",
+    "sofreir|cebolla|4|Pocha la cebolla 4 min.",
+    "hervir|guisantes,patata,caldo,sal|12|Añade los guisantes, la patata y el caldo. 12 min.",
+    "triturar|guisantes|3|Tritura hasta que quede muy fina.",
+    "tostar|jamon|3|Tuesta el jamón en una sartén sin aceite hasta que cruja, y desmigalo por encima."
+   ],
+   "tip": "Unas hojas de menta al triturar le dan un toque muy fresco."
+  },
+  {
+   "n": "Fresas con yogur y avena",
+   "m": "ds",
+   "c": "casa",
+   "heat": 0,
+   "eq": [],
+   "tags": "lig",
+   "keep": false,
+   "L": "bowlb:#fbe4e4",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "fresa": 150,
+    "yogur": 150,
+    "avena": 30,
+    "miel": 5
+   },
+   "steps": [
+    "cortar|fresa|3|Lava las fresas y córtalas en cuartos.",
+    "emplatar|yogur,avena,fresa,miel|1|Yogur, avena, fresas y un hilo de miel."
+   ],
+   "tip": "Las fresas se lavan justo antes de comerlas: si las lavas antes, se ablandan."
+  },
+  {
+   "n": "Tortilla de trigueros",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "vege",
+   "keep": true,
+   "L": "wedge",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "esparrago": 120,
+    "huevo": 2,
+    "patata": 80,
+    "cebolla": 30,
+    "aceite": 12,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|esparrago,patata,cebolla|5|Espárragos en trocitos, patata en láminas finas y cebolla en juliana.",
+    "sofreir|patata,cebolla|10|Pocha la patata y la cebolla tapadas con el aceite 10 min.",
+    "sofreir|esparrago,sal|4|Añade los espárragos 4 min.",
+    "mezclar|huevo|1|Bate los huevos y mezcla con todo.",
+    "plancha|huevo|5|Cuaja la tortilla 2-3 min por lado, dándole la vuelta con un plato."
+   ],
+   "tip": "Fría al día siguiente, en bocadillo, está igual de buena."
+  },
+  {
+   "n": "Menestra rápida de primavera",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    3,
+    4,
+    5
+   ],
+   "ing": {
+    "habas": 80,
+    "guisantes": 60,
+    "judias": 80,
+    "esparrago": 80,
+    "alcachofa": 80,
+    "jamon": 30,
+    "huevo": 1,
+    "ajo": 3,
+    "aceite": 12,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|judias,esparrago,alcachofa,ajo,jamon|5|Trocea las judías, los espárragos y las alcachofas. Ajo laminado y jamón en taquitos.",
+    "hervir|judias,habas,guisantes,huevo,sal|8|Cuece las judías, las habas, los guisantes y el huevo 8 min. Escurre.",
+    "sofreir|ajo,jamon|2|Dora el ajo y el jamón en el aceite.",
+    "saltear|esparrago,alcachofa|4|Añade los espárragos y las alcachofas 4 min.",
+    "saltear|judias,habas,guisantes|2|Echa el resto de la verdura y saltea 2 min. Sirve con el huevo en cuartos."
+   ],
+   "tip": "La menestra de verdad lleva 1 hora; esta versión con congelados y bote sale igual de rica en 20 minutos."
+  },
+  {
+   "n": "Melón con jamón y mozzarella",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [],
+   "tags": "lig ver",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "melon": 250,
+    "jamon": 40,
+    "mozza": 60,
+    "lechuga": 40,
+    "aceite": 6,
+    "pimienta": 0.2
+   },
+   "steps": [
+    "cortar|melon|4|Quita la piel y las pepitas al melón y córtalo en tiras o dados.",
+    "emplatar|lechuga,melon,jamon,mozza,aceite,pimienta|2|Lechuga de base, el melón, el jamón, la mozzarella en trozos, un hilo de aceite y pimienta."
+   ],
+   "tip": "El contraste dulce y salado es la gracia: con pan, es una cena completa sin cocinar."
+  },
+  {
+   "n": "Gazpacho de sandía con jamón",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "batidora"
+   ],
+   "tags": "lig ver",
+   "keep": true,
+   "L": "soup:#e5484d",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "sandia": 250,
+    "tomate": 150,
+    "pepino": 40,
+    "ajo": 1,
+    "aceite": 12,
+    "vinagre": 6,
+    "sal": 1,
+    "jamon": 25
+   },
+   "steps": [
+    "cortar|sandia,tomate,pepino|4|Trocea la sandía sin pepitas, el tomate y el pepino pelado.",
+    "triturar|sandia,tomate,pepino,ajo,vinagre,sal|3|Tritura todo y añade el aceite en hilo al final.",
+    "reposar||30r|A la nevera 30 min.",
+    "emplatar|jamon|1|Sirve muy frío con jamón en daditos."
+   ],
+   "tip": "Más dulce y ligero que el gazpacho de siempre."
+  },
+  {
+   "n": "Brochetas de pollo y verduras",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "pro lig ver",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "pollo_pech": 150,
+    "calabacin": 100,
+    "pimiento": 60,
+    "cebolla": 40,
+    "cherry": 60,
+    "aceite": 10,
+    "pim_dulce": 1,
+    "oregano": 0.3,
+    "sal": 1,
+    "arroz": 60
+   },
+   "steps": [
+    "hervir|arroz,sal|15|Cuece el arroz 15 min.",
+    "cortar|pollo_pech,calabacin,pimiento,cebolla|6|Corta el pollo y las verduras en dados del mismo tamaño.",
+    "marinar|pollo_pech,aceite,pim_dulce,oregano,sal|2|Mezcla con el aceite, el pimentón, el orégano y la sal.",
+    "mezclar|pollo_pech,calabacin,pimiento,cebolla,cherry|5|Ensártalo todo en palillos de brocheta alternando.",
+    "plancha|pollo_pech,calabacin,cherry|10|A la plancha 10 min dándoles la vuelta (air fryer: 200 °C 12 min)."
+   ],
+   "tip": "Si los palillos son de madera, mójalos 10 min antes para que no se quemen."
+  },
+  {
+   "n": "Melocotón con yogur y nueces",
+   "m": "ds",
+   "c": "casa",
+   "heat": 0,
+   "eq": [],
+   "tags": "lig ver",
+   "keep": false,
+   "L": "bowlb:#fbe1c4",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "melocoton": 150,
+    "yogur": 150,
+    "nueces": 15,
+    "canela": 0.3
+   },
+   "steps": [
+    "cortar|melocoton|3|Corta el melocotón en gajos.",
+    "emplatar|yogur,melocoton,nueces,canela|1|Yogur, melocotón, nueces partidas y canela."
+   ],
+   "tip": "Con melocotón de viña o paraguayo también sale estupendo."
+  },
+  {
+   "n": "Ensalada de pasta con atún y verduras",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "med ver",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    6,
+    7,
+    8
+   ],
+   "ing": {
+    "pasta": 80,
+    "atun": 80,
+    "cherry": 80,
+    "pepino": 60,
+    "maiz": 40,
+    "aceitunas": 20,
+    "aceite": 10,
+    "vinagre": 5,
+    "sal": 1,
+    "oregano": 0.3
+   },
+   "steps": [
+    "hervir|pasta,sal|10|Cuece la pasta el tiempo del paquete y enfríala con agua fría.",
+    "cortar|cherry,pepino|4|Cherrys en mitades y pepino en dados.",
+    "mezclar|pasta,atun,cherry,pepino,maiz,aceitunas,aceite,vinagre,oregano|2|Mezcla todo con el aceite, el vinagre y el orégano."
+   ],
+   "tip": "Táper perfecto para llevar: aguanta 3 días en la nevera."
+  },
+  {
+   "n": "Arroz meloso de setas y pollo",
+   "m": "c",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "",
+   "keep": true,
+   "L": "stew:#b58a52",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "arroz": 80,
+    "setas": 120,
+    "pollo_pech": 120,
+    "cebolla": 40,
+    "ajo": 2,
+    "caldo": 300,
+    "q_rallado": 15,
+    "aceite": 10,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|setas,pollo_pech,cebolla,ajo|5|Setas en trozos, pollo en dados, cebolla y ajo picados.",
+    "sofreir|pollo_pech,sal|4|Dora el pollo 4 min y sácalo.",
+    "sofreir|cebolla,ajo,setas|6|En la misma cazuela, la cebolla, el ajo y las setas 6 min.",
+    "hervir|arroz,caldo,pollo_pech|17|Añade el arroz, remueve 1 min y echa el caldo caliente poco a poco. 17 min a fuego medio, removiendo de vez en cuando.",
+    "mezclar|q_rallado|1|Fuera del fuego, el queso: le da cremosidad."
+   ],
+   "tip": "Meloso, no seco: que se mueva como una ola al agitar la cazuela."
+  },
+  {
+   "n": "Lomo con manzana asada y boniato",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "horno|airfryer",
+    "fuego"
+   ],
+   "tags": "",
+   "keep": true,
+   "L": "plate",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "cerdo": 140,
+    "manzana": 120,
+    "boniato": 200,
+    "aceite": 10,
+    "tomillo": 0.3,
+    "canela": 0.2,
+    "sal": 1
+   },
+   "steps": [
+    "cortar|manzana,boniato|4|Manzana en gajos con piel y boniato en rodajas.",
+    "horno|boniato,manzana|20|Hornea con la mitad del aceite, el tomillo y la canela a 200 °C 20 min (air fryer 15 min).",
+    "plancha|cerdo,sal|6|Lomo a la plancha 2-3 min por lado.",
+    "emplatar|cerdo,manzana,boniato|1|Todo junto: la manzana asada hace de salsa."
+   ],
+   "tip": "Cerdo y manzana es un clásico: el dulzor equilibra la carne."
+  },
+  {
+   "n": "Tostadas de pera, queso y nueces",
+   "m": "ds",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego|micro"
+   ],
+   "tags": "lig",
+   "keep": false,
+   "L": "toast",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "pan_int": 60,
+    "pera": 100,
+    "q_batido": 60,
+    "nueces": 15,
+    "miel": 5
+   },
+   "steps": [
+    "tostar|pan_int|3|Tuesta el pan.",
+    "cortar|pera|2|Corta la pera en láminas finas.",
+    "emplatar|q_batido,pera,nueces,miel|1|Unta el queso, coloca la pera, las nueces y un hilo de miel."
+   ],
+   "tip": "Si la pera está muy madura, pásala 1 min por la sartén: se carameliza."
+  },
+  {
+   "n": "Ensalada de espinacas, granada y pollo",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego"
+   ],
+   "tags": "lig pro",
+   "keep": false,
+   "L": "plate",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "pollo_pech": 130,
+    "espinacas": 70,
+    "granada": 80,
+    "feta": 40,
+    "nueces": 15,
+    "aceite": 10,
+    "vinagre": 6,
+    "miel": 4,
+    "sal": 0.5
+   },
+   "steps": [
+    "plancha|pollo_pech,sal|8|Pollo a la plancha 4 min por lado. Córtalo en tiras.",
+    "cortar|granada|4|Desgrana la granada: pártela por la mitad y golpea la piel con una cuchara sobre un cuenco.",
+    "emplatar|espinacas,granada,feta,nueces,pollo_pech,aceite,vinagre,miel|2|Espinacas, granada, feta, nueces y pollo. Aliña con aceite, vinagre y miel."
+   ],
+   "tip": "Desgranar la granada bajo el agua en un bol evita que salpique."
+  },
+  {
+   "n": "Macarrones con crema de calabaza y bacon",
+   "m": "cn",
+   "c": "casa",
+   "heat": 0,
+   "eq": [
+    "fuego",
+    "batidora"
+   ],
+   "tags": "",
+   "keep": true,
+   "L": "gratin:#e8892e",
+   "meses": [
+    9,
+    10,
+    11
+   ],
+   "ing": {
+    "pasta": 90,
+    "calabaza": 200,
+    "panceta": 30,
+    "cebolla": 30,
+    "leche": 60,
+    "q_rallado": 20,
+    "aceite": 6,
+    "sal": 1
+   },
+   "steps": [
+    "hervir|pasta,sal|10|Cuece la pasta el tiempo del paquete.",
+    "cortar|calabaza,cebolla,panceta|4|Calabaza en dados pequeños, cebolla picada y bacon en tiras.",
+    "sofreir|panceta|3|Dora el bacon sin aceite y sácalo.",
+    "sofreir|cebolla,calabaza|10|En su grasa, la cebolla y la calabaza 10 min tapadas, hasta que la calabaza esté blanda.",
+    "triturar|calabaza,leche,q_rallado|2|Tritura con la leche y el queso: es la salsa.",
+    "mezclar|pasta,panceta|1|Mezcla la pasta con la salsa y el bacon por encima."
+   ],
+   "tip": "Salsa naranja y cremosa sin nata: a los peques les encanta."
   }
  ],
  "temporadas": [
