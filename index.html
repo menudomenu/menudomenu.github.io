@@ -2058,9 +2058,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
 let LASTSW=null,BK={q:"",f:"todas",n:12},DELC=false,ED=null;
 function toast(msg,act,id){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>${act?`<button id="${id}">${esc(act)}</button>`:""}`;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},6000)}
 const CHEF=`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f2b705"/><path d="M18 30a9 9 0 0 1 8-12 10 10 0 0 1 12 0 9 9 0 0 1 8 12v8H18z" fill="#fff"/><rect x="18" y="38" width="28" height="8" rx="3" fill="#fff"/><path d="M24 38v-6M32 38v-7M40 38v-6" stroke="#e6dccb" stroke-width="2"/></svg>`;
-const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas",temp:"De temporada"};
-function bookList(){const q=norm(BK.q.trim());return R.filter(r=>{if(q&&!norm(r.n+" "+Object.keys(r.ing).map(i=>ING[i][0]).join(" ")+" "+CUIS[r.c]).includes(q))return false;
- return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20||BK.f==="temp"&&seasRecipes().includes(r)})}
+const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas",temp:"De temporada",enie:"Con Ñ"};
+function bookList(){const q=norm(BK.q.trim());const base=BK.f==="temp"?seasRecipes():R;return base.filter(r=>{if(q&&!norm(r.n+" "+Object.keys(r.ing).map(i=>ING[i][0]).join(" ")+" "+CUIS[r.c]).includes(q))return false;
+ return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20||BK.f==="temp"||BK.f==="enie"&&r.c==="casa"})}
 function bookBox(){return`<section class="book" id="book"><div class="sec-h"><h2>Recetario</h2></div>
  <div class="addr"><div class="si">${CHEF}</div><div><b>¿Tienes una receta de casa?</b><span>Añádela en 2 minutos: nombre, ingredientes, pasos y, si quieres, una foto. Se guarda en tu recetario y el menú puede proponerla.</span></div><button class="cta" id="newR">Añadir mi receta</button></div>
  <div class="srch"><input id="bkq" type="search" placeholder="Busca por nombre o ingrediente: salmón, garbanzos, curry…" value="${esc(BK.q)}" aria-label="Buscar recetas"></div>
@@ -2201,8 +2201,8 @@ var SEASSET=null,MESMAP={};
 function tempNow(){const m=MONTH+1;return TEMP&&Array.isArray(TEMP.temporadas)?TEMP.temporadas.find(x=>Array.isArray(x.meses)&&x.meses.includes(m))||null:TEMP}
 function inMonth(r){const ms=MESMAP&&MESMAP[r.n];return!ms||ms.includes(MONTH+1)}
 function seasIds(m=MONTH){return[...SEASP[m][0],...SEASP[m][1]].map(n=>SEASID[n]).filter(i=>i&&ING[i])}
-function seasRecipes(m=MONTH){const ids=new Set(seasIds(m));const sc=r=>{let s=0;for(const[i,q]of Object.entries(r.ing))if(ids.has(i))s+=Math.min(q,200)/100+1;if(r.src==="De temporada")s+=inMonth(r)?4:-99;if(r.season==="inv"&&INV||r.season==="ver"&&VER)s+=1;if(r.season==="ver"&&!VER||r.season==="inv"&&!INV)s-=99;return s};
- return R.filter(r=>/[cn]/.test(r.m)).map(r=>[r,sc(r)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function seasRecipes(m=MONTH){const ids=new Set(seasIds(m));const sc=r=>{let s=0;for(const[i,q]of Object.entries(r.ing))if(ids.has(i))s+=Math.min(q,200)/100+1;if(r.src==="De temporada")s+=inMonth(r)?6:-99;if(r.c==="casa")s+=.5;if(r.season==="inv"&&INV||r.season==="ver"&&VER)s+=1;if(r.season==="ver"&&!VER||r.season==="inv"&&!INV)s-=99;return s};
+ return R.filter(r=>/[cn]/.test(r.m)).map(r=>[r,sc(r)]).filter(x=>x[1]>=2.5).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function okPiece(v){return Array.isArray(v)&&PC[v[0]]&&+v[1]>0&&+v[1]<200}
 function applyTemp(d){try{if(!d||typeof d!=="object")return;
  for(const[id,g]of Object.entries(d.ingredientes||{})){if(!/^[a-z_]{2,20}$/.test(id)||ING[id]||!Array.isArray(g)||g.length!==9||typeof g[0]!=="string"||!AISLES.includes(g[1])||!["g","ml","ud"].includes(g[2])||g.slice(3,7).some(x=>typeof x!=="number")||typeof g[7]!=="string"||!"mfav".includes(g[8]))continue;ING[id]=g}
