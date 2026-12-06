@@ -17,8 +17,11 @@ y los tickets se leen en su propio móvil con Tesseract.js (se descarga gratis d
 Sube el nuevo index.html y cambia en sw.js `menudo-v1` por `menudo-v2` (y así cada vez), para que los móviles cojan la versión nueva.
 
 ## Precios compartidos (opcional)
-1. Crea un proyecto gratis en https://supabase.com (no pide tarjeta).
-2. En SQL Editor pega el contenido de `supabase.sql` y pulsa Run.
-3. En Project Settings → API copia la "Project URL" y la clave "anon public".
-4. Pégalas en `config.js`. La clave anon es pública por diseño: solo permite añadir precios y leer medianas.
+1. En https://supabase.com crea una organización (Name: Menudo, Plan: Free) y dentro un proyecto (nombre: menudo, región en Europa). Guarda la contraseña de la base de datos, aunque la app no la usa.
+2. Menú izquierdo → SQL Editor → New query. Pega todo `supabase.sql` y pulsa Run ("Success. No rows returned").
+3. Botón Connect (o Project Settings → API Keys / Data API): copia la Project URL (`https://xxxx.supabase.co`) y la clave publishable (`sb_publishable_...`) o la anon public (`eyJ...`).
+4. Pégalas en `config.js` y súbelo. Nunca pongas ahí la clave secret ni la service_role.
 Si `config.js` está vacío, la app funciona igual sin precios compartidos.
+
+## Recetas de temporada
+`temporada.json` se descarga cada vez que abres la app. Para las novedades del mes o del trimestre basta con reemplazar ese archivo: no hace falta tocar nada más.

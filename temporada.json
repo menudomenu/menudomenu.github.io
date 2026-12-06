@@ -1,0 +1,60 @@
+{
+  "version": "2026-12-a",
+  "titulo": "Novedades de invierno",
+  "nota": "Este mes: calabaza, alcachofa, coliflor y naranja. Cuatro recetas nuevas, todas en menos de 30 minutos de trabajo.",
+  "ingredientes": {
+    "calabaza": ["Calabaza", "Fruta y verdura", "g", 26, 1, 6.5, 0.1, "", "v"],
+    "alcachofa": ["Corazones de alcachofa (bote)", "Conservas", "g", 35, 2.5, 5, 0.2, "", "v"],
+    "coliflor": ["Coliflor", "Fruta y verdura", "g", 25, 2, 4, 0.3, "", "v"],
+    "naranja": ["Naranjas", "Fruta y verdura", "g", 45, 0.9, 10, 0.2, "", "v"],
+    "aceitunas": ["Aceitunas negras", "Conservas", "g", 150, 1, 3, 15, "", "v"],
+    "puerro": ["Puerro", "Fruta y verdura", "g", 30, 1.5, 6, 0.3, "", "v"]
+  },
+  "precios": {
+    "calabaza": [1000, 1.6], "alcachofa": [390, 2.2], "coliflor": [700, 1.9],
+    "naranja": [2000, 2.5], "aceitunas": [200, 1.1], "puerro": [600, 1.5]
+  },
+  "dibujos": {
+    "calabaza": ["carC", 12, 1.3], "alcachofa": ["zuc", 8, 1.1], "coliflor": ["broc", 7, 1.1],
+    "naranja": ["lemon", 2, 1.1], "aceitunas": ["bean", 12, 1], "puerro": ["cuc", 6, 1]
+  },
+  "nombres": {"calabaza": "Calabaza", "alcachofa": "Alcachofas", "coliflor": "Coliflor", "naranja": "Naranjas", "aceitunas": "Aceitunas", "puerro": "Puerro"},
+  "recetas": [
+    {"n": "Crema de calabaza con picatostes", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego", "batidora"], "tags": "lig inv vege", "keep": true, "L": "soup:#e8892e",
+     "ing": {"calabaza": 250, "zanahoria": 50, "puerro": 40, "patata": 60, "caldo": 250, "aceite": 10, "pan_bar": 25, "q_batido": 30, "sal": 1, "pimienta": 0.2},
+     "steps": [
+      "cortar|calabaza,zanahoria,puerro,patata|6|Pela la calabaza y córtala en dados con la zanahoria y la patata. El puerro, en rodajas.",
+      "sofreir|puerro|4|Pocha el puerro con la mitad del aceite 4 min a fuego medio.",
+      "hervir|calabaza,zanahoria,patata,caldo,sal|20|Añade el resto de verdura y el caldo justo para cubrir. 20 min a fuego medio, hasta que todo esté blando.",
+      "triturar|calabaza,q_batido|3|Tritura con el queso batido hasta que quede fina. Si está espesa, añade un poco de caldo.",
+      "tostar|pan_bar|4|Corta el pan en dados y dóralos en una sartén con el resto del aceite: son los picatostes.",
+      "emplatar|pan_bar,pimienta|1|Sirve con los picatostes y un poco de pimienta."],
+     "tip": "Se congela muy bien sin los picatostes: haz el doble y guárdala en raciones."},
+    {"n": "Alcachofas salteadas con jamón y huevo", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "med lig inv", "keep": false, "L": "skillet:#c9b06a",
+     "ing": {"alcachofa": 180, "jamon": 30, "ajo": 3, "huevo": 1, "aceite": 10, "cilantro": 3, "pan_bar": 40, "sal": 0.5},
+     "steps": [
+      "cortar|alcachofa,jamon,ajo|3|Escurre las alcachofas y pártelas por la mitad. Jamón en tiras y ajo laminado.",
+      "sofreir|ajo,jamon|2|Dora el ajo y el jamón en el aceite 2 min.",
+      "saltear|alcachofa|5|Añade las alcachofas, cara cortada abajo, y déjalas 4-5 min hasta que se doren.",
+      "plancha|huevo|3|Haz hueco en la sartén y cuaja el huevo, tapado, 3 min.",
+      "emplatar|cilantro,pan_bar|1|Perejil picado por encima y pan para mojar la yema."],
+     "tip": "Con alcachofas frescas: quita las hojas duras, frota con limón y cuécelas 15 min antes de saltear."},
+    {"n": "Coliflor al ajoarriero con patata", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "eco lig vege inv", "keep": true, "L": "plate",
+     "ing": {"coliflor": 300, "patata": 150, "huevo": 1, "ajo": 4, "pim_dulce": 1.5, "vinagre": 5, "aceite": 15, "sal": 1},
+     "steps": [
+      "cortar|coliflor,patata,ajo|5|Separa la coliflor en ramilletes, la patata en trozos y el ajo en láminas.",
+      "hervir|coliflor,patata,huevo,sal|12|Cuécelo todo junto en agua con sal 10-12 min. Escurre y pela el huevo.",
+      "sofreir|ajo|2|Dora el ajo en el aceite a fuego suave.",
+      "sofreir|pim_dulce,vinagre|1|Fuera del fuego añade el pimentón y el vinagre: chisporrotea, es normal.",
+      "emplatar|coliflor,patata,huevo|1|Riega la coliflor y la patata con el ajoarriero y pon el huevo en cuartos."],
+     "tip": "Un chorrito del agua de cocer la coliflor en el sofrito hace que la salsa ligue mejor."},
+    {"n": "Remojón granadino de naranja y bacalao", "m": "cn", "c": "casa", "heat": 0, "eq": ["fuego"], "tags": "med inv", "keep": false, "L": "plate",
+     "ing": {"naranja": 250, "bacalao": 100, "cebolla": 30, "aceitunas": 25, "huevo": 1, "aceite": 12, "sal": 0.3},
+     "steps": [
+      "hervir|huevo|10|Cuece el huevo 10 min y enfríalo.",
+      "hervir|bacalao|3|Cuece el bacalao desalado 3 min en agua sin que llegue a hervir fuerte. Escurre y desmígalo.",
+      "cortar|naranja,cebolla|5|Pela las naranjas a lo vivo y córtalas en rodajas. Cebolla en juliana muy fina.",
+      "emplatar|naranja,bacalao,cebolla,aceitunas,huevo,aceite|2|Monta la naranja, el bacalao, la cebolla, las aceitunas y el huevo en cuartos. Aceite y una pizca de sal."],
+     "tip": "Es un plato granadino de invierno: dulce, salado y fresco a la vez."}
+  ]
+}

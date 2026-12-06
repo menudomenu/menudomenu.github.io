@@ -10,6 +10,9 @@ create table if not exists public.precios (
 );
 
 alter table public.precios enable row level security;
+grant usage on schema public to anon;
+revoke all on public.precios from anon;
+grant insert on public.precios to anon;
 
 -- Cualquiera puede añadir precios, pero nadie puede leer las filas sueltas.
 drop policy if exists "insertar anonimo" on public.precios;

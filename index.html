@@ -451,6 +451,18 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
 .shl li{margin:4px 0}
 .gdays{gap:6px}
 .gdays .chip{min-width:52px;justify-content:center}
+.temp{background:var(--bg);padding:28px max(5vw,20px) 40px}
+.temp .tin{max-width:1100px;margin:0 auto}
+.tprod{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.tprod div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.tprod b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
+.tprod span{font-weight:600}
+.tnew{background:var(--saf);color:var(--aub);font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
+.tnota{margin:4px 0 14px}
+.bkx{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0}
+.bkx ol{margin:6px 0;padding-left:20px}.bkx li{margin:4px 0}
+.nwb.bkn{background:var(--soft);color:var(--ink)}
+.nwb.bkn .btn.pri{background:var(--saf);border-color:var(--saf);color:#23172b}
 
 </style>
 </head>
@@ -466,10 +478,11 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
       <h1>Tu semana de comidas, resuelta.</h1>
       <p>Cuéntanos un poco de ti (dónde compras, cuánto quieres gastar y qué te gusta) y te preparamos el menú de la semana, las recetas paso a paso y la lista de la compra. Es gratis, no hace falta registrarse y todo se queda en tu móvil.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghost" id="seeMenu" hidden>Ver mi menú</button><button class="cta" data-go="1">Crear mi menú</button><button class="ghost" data-legal>Aviso y privacidad</button></div>
-      <p class="hsub">Tardas unos 2 minutos y puedes cambiarlo todo después.</p><div class="feats"><span><b>Tu súper y tu presupuesto</b>las grandes cadenas y la tuya; precios que mejoran con cada ticket</span><span><b>Raciones a tu medida</b>según tu cuerpo, tu objetivo y si entrenas</span><span><b>Más de 80 recetas</b>de aquí y del mundo, con vídeo paso a paso</span><span><b>Tus propias recetas</b>añade las de casa, con foto</span></div>
+      <p class="hsub">Tardas unos 2 minutos y puedes cambiarlo todo después.</p><div class="feats"><span><b>Tu súper y tu presupuesto</b>las grandes cadenas y la tuya; precios que mejoran con cada ticket</span><span><b>Raciones a tu medida</b>según tu cuerpo, tu objetivo y si entrenas</span><span><b>Más de 110 recetas</b>de aquí y del mundo, con vídeo paso a paso</span><span><b>Tus propias recetas</b>añade las de casa, con foto</span></div>
     </div>
     <div class="art" id="heroArt"></div>
   </div>
+  <section class="temp" id="tempBox" aria-label="De temporada"></section>
 </section>
 
 
@@ -540,11 +553,13 @@ h4.sp{margin:18px 0 4px;font-size:14px;color:var(--mute)}
  <p><b>Es orientativo.</b> Menudo es un proyecto personal y gratuito. Los precios son estimaciones, las calorías y macros son aproximadas y las recetas son propuestas caseras: cocina siempre con sentido común.</p>
  <p><b>No es consejo médico ni nutricional.</b> El cálculo de calorías usa una fórmula estándar. Si tienes una condición de salud, un trastorno alimentario o estás embarazada, consúltalo con un profesional.</p>
  <p><b>No es apta para alergias.</b> Quitar ingredientes no garantiza que una receta esté libre de alérgenos ni de trazas. Revisa siempre las etiquetas de lo que compras.</p>
- <p><b>Tus datos son tuyos.</b> Todo se guarda solo en este navegador: no hay cuentas y las fotos de los tickets se leen en tu propio móvil. Si borras los datos del navegador, se pierde; guarda una copia de vez en cuando.</p>
+ <p><b>Tus datos son tuyos.</b> Todo se guarda solo en este navegador: no hay cuentas y las fotos de los tickets se leen en tu propio móvil.</p>
+ <div class="bkx"><p><b>Guarda una copia de vez en cuando.</b> Como no hay cuentas, tus datos se pierden si borras el historial o los datos del navegador, si cambias de móvil o si usas el modo incógnito. En iPhone, además, Safari puede borrar los datos de una web que no abres en varias semanas: instalar Menudo en la pantalla de inicio lo evita.</p>
+ <ol><li><b>Guardar:</b> pulsa «Guardar copia». En el móvil se abre el menú de compartir: guárdala en Drive, iCloud o Archivos, o mándatela por correo. En el ordenador va a Descargas.</li><li><b>Recuperar:</b> en el móvil nuevo, abre Menudo → «Aviso y privacidad» → «Cargar una copia» y elige ese archivo. Vuelve todo: menú, precios, congelador y tus recetas.</li></ol><p class="warn">La copia es un archivo .json pequeño. Te lo recordamos una vez al mes.</p></div>
  <div id="lgShare"><p><b>Precios compartidos (opcional).</b> Si lo activas, de cada ticket se envía solo: el producto, la cadena, el precio por kilo o unidad y la semana. Nada más: ni la foto, ni la tienda concreta, ni tu ubicación, ni nada que te identifique. Se guardan en una base de datos gratuita (Supabase) y solo se publica la mediana de cada producto cuando hay al menos 3 tickets.</p>
  <label class="tgl"><input type="checkbox" id="shTgl"> Compartir de forma anónima los precios de mis tickets</label></div>
- <p><b>Supermercados.</b> Menudo no está afiliada a ninguna cadena; los nombres solo sirven para que elijas dónde compras.</p>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="bkExp">Descargar copia de mis datos</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Cargar una copia<input type="file" accept="application/json,.json" id="bkImp" hidden></label><button class="btn" id="lgClose">Cerrar</button></div>
+ <p><b>Supermercados.</b> Elegir tu cadena ajusta los precios a lo que suele costar allí: usamos el índice de precios de cada cadena del estudio de supermercados de la OCU de 2026, los precios compartidos de esa cadena y tus tickets. Aun así, cada tienda y cada oferta cambian: son precios aproximados. Menudo no está afiliada a ninguna cadena ni recibe nada de ellas.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="bkShare">Guardar copia</button><button class="btn" id="bkExp">Descargar archivo</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Cargar una copia<input type="file" accept="application/json,.json" id="bkImp" hidden></label><button class="btn" id="lgClose">Cerrar</button></div>
  <p class="lgx warn" aria-live="polite"></p></div></div>
 <div class="rv ed" id="ed" hidden role="dialog" aria-modal="true" aria-label="Editor de recetas"><div class="edbox" id="edBox"></div></div>
 <div class="vp" id="shDlg" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="prbox">
@@ -1424,14 +1439,12 @@ RAW.push(
 "reposar|pan_bar|10r|Mete el pan en el tomate triturado y deja que se empape 10 min.",
 "triturar|pan_bar,aceite|3|Vuelve a triturar añadiendo el aceite poco a poco hasta que quede espeso y brillante, como una crema.",
 "emplatar|huevo,jamon|2|Muy frío, con huevo picado, jamón y un hilo de aceite."],"Tiene que quedar tan espeso que el huevo picado no se hunda."],
-["Paella valenciana de pollo y judías","c","casa",0,["fuego"],"med",0,"paella",{pollo_mus:150,arroz:85,judias:60,tomate:40,pimiento:30,aceite:12,pim_dulce:1,curcuma:.3,sal:1.5,caldo:250},[
-"cortar|pollo_mus,judias,tomate,pimiento|6|Trocea el pollo en piezas medianas, las judías en trozos de 3 cm y ralla el tomate. Pimiento en tiras.",
-"sofreir|pollo_mus,sal|12|Paellera o sartén grande con el aceite a fuego medio-alto. Dora bien el pollo con sal, 10-12 min, hasta que esté tostado por todos lados.",
-"sofreir|judias,pimiento|5|Añade las judías y el pimiento y rehoga 5 min.",
-"sofreir|tomate,pim_dulce|3|Haz hueco en el centro, pon el tomate rallado y sofríe 2 min. Añade el pimentón y remueve 20 s sin que se queme.",
-"hervir|caldo,curcuma|5|Echa el caldo caliente y la cúrcuma (o azafrán). Cuando hierva, prueba: tiene que estar un pelín salado.",
-"hervir|arroz|18|Reparte el arroz en forma de cruz y extiéndelo. Fuego fuerte 8 min y medio-bajo 10 min más. Ya no se remueve.",
-"reposar||5r|Fuera del fuego, tapa con un paño limpio 5 min."],"Si al final subes el fuego 1 min y huele a tostado sin quemado, tienes socarrat."],
+["Arroz con pollo y verduras","cn","casa",0,["fuego"],"eco",1,"skillet:#d9a65a",{pollo_pech:130,arroz:80,judias:50,pimiento:40,tomate:40,ajo:2,aceite:10,pim_dulce:1,curcuma:.3,caldo:220,sal:1},[
+"cortar|pollo_pech,judias,pimiento,tomate,ajo|5|Pollo en dados, judías en trozos, pimiento en tiras, tomate rallado y ajo picado.",
+"sofreir|pollo_pech,sal|5|Dora el pollo con sal en el aceite, en una sartén honda o cazuela, 4-5 min a fuego fuerte.",
+"sofreir|judias,pimiento,ajo,tomate,pim_dulce|5|Añade la verdura y el ajo 3 min, luego el tomate y el pimentón 1 min.",
+"hervir|arroz,caldo,curcuma|17|Echa el arroz, remueve y añade el caldo caliente con la cúrcuma. 17 min a fuego medio-bajo, sin remover.",
+"reposar||3r|Apaga, tapa con un paño y deja reposar 3 min."],"Si lo haces para varios días, deja el arroz un minuto menos: al recalentar termina de hacerse."],
 ["Fideuá de gambas y calamar","c","casa",0,["fuego"],"med",0,"paella:#d98a3a",{fideos:80,gambas:70,calamar:60,tomate:40,ajo:3,aceite:12,pim_dulce:1,caldo:220,sal:1,limon:10},[
 "cortar|calamar,tomate,ajo|4|Calamar en dados, tomate rallado y ajo picado.",
 "sofreir|fideos|4|Sartén ancha con la mitad del aceite: tuesta los fideos en seco removiendo hasta que estén dorados. Sácalos.",
@@ -1618,6 +1631,7 @@ const DEF={tk:{},home:[],tkSpent:0,tickets:[],cmax:75,bmode:"aprovechar",xi:[],x
  pan:["sal","pimienta","aceite","ajo","pim_dulce","comino","oregano","vinagre"],days:defDays,cover:true,
  pf:{sex:"h",age:21,kg:75,cm:178,act:"sent",goal:"mant",gt:"fuerza",gmin:60,man:null},su:{crea:false,creaG:0,prot:false,protG:30,milk:false,pdays:"no"},train:"no"};
 let S=Object.assign(JSON.parse(JSON.stringify(DEF)),store.get("cfg",{}));
+if(!S.firstUse)S.firstUse=todayISO();
 if(!IDX[S.sup]){const o=OLDSUP[S.sup]||["med",""];S.supTier=o[0];S.supName=S.supName||o[1];S.sup="otro"}
 let CP=store.get("cp",{});
 let OV=store.get("ov",{}),plan=store.get("plan",null),done=store.get("done",{}),seed=Date.now()%100000,curDay=null,FZ=store.get("fz",[]),HIST=store.get("hist",[]);GEN=store.get("gen",[]).filter(validRaw);
@@ -1639,7 +1653,7 @@ function pk(id,sup=S.sup){let pack=EST[id][0],price=Math.max(.05,Math.round(EST[
 const CFG=(typeof window!=="undefined"&&window.MENUDO_CFG)||{};
 function COMM_ON(){return!!(CFG.supabaseUrl&&CFG.supabaseKey)}
 function mondayOf(iso){const[y,m,d]=iso.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
-function sbH(){return{apikey:CFG.supabaseKey,Authorization:"Bearer "+CFG.supabaseKey,"Content-Type":"application/json"}}
+function sbH(){const h={apikey:CFG.supabaseKey,"Content-Type":"application/json"};if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;return h}
 async function commFetch(force){if(!COMM_ON()||!navigator.onLine)return;if(!force&&Date.now()-store.get("cpT",0)<6*3600e3)return;
  try{const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/medianas",{method:"POST",headers:sbH(),body:"{}"});if(!r.ok)return;const rows=await r.json();const o={};
   for(const x of rows){if(!ING[x.prod]||!IDX[x.cadena]||x.cadena==="otro")continue;const est=EST[x.prod][1]/EST[x.prod][0],u=+x.unidad;if(!(u>est*.3&&u<est*3.3))continue;(o[x.cadena]=o[x.cadena]||{})[x.prod]=[u,+x.n,x.ultima]}
@@ -1703,8 +1717,8 @@ function score(r,s,pl,nsl,noCost){let sc=0;const pr=r.p*4/Math.max(r.k,1);
  if(S.sty==="med")sc+=r.tags.includes("med")||r.c==="med"||r.c==="gr"?3:0;if(S.sty==="pro")sc+=pr*12;if(S.sty==="lig")sc+=-r.k/120+(r.tags.includes("lig")?1.5:0);if(cheap())sc+=r.tags.includes("eco")?2:0;if(S.sty==="eq")sc+=Math.min(pr,.3)*5;
  sc+=pr*(S.days[s.d].gym?7:4);sc-=Math.abs(Math.log(sTgt(s)/r.k/1.6))*2.2;
  sc+=FOREIGN(r.c)?[-6,-.5,1.5,3][S.world]:[1.5,.5,0,-1][S.world];
- if(r.heat>S.heat)sc-=2;if(S.heat===2&&r.heat>0)sc+=.6;if(S.fav.includes(r.n))sc+=3.5;if(r.season==="inv")sc+=INV?1.2:-3;
- if(s.batch)sc+=r.keep?2:-6;if(s.cookDay<5&&r.t>+S.tmax)sc-=4;if(s.m==="c"||s.m==="n"){const ids=new Set(pl.filter(x=>x.r!=null&&!x.fz&&x.cookDay===s.cookDay&&(x.m==="c"||x.m==="n")).map(x=>x.r));if(!ids.has(r.id)){let tm=0;ids.forEach(k=>tm+=R[k].t);const ov=tm+r.t-(S.cmax||75);if(ov>0)sc-=6+ov/5}}
+ if(r.heat>S.heat)sc-=2;if(S.heat===2&&r.heat>0)sc+=.6;if(S.fav.includes(r.n))sc+=3.5;if(r.season==="inv")sc+=INV?1.2:-3;if(typeof SEASSET!=="undefined"){let k=0;for(const i in r.ing)if(SEASSET.has(i))k++;sc+=Math.min(k,3)*.5;if(r.src==="De temporada")sc+=1}
+ if(s.batch)sc+=r.keep?2:-6;if(s.cookDay<5&&r.t>+S.tmax)sc-=4;if(s.cookDay<5&&r.tt>120)sc-=3;if(s.m==="c"||s.m==="n"){const ids=new Set(pl.filter(x=>x.r!=null&&!x.fz&&x.cookDay===s.cookDay&&(x.m==="c"||x.m==="n")).map(x=>x.r));if(!ids.has(r.id)){let tm=0;ids.forEach(k=>tm+=R[k].t);const ov=tm+r.t-(S.cmax||75);if(ov>0)sc-=6+ov/5}}
  const used=pl.filter(x=>x.r===r.id);if(used.length>=3)return-1e6;sc-=used.length*4.5;if(s.batch&&used.some(x=>x.cookDay===s.cookDay&&!x.batch))sc+=3;
  if(used.some(x=>Math.abs(x.d-s.d)<=1))sc-=2.5;if(used.some(x=>x.d===s.d))sc-=20;
  const sameC=pl.filter(x=>x.r!=null&&R[x.r].c===r.c&&r.c!=="casa");if(sameC.some(x=>x.d===s.d))sc-=2.5;if(sameC.length>2)sc-=1.2*(sameC.length-2);
@@ -1828,7 +1842,7 @@ function suppCards(d){let h="";if(S.su.crea)h+=`<div class="spc"><div class="si"
 function renderPlan(){const el=$("#p-plan");if(!plan.length){el.innerHTML='<p class="warn">No hay días ni comidas marcados. Pulsa «Cambiar preferencias».</p>';return}
  const ds=[...new Set(plan.map(s=>s.d))];if(curDay==null||!ds.includes(curDay))curDay=ds[0];
  const miss=plan.filter(s=>s.r==null).length,T=dayTot(curDay),tg=dayT(curDay),t=TG(),gym=S.days[curDay].gym;
- const nwk=todayISO()>=addDays(S.week,7);el.innerHTML=(nwk?`<div class="nwb"><div><b>Ha empezado una semana nueva</b><span>Guarda esta en el historial y crea el menú de la semana del ${fdate(addDays(S.week,7))}.</span></div><button class="btn pri" id="newWeek2">Empezar la semana nueva</button></div>`:"")+`<div class="dpills" role="tablist">${ds.map(d=>`<button class="dp${S.days[d].gym?" g":""}" data-day="${d}" aria-selected="${d===curDay}"><b>${DAYS[d].slice(0,3)}</b><small class="num">${nf(dayTot(d).k)} kcal</small><em>${S.days[d].gym?"Entreno":"Descanso"}</em></button>`).join("")}</div>
+ const nwk=todayISO()>=addDays(S.week,7);el.innerHTML=bkNag()+(nwk?`<div class="nwb"><div><b>Ha empezado una semana nueva</b><span>Guarda esta en el historial y crea el menú de la semana del ${fdate(addDays(S.week,7))}.</span></div><button class="btn pri" id="newWeek2">Empezar la semana nueva</button></div>`:"")+`<div class="dpills" role="tablist">${ds.map(d=>`<button class="dp${S.days[d].gym?" g":""}" data-day="${d}" aria-selected="${d===curDay}"><b>${DAYS[d].slice(0,3)}</b><small class="num">${nf(dayTot(d).k)} kcal</small><em>${S.days[d].gym?"Entreno":"Descanso"}</em></button>`).join("")}</div>
  <div class="dhd"><div><h2>${DAYS[curDay]}</h2><p>${gym?`Día de entreno (${MET[S.pf.gt][1].toLowerCase()}, ${S.pf.gmin} min): más energía y más hidratos.`:"Día de descanso: misma proteína, algo menos de energía."}${S.days[curDay].cook?" Hoy cocinas.":""}</p></div>
   <div class="dm"><div><small>Energía</small><b class="num">${nf(T.k)} <span>/ ${nf(tg)} kcal</span></b><div class="bar"><i style="width:${Math.min(100,T.k/tg*100)}%"></i></div></div><div><small>Proteína</small><b class="num">${Math.round(T.p)} <span>/ ${t.prot} g</span></b><div class="bar"><i style="width:${Math.min(100,T.p/t.prot*100)}%;background:#d23f29"></i></div></div></div></div>
  <div class="mgrid">${plan.map((s,i)=>[s,i]).filter(([s])=>s.d===curDay).map(([s,i])=>{if(s.r==null)return`<div class="mc"><div class="ph" style="display:grid;place-items:center;color:#fff;padding:20px">Ninguna receta cumple tus filtros para ${MEALS[s.m][0].toLowerCase()}.</div></div>`;
@@ -2021,12 +2035,19 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  });
 /* ---- copia de seguridad, aviso y app instalable ---- */
 function registerSW(){try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
-function exportData(){const data={v:1,cfg:S,plan,done,ov:OV,fz:FZ,hist:HIST,gen:GEN};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="menudo-copia-"+todayISO()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function bkNag(){const t=todayISO();if(S.bkSnooze&&S.bkSnooze>t)return"";const due=S.lastBk?addDays(S.lastBk,30)<=t:addDays(S.firstUse||t,7)<=t;if(!due)return"";
+ return`<div class="nwb bkn"><div><b>${S.lastBk?"Hace un mes de tu última copia":"Guarda una copia de tus datos"}</b><span>Tus menús, precios de tickets y recetas viven solo en este móvil. Si borras el navegador o cambias de móvil, se pierden. Descarga una copia y guárdala en Drive, iCloud o mándatela por correo.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="bkExp2">Guardar copia</button><button class="btn" id="bkLater">Ahora no</button></div></div>`}
+function bkBlob(){const data={v:1,cfg:S,plan,done,ov:OV,fz:FZ,hist:HIST,gen:GEN};return new Blob([JSON.stringify(data)],{type:"application/json"})}
+async function shareData(){S.lastBk=todayISO();persist();const f=new File([bkBlob()],"menudo-copia-"+todayISO()+".json",{type:"application/json"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Copia de Menudo"});return true}}catch(e){if(e&&e.name==="AbortError")return true}exportData();return false}
+function exportData(){S.lastBk=todayISO();persist();const data={v:1,cfg:S,plan,done,ov:OV,fz:FZ,hist:HIST,gen:GEN};const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="menudo-copia-"+todayISO()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);alertMsg("Copia descargada: es un archivo menudo-copia-"+todayISO()+".json en tu carpeta de Descargas (en el móvil, en la app Archivos). Guárdalo en Drive, iCloud o mándatelo por correo.");toast("Copia guardada en Descargas")}
 function importData(file){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);S=Object.assign(JSON.parse(JSON.stringify(DEF)),d.cfg||{});plan=d.plan||null;done=d.done||{};OV=d.ov||{};FZ=d.fz||[];HIST=d.hist||[];if(Array.isArray(d.gen)){GEN=d.gen.filter(validRaw);saveGen()}buildR();persist();if(plan){renderRes();show("res");tab("plan")}else show("home")}catch(e){alertMsg("Ese archivo no es una copia de Menudo.")}};fr.readAsText(file)}
 function alertMsg(t){const b=$("#legal .lgx");if(b){b.textContent=t}}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.legal!=null){syncLegal();$("#legal").hidden=false;$("#lgClose").focus()}else if(t.id==="lgClose"){$("#legal").hidden=true}
- else if(t.id==="bkExp"){exportData()}});
+ else if(t.id==="bkExp"){exportData()}
+ else if(t.id==="bkShare"){shareData()}
+ else if(t.id==="bkExp2"){shareData().then(()=>{renderPlan()})}
+ else if(t.id==="bkLater"){S.bkSnooze=addDays(todayISO(),14);persist();renderPlan()}});
 document.addEventListener("change",e=>{if(e.target.id==="bkImp"&&e.target.files[0])importData(e.target.files[0])});
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.id==="xiAdd"){const id=$("#xiId").value,q=+$("#xiQ").value;if(ING[id]&&q>0){S.xi=XI();S.xi.push({id,q,rec:$("#xiRec").checked});refreshStep()}}
@@ -2035,9 +2056,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
 let LASTSW=null,BK={q:"",f:"todas",n:12},DELC=false,ED=null;
 function toast(msg,act,id){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>${act?`<button id="${id}">${esc(act)}</button>`:""}`;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},6000)}
 const CHEF=`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f2b705"/><path d="M18 30a9 9 0 0 1 8-12 10 10 0 0 1 12 0 9 9 0 0 1 8 12v8H18z" fill="#fff"/><rect x="18" y="38" width="28" height="8" rx="3" fill="#fff"/><path d="M24 38v-6M32 38v-7M40 38v-6" stroke="#e6dccb" stroke-width="2"/></svg>`;
-const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas"};
+const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas",temp:"De temporada"};
 function bookList(){const q=norm(BK.q.trim());return R.filter(r=>{if(q&&!norm(r.n+" "+Object.keys(r.ing).map(i=>ING[i][0]).join(" ")+" "+CUIS[r.c]).includes(q))return false;
- return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20})}
+ return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20||BK.f==="temp"&&seasRecipes().includes(r)})}
 function bookBox(){return`<section class="book" id="book"><div class="sec-h"><h2>Recetario</h2></div>
  <div class="addr"><div class="si">${CHEF}</div><div><b>¿Tienes una receta de casa?</b><span>Añádela en 2 minutos: nombre, ingredientes, pasos y, si quieres, una foto. Se guarda en tu recetario y el menú puede proponerla.</span></div><button class="cta" id="newR">Añadir mi receta</button></div>
  <div class="srch"><input id="bkq" type="search" placeholder="Busca por nombre o ingrediente: salmón, garbanzos, curry…" value="${esc(BK.q)}" aria-label="Buscar recetas"></div>
@@ -2155,6 +2176,45 @@ document.addEventListener("change",e=>{const t=e.target;
 if(plan&&plan.length){$("#seeMenu").hidden=false}
 if(S.week<mondayISO()&&plan){}
 syncLegal();registerSW();phLoad();setTimeout(()=>commFetch(false),1500);
+
+/* ===== De temporada ===== */
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+// [fruta, verdura] por mes en España; ids de ING entre corchetes si existen
+const SEASP=[
+[["Naranja","Mandarina","Kiwi","Pomelo","Manzana","Pera"],["Alcachofa","Brócoli","Coliflor","Col","Acelga","Espinacas","Puerro","Calabaza"]],
+[["Naranja","Mandarina","Kiwi","Limón","Manzana","Pera"],["Alcachofa","Brócoli","Coliflor","Acelga","Espinacas","Puerro","Apio","Zanahoria"]],
+[["Fresa","Naranja","Kiwi","Limón"],["Alcachofa","Espárrago","Guisantes","Habas","Espinacas","Lechuga"]],
+[["Fresa","Níspero","Naranja"],["Espárrago","Guisantes","Habas","Alcachofa","Lechuga","Judías verdes"]],
+[["Fresa","Cereza","Níspero","Albaricoque"],["Espárrago","Guisantes","Judías verdes","Calabacín","Lechuga","Pepino"]],
+[["Cereza","Albaricoque","Melocotón","Sandía","Melón","Ciruela"],["Calabacín","Pepino","Tomate","Pimiento","Judías verdes","Berenjena"]],
+[["Sandía","Melón","Melocotón","Nectarina","Ciruela","Higo"],["Tomate","Pimiento","Berenjena","Calabacín","Pepino","Judías verdes"]],
+[["Sandía","Melón","Higo","Uva","Melocotón"],["Tomate","Pimiento","Berenjena","Calabacín","Pepino","Maíz"]],
+[["Uva","Higo","Manzana","Pera","Granada"],["Tomate","Pimiento","Berenjena","Calabaza","Setas","Maíz"]],
+[["Granada","Manzana","Pera","Uva","Caqui","Membrillo"],["Calabaza","Boniato","Setas","Brócoli","Coliflor","Castañas"]],
+[["Mandarina","Naranja","Caqui","Kiwi","Granada","Manzana"],["Calabaza","Boniato","Brócoli","Coliflor","Alcachofa","Espinacas","Setas"]],
+[["Naranja","Mandarina","Kiwi","Manzana","Pera","Caqui"],["Brócoli","Coliflor","Alcachofa","Calabaza","Boniato","Espinacas","Puerro","Lombarda"]]];
+const SEASID={"Manzana":"manzana","Limón":"limon","Brócoli":"brocoli","Espinacas":"espinacas","Boniato":"boniato","Calabacín":"calabacin","Berenjena":"berenjena","Pimiento":"pimiento","Tomate":"tomate","Pepino":"pepino","Judías verdes":"judias","Guisantes":"guisantes","Setas":"champi","Lechuga":"lechuga","Maíz":"maiz","Zanahoria":"zanahoria","Calabaza":"calabaza","Alcachofa":"alcachofa","Coliflor":"coliflor","Naranja":"naranja","Fresa":"fresa","Puerro":"puerro"};
+let TEMP=store.get("temp",null);
+var SEASSET=null;
+function seasIds(m=MONTH){return[...SEASP[m][0],...SEASP[m][1]].map(n=>SEASID[n]).filter(i=>i&&ING[i])}
+function seasRecipes(m=MONTH){const ids=new Set(seasIds(m));const sc=r=>{let s=0;for(const[i,q]of Object.entries(r.ing))if(ids.has(i))s+=Math.min(q,200)/100+1;if(r.src==="De temporada")s+=4;if(r.season==="inv"&&INV||r.season==="ver"&&VER)s+=1;if(r.season==="ver"&&!VER||r.season==="inv"&&!INV)s-=99;return s};
+ return R.filter(r=>/[cn]/.test(r.m)).map(r=>[r,sc(r)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function okPiece(v){return Array.isArray(v)&&PC[v[0]]&&+v[1]>0&&+v[1]<200}
+function applyTemp(d){try{if(!d||typeof d!=="object")return;
+ for(const[id,g]of Object.entries(d.ingredientes||{})){if(!/^[a-z_]{2,20}$/.test(id)||ING[id]||!Array.isArray(g)||g.length!==9||typeof g[0]!=="string"||!AISLES.includes(g[1])||!["g","ml","ud"].includes(g[2])||g.slice(3,7).some(x=>typeof x!=="number")||typeof g[7]!=="string"||!"mfav".includes(g[8]))continue;ING[id]=g}
+ for(const[id,e]of Object.entries(d.precios||{}))if(ING[id]&&!EST[id]&&Array.isArray(e)&&e[0]>0&&e[1]>0)EST[id]=[+e[0],+e[1]];
+ for(const[id,v]of Object.entries(d.dibujos||{}))if(ING[id]&&!VIS[id]&&okPiece(v))VIS[id]=[v[0],+v[1],+(v[2]||1)];
+ for(const[id,n]of Object.entries(d.nombres||{}))if(ING[id]&&typeof n==="string")SHN[id]=n.slice(0,22);
+ for(const id of Object.keys(ING))if(!EST[id])delete ING[id];
+ SEASSET=new Set(seasIds());EXTRA=(d.recetas||[]).filter(o=>validRaw(o)).map(o=>Object.assign(o,{src:"De temporada"}));TEMP=d;buildR()}catch(e){}}
+async function loadTemp(){if(TEMP)applyTemp(TEMP);try{const r=await fetch("temporada.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(TEMP&&d.version===TEMP.version)return;store.set("temp",d);applyTemp(d);renderTemp();if(plan&&$("#s-res").classList.contains("on"))renderRes()}catch(e){}}
+function renderTemp(){const el=$("#tempBox");if(!el)return;const[fr,vg]=SEASP[MONTH],rs=seasRecipes().slice(0,6);
+ el.innerHTML=`<div class="tin"><div class="sec-h"><h2>De temporada en ${MESES[MONTH]}</h2>${TEMP&&TEMP.titulo?`<span class="tnew">${esc(TEMP.titulo)}</span>`:""}</div>
+ <p class="warn" style="margin-top:0">Lo que está ahora en su mejor momento: más sabor y, normalmente, mejor precio. El menú ya lo tiene en cuenta.</p>
+ <div class="tprod"><div><b>Fruta</b><span>${fr.join(" · ")}</span></div><div><b>Verdura</b><span>${vg.join(" · ")}</span></div></div>
+ ${TEMP&&TEMP.nota?`<p class="tnota">${esc(TEMP.nota)}</p>`:""}
+ <div class="bkg">${rs.map(r=>`<button class="bkc" data-open="${r.id}" data-x="1"><div class="bki">${pic(r,400,400)}</div><b>${esc(r.n)}</b><small class="num">${nf(r.k)} kcal · ${r.t} min${r.src==="De temporada"?" · nueva":""}</small></button>`).join("")}</div></div>`}
+SEASSET=new Set(seasIds());renderTemp();loadTemp();
 
 }
 </script>
