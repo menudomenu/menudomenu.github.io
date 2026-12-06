@@ -35,3 +35,31 @@ $$;
 
 revoke all on function public.medianas() from public;
 grant execute on function public.medianas() to anon;
+
+-- ===== Estadísticas anónimas (añadido el 6 dic 2026) =====
+create table if not exists public.eventos (
+  id bigint generated always as identity primary key,
+  e text not null check (e ~ '^[a-z0-9_]{2,30}$'),
+  u text not null check (u ~ '^[a-z0-9]{4,12}$'),
+  v int not null default 0 check (v between 0 and 100000),
+  d date not null default current_date
+);
+alter table public.eventos enable row level security;
+revoke all on public.eventos from anon;
+grant insert (e, u, v) on public.eventos to anon;
+drop policy if exists "eventos anonimos" on public.eventos;
+create policy "eventos anonimos" on public.eventos for insert to anon with check (true);
+
+create or replace function public.estadisticas()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object(
+    'dias', (select coalesce(json_agg(x order by x.d),'[]') from (select d, count(distinct u) usuarios, count(*) filter (where e='app_abierta') aperturas from eventos where d > current_date - 30 group by d) x),
+    'eventos', (select coalesce(json_agg(x order by x.n desc),'[]') from (select e, count(*) n, count(distinct u) usuarios from eventos where d > current_date - 30 and e !~ '^(pant_|paso_)' group by e) x),
+    'pasos', (select coalesce(json_agg(x order by x.paso),'[]') from (select substr(e,6)::int paso, count(distinct u) usuarios from eventos where d > current_date - 30 and e ~ '^paso_[0-9]+$' group by e) x),
+    'pantallas', (select coalesce(json_agg(x order by x.min desc),'[]') from (select substr(e,6) pantalla, round(sum(v)/60.0,1) min, round(avg(v)) seg_media from eventos where d > current_date - 30 and e ~ '^pant_' group by e) x),
+    'repiten', (select count(*) from (select u from eventos where d > current_date - 30 group by u having count(distinct d) > 1) r),
+    'usuarios_30d', (select count(distinct u) from eventos where d > current_date - 30)
+  );
+$$;
+revoke all on function public.estadisticas() from public;
+grant execute on function public.estadisticas() to anon;

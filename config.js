@@ -3,5 +3,6 @@
    lo que deja la base de datos (añadir precios y leer medianas). Nunca pongas aquí la clave secret. */
 window.MENUDO_CFG = {
   supabaseUrl: "https://cokiminkczwyzckwymai.supabase.co",
-  supabaseKey: "sb_publishable_ppxoNoREH_kTvZ6En7_YqA_Lze-2ACN"
+  supabaseKey: "sb_publishable_ppxoNoREH_kTvZ6En7_YqA_Lze-2ACN",
+  goatcounter: ""   /* el código de tu cuenta de GoatCounter, por ejemplo "menudomenu" */
 };

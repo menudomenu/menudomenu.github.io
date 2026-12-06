@@ -642,6 +642,8 @@ body.ckon{overflow:hidden}
  <ol><li><b>Guardar:</b> pulsa «Guardar copia». En el móvil se abre el menú de compartir: guárdala en Drive, iCloud o Archivos, o mándatela por correo. En el ordenador va a Descargas.</li><li><b>Recuperar:</b> en el móvil nuevo, abre Menudo → «Aviso y privacidad» → «Cargar una copia» y elige ese archivo. Vuelve todo: menú, precios, congelador, tus recetas, tu diario de comidas y tus fotos.</li></ol><p class="warn">La copia es un archivo .json pequeño. Te lo recordamos una vez al mes.</p></div>
  <div id="lgShare"><p><b>Precios compartidos (opcional).</b> Si lo activas, de cada ticket se envía solo: el producto, la cadena, el precio por kilo o unidad y la semana. Nada más: ni la foto, ni la tienda concreta, ni tu ubicación, ni nada que te identifique. Se guardan en una base de datos gratuita (Supabase) y solo se publica la mediana de cada producto (el precio del medio), nunca los tickets sueltos.</p>
  <label class="tgl"><input type="checkbox" id="shTgl"> Compartir de forma anónima los precios de mis tickets</label></div>
+ <p><b>Estadísticas anónimas.</b> Para mejorar la app se cuentan, sin cookies, cosas como «se generó un menú» o «se subió un ticket» y cuánto tiempo se pasa en cada pantalla. No se guarda la IP, ni la ubicación, ni nada que te identifique; el número del móvil es al azar y cambia cada mes.</p>
+ <label class="tgl"><input type="checkbox" id="stTgl" checked> Enviar estadísticas anónimas</label>
  <p><b>Supermercados.</b> Elegir tu cadena ajusta los precios a lo que suele costar allí: usamos el índice de precios de cada cadena del estudio de supermercados de la OCU de 2026, los precios compartidos de esa cadena y tus tickets. Aun así, cada tienda y cada oferta cambian: son precios aproximados. Menudo no está afiliada a ninguna cadena ni recibe nada de ellas.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="bkShare">Guardar copia</button><button class="btn" id="bkExp">Descargar archivo</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Cargar una copia<input type="file" accept="application/json,.json" id="bkImp" hidden></label><button class="btn" id="lgClose">Cerrar</button></div>
  <p class="lgx warn" aria-live="polite"></p></div></div>
@@ -1899,7 +1901,7 @@ function score(r,s,pl,nsl,noCost){let sc=0;if(S.lim&&S.lim.length)sc-=2.2*S.lim.
  const n=needs(pl);let re=0;for(const id in r.ing)if(n[id]&&!S.pan.includes(id)&&ING[id][1]!=="Especias")re++;sc+=re*.45;
  const base=costOf(n).t,n2=Object.assign({},n),x=xTot(Object.assign({},s,{r:r.id}));for(const[id,q]of Object.entries(r.ing))n2[id]=(n2[id]||0)+q*x;const mc=costOf(n2).t-base,share=effBud()/Math.max(1,nsl);
  sc-=cheap()?Math.max(0,mc-share)*1.6+mc*.5:Math.max(0,mc-share*1.3)*.7;return sc+rnd()*1.8}
-function generate(keep){refreshStock();const sl=slots(),old=keep&&plan?plan:[];
+function generate(keep){try{ev("menu_generado")}catch(e){}refreshStock();const sl=slots(),old=keep&&plan?plan:[];
  const pl=sl.map(s=>{const o=old.find(x=>x.d===s.d&&x.m===s.m&&x.lock&&x.r!=null);return Object.assign(s,{r:o?o.r:null,lock:!!o,fz:!!(o&&o.fz)})});
  // platos del congelador primero (días de táper antes)
  for(const f of FZ.filter(f=>f.k.startsWith("d:")&&f.n>0)){const r=byName(f.k.slice(2));if(!r)continue;let left=f.n-pl.filter(x=>x.fz&&x.r===r.id).length;
@@ -1921,7 +1923,7 @@ function swap(i){refreshStock();LASTSW={i,r:plan[i].r,fz:plan[i].fz};const s=pla
 function persist(){if(plan)plan.forEach(s=>s.rn=s.r!=null&&R[s.r]?R[s.r].n:null);const t=Date.now();store.set("cfg",S);store.set("plan",plan);store.set("done",done);store.set("ov",OV);store.set("fz",FZ);store.set("hist",HIST);store.set("t",t);}
 function saveGen(){store.set("gen",GEN)}
 /* ================= PANTALLAS ================= */
-function show(id,back){document.querySelectorAll(".scr").forEach(e=>{e.classList.remove("on","sback")});const el=$("#s-"+id);if(back)el.classList.add("sback");el.classList.add("on");scrollTo(0,0)}
+function show(id,back){try{evScr(id)}catch(e){}document.querySelectorAll(".scr").forEach(e=>{e.classList.remove("on","sback")});const el=$("#s-"+id);if(back)el.classList.add("sback");el.classList.add("on");scrollTo(0,0)}
 $("#gdefs").innerHTML=GDEFS();
 $("#heroArt").innerHTML=`<svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice">${[["Pollo tikka masala",250,-30,300],["Tacos de cerdo al pastor",-40,170,290],["Shakshuka",300,250,280]].map(([n,x,y,w])=>`<g transform="translate(${x} ${y})"><clipPath id="hc${x}"><circle cx="${w/2}" cy="${w/2}" r="${w/2}"/></clipPath><g clip-path="url(#hc${x})"><g transform="scale(${w/400})">${dish(byNameP(n)).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g></g></g>`).join("")}</svg>`;
 function basket(k){const c=k==="lidl"?["#f2b705","#2d1b36"]:["#2d1b36","#f2b705"];return`<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><rect width="400" height="250" fill="${k==="lidl"?"#fff3cc":"#efe7f3"}"/><circle cx="330" cy="40" r="70" fill="${c[1]}" opacity=".25"/>${PC.broc(RNG(1),150,96,3.6,0)}${PC.tomS(RNG(2),220,104,3,0)}${PC.ban(RNG(3),262,92,2.6)}<path d="M120 70Q200 0 280 70" stroke="${c[0]}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M90 120H310L285 220H115Z" fill="${c[0]}"/><path d="M120 150H280M126 180H274" stroke="${c[1]}" stroke-width="6" opacity=".6"/></svg>`}
@@ -1983,7 +1985,7 @@ const STEPS=[
  <div class="lab">Otros que tienes</div><div class="seg" id="pant">${S.pan.filter(id=>!Object.values(PANTRY).flat().includes(id)).map(id=>`<button class="chip" data-tog="pan" data-v="${id}" aria-pressed="true">${ING[id][0]} ×</button>`).join("")||'<span class="note" style="margin:0">Nada más.</span>'}</div>`}];
 {const a=STEPS.findIndex(x=>x.t==="Tu semana"),b=STEPS.findIndex(x=>x.t==="Entreno y suplementos");if(a>=0&&b>a){const t=STEPS[a];STEPS[a]=STEPS[b];STEPS[b]=t}}
 let step=0;
-function renderStep(back){const st=STEPS[step];$("#wT").textContent=st.t;$("#wS").textContent=st.s;$("#wPic").innerHTML=st.art?st.art():dish(byNameP(st.p),400,400);$("#wB").innerHTML=st.v();
+function renderStep(back){const st=STEPS[step];try{ev("paso_"+(step+1))}catch(e){}$("#wT").textContent=st.t;$("#wS").textContent=st.s;$("#wPic").innerHTML=st.art?st.art():dish(byNameP(st.p),400,400);$("#wB").innerHTML=st.v();
  $("#wProg").style.width=((step+1)/STEPS.length*100)+"%";$("#wN").textContent=`Paso ${step+1} de ${STEPS.length}`;$("#wNext").textContent=step===STEPS.length-1?"Crear mi menú":"Siguiente";
  const b=$("#s-wiz");b.classList.remove("on","sback");void b.offsetWidth;if(back)b.classList.add("sback");b.classList.add("on");scrollTo(0,0);bindStep()}
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -2053,7 +2055,7 @@ function renderMacros(){const ds=[...new Set(plan.map(s=>s.d))],t=TG();const mx=
 function renderPrices(){const ids=Object.keys(ING).sort((a,b)=>AISLES.indexOf(ING[a][1])-AISLES.indexOf(ING[b][1]));
  $("#p-precios").innerHTML=`<div class="sec-h"><h2>Precios en ${SUP[S.sup]}</h2><button class="btn" id="rst">Quitar mis cambios</button></div><p class="warn" style="margin-top:0">Verde: precio de tu ticket.${COMM_ON()?" Azul: compartido (mediana de lo que han pagado otras personas en esta cadena).":""} Gris: estimado. Si conoces el precio, cámbialo aquí y todo se recalcula.</p>
  <div class="scroll"><table class="ptab"><thead><tr><th>Producto</th><th class="r">Paquete</th><th class="r">€</th></tr></thead><tbody>${ids.map(id=>{const p=pk(id);return`<tr><td>${esc(p.label)}<span class="src ${p.ed?"e":p.tk?"r":p.cm?"c":"e"}">${p.ed?"editado":p.tk?"ticket":p.cm?`compartido · ${CP[S.sup][id][1]}`:"estimado"}</span></td><td class="r num">${fq(p.pack,ING[id][2])}</td><td class="r"><input type="number" step="0.05" min="0" data-pr="${id}" value="${p.price.toFixed(2)}" class="${p.ed?"ed":""}" aria-label="Precio de ${esc(p.label)}"></td></tr>`}).join("")}</tbody></table></div>`}
-function tab(t){document.querySelectorAll(".bnav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!=="p-"+t);scrollTo(0,0)}
+function tab(t){try{evScr("t_"+t)}catch(e){}document.querySelectorAll(".bnav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!=="p-"+t);scrollTo(0,0)}
 
 /* ---- receta ---- */
 let openId=null,openX=1;
@@ -2152,7 +2154,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="skinBtn"){S.skin=S.skin==="foto"?"dib":"foto";persist();skinApply();renderRes();if(S.skin==="foto")toast("Modo fotos: las recetas que aún no tienen foto siguen con su dibujo.")}
  else if(t.id==="shNo"){S.share=false;PEND=[];persist();$("#shDlg").hidden=true}});
 document.addEventListener("change",e=>{if(e.target.id==="shTgl"){S.share=e.target.checked;persist()}});
-function syncLegal(){const on=COMM_ON();const a=$("#lgShare");if(a)a.hidden=!on;const b=$("#prComm");if(b)b.hidden=!on;const t=$("#shTgl");if(t)t.checked=S.share===true}
+function syncLegal(){const on=COMM_ON();const a=$("#lgShare");if(a)a.hidden=!on;const b=$("#prComm");if(b)b.hidden=!on;const t=$("#shTgl");if(t)t.checked=S.share===true;const st=$("#stTgl");if(st)st.checked=S.stats!==false}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#prPanel"))$("#prPanel").hidden=true});
 /* ---- ticket de la compra ---- */
 let TKR=null,TKBUSY=false,TKERR="",TKOK="";
@@ -2201,7 +2203,7 @@ function saveTicket(){const T=TKR;S.tk=S.tk||{};S.tk[T.sup]=S.tk[T.sup]||{};S.ho
   const h=S.home.find(x=>x.id===l.id);if(h){h.q+=l.cantidad;h.d=T.fecha}else S.home.push({id:l.id,q:l.cantidad,d:T.fecha});nh++}
  if(T.fecha>=S.week&&T.fecha<addDays(S.week,7))S.tkSpent=Math.round(((S.tkSpent||0)+(T.total||0))*100)/100;
  S.tickets=[{fecha:T.fecha,super:T.super,total:T.total||0,n:nh},...(S.tickets||[])].slice(0,20);
- TKR=null;TKOK=`Guardado: ${np} precios actualizados con tu ticket y ${nh} productos apuntados como «en casa».`;persist();refreshStock();renderRes();tab("lista");afterTicketShare()}
+ TKR=null;TKOK=`Guardado: ${np} precios actualizados con tu ticket y ${nh} productos apuntados como «en casa».`;persist();refreshStock();renderRes();tab("lista");afterTicketShare();try{ev("ticket_guardado")}catch(e){}}
 let PEND=[];
 async function afterTicketShare(){if(!COMM_ON()||!PEND.length||!PEND.some(x=>IDX[x.sup]&&x.sup!=="otro")){PEND=[];return}
  if(S.share===true){const n=await commSend(PEND);PEND=[];if(n)toast(`Gracias: ${n} precios compartidos de forma anónima`);return}
@@ -2412,7 +2414,7 @@ async function wakeOn(){try{if("wakeLock" in navigator)WL=await navigator.wakeLo
 function wakeOff(){try{WL&&WL.release()}catch(e){}WL=null}
 document.addEventListener("visibilitychange",()=>{if(CK&&document.visibilityState==="visible")wakeOn()});
 function ckEl(){let el=$("#ck");if(!el){el=document.createElement("div");el.id="ck";el.className="ckov";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Modo cocinar");document.body.appendChild(el)}return el}
-function ckOpen(id,x){const r=R[id];CK={r,x:x||1,i:-1,got:{},left:0};try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}wakeOn();ckEl().hidden=false;document.body.classList.add("ckon");ckShow()}
+function ckOpen(id,x){try{ev("cocinar")}catch(e){}const r=R[id];CK={r,x:x||1,i:-1,got:{},left:0};try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}wakeOn();ckEl().hidden=false;document.body.classList.add("ckon");ckShow()}
 function ckClose(){CK=null;wakeOff();ckEl().hidden=true;document.body.classList.remove("ckon")}
 function ckQ(i){const tot=CK.x+otherX({r:CK.r.id,m:CK.r.m.includes("c")?"c":CK.r.m[0]});return fq(CK.r.ing[i]*tot*(i==="sal"&&S.lowsalt?.5:1),ING[i][2])}
 function ckShow(){const{r,i}=CK,n=r.steps.length,el=ckEl();
@@ -2481,7 +2483,7 @@ function lgShow(){const el=lgEl(),C=lgCalc(),q=LG.q||"";
  el.querySelectorAll("[data-lgm]").forEach(inp=>inp.oninput=()=>{LG.man[inp.dataset.lgm]=inp.value;lgRefresh()});
  const nm=$("#lgName");if(nm)nm.oninput=()=>{LG.name=nm.value}}
 function lgRefresh(){const C=lgCalc(),b=$("#lg .lgres2"),sv=$('#lg [data-lg="save"]');if(!b)return;b.innerHTML=`<b class="num">${C.k?(C.err?`≈ ${nf(C.k)} kcal`:`${nf(C.k)} kcal`):"—"}</b>${C.k?`<small>${C.err?`entre ${nf(C.lo)} y ${nf(C.hi)} kcal · `:""}${Math.round(C.p)} g prot · ${Math.round(C.c)} g hidr · ${Math.round(C.fa)} g grasa</small>`:""}`;if(sv)sv.disabled=!C.k}
-function lgSave(){const C=lgCalc();if(!C.k)return;const id=Date.now().toString(36);const e={id,meal:LG.meal,name:(LG.name||C.name||"Comida").slice(0,60),k:C.k,p:C.p,c:C.c,fa:C.fa,lo:C.lo,hi:C.hi,est:!!C.err,ph:!!LG.photo};
+function lgSave(){try{ev("diario_add")}catch(e){}const C=lgCalc();if(!C.k)return;const id=Date.now().toString(36);const e={id,meal:LG.meal,name:(LG.name||C.name||"Comida").slice(0,60),k:C.k,p:C.p,c:C.c,fa:C.fa,lo:C.lo,hi:C.hi,est:!!C.err,ph:!!LG.photo};
  if(LG.photo)phSet("log:"+id,LG.photo);(LOG[LG.iso]=LOG[LG.iso]||[]).push(e);saveLog();lgEl().hidden=true;DY=LG.iso;LG=null;renderMacros();toast("Apuntado en tu diario")}
 function markAte(i,on){const s=plan[i];if(!s||s.r==null)return;const iso=addDays(S.week,s.d);LOG[iso]=(LOG[iso]||[]).filter(e=>e.slot!==i);if(on){const r=R[s.r],x=fac(s);LOG[iso].push({id:Date.now().toString(36),slot:i,meal:s.m,name:r.n,k:r.k*x,p:r.p*x,c:r.cb*x,fa:r.fa*x})}saveLog()}
 function markOut(i,on){const s=plan[i];if(!s||s.r==null)return;
@@ -2494,7 +2496,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input,[da
   else if(a==="fz"){FZ.push({k:"d:"+CK.r.n,n:CK.left,d:todayISO()});persist();toast(`${CK.left} ${CK.left===1?"ración guardada":"raciones guardadas"} en el congelador`);CK.left=0;ckShow()}
   else if(a==="log"){const td=todayISO(),pd=planDay(td);const k=plan?plan.findIndex(s=>s.d===pd&&s.r===CK.r.id&&!s.out):-1;if(k>=0)markAte(k,true);else{(LOG[td]=LOG[td]||[]).push({id:Date.now().toString(36),meal:new Date().getHours()<17?"c":"n",name:CK.r.n,k:CK.r.k*CK.x,p:CK.r.p*CK.x,c:CK.r.cb*CK.x,fa:CK.r.fa*CK.x});saveLog()}toast("Apuntado en tu diario de hoy");if($("#p-macros"))renderMacros()}}
  else if(d.ckg){CK.got[d.ckg]=t.checked}
- else if(d.out!=null){markOut(+d.out,true)}
+ else if(d.out!=null){markOut(+d.out,true);ev("comi_fuera")}
  else if(d.unout!=null){markOut(+d.unout,false)}
  else if(d.ate!=null){const i=+d.ate,s=plan[i],iso=addDays(S.week,s.d);markAte(i,!(LOG[iso]||[]).some(x=>x.slot===i&&x.name===R[s.r].n));renderMacros()}
  else if(d.dy){DY=addDays(DY||todayISO(),+d.dy);if(DY>todayISO())DY=todayISO();renderMacros()}
@@ -2515,6 +2517,17 @@ async function loadAviso(){try{const r=await fetch("aviso.json",{cache:"no-cache
  el.innerHTML=`<span>${esc(String(a.texto).slice(0,300))}</span>${a.copia?`<button class="btn" id="avBk">Guardar copia ahora</button>`:""}<button class="ckx" id="avX" aria-label="Cerrar aviso">×</button>`;
  $("#avX").onclick=()=>{sessionStorage.setItem(id,"1");el.remove()};const bk=$("#avBk");if(bk)bk.onclick=()=>shareData()}catch(e){}}
 setTimeout(loadAviso,800);
+
+/* ================= ESTADÍSTICAS ANÓNIMAS ================= */
+let EVQ=[],SCR=null,SCRT=0;
+function anid(){const m=todayISO().slice(0,7);let a=store.get("anid",null);if(!a||a.m!==m){a={m,id:Math.random().toString(36).slice(2,10)};store.set("anid",a)}return a.id}
+function ev(e,v){if(!COMM_ON()||S.stats===false||!/^[a-z0-9_]{2,30}$/.test(e))return;EVQ.push({e,u:anid(),v:Math.max(0,Math.min(100000,Math.round(v||0)))});if(EVQ.length>=20)evFlush()}
+function evScr(id){const now=Date.now();if(SCR&&now-SCRT>2000)ev("pant_"+SCR.replace(/[^a-z_]/g,""),(now-SCRT)/1000);SCR=id;SCRT=now}
+function evFlush(){if(!EVQ.length||!COMM_ON())return;const rows=EVQ.splice(0);try{fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/eventos",{method:"POST",keepalive:true,headers:Object.assign(sbH(),{Prefer:"return=minimal"}),body:JSON.stringify(rows)}).catch(()=>{})}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){evScr(SCR);evFlush()}else{SCRT=Date.now()}});
+setTimeout(()=>{ev("app_abierta");evFlush()},1500);setInterval(evFlush,60000);
+document.addEventListener("change",e=>{if(e.target.id==="stTgl"){S.stats=e.target.checked;persist()}});
+if(CFG.goatcounter&&S.stats!==false){const g=document.createElement("script");g.async=true;g.dataset.goatcounter="https://"+CFG.goatcounter+".goatcounter.com/count";g.src="//gc.zgo.at/count.js";document.head.appendChild(g)}
 
 }
 </script>
