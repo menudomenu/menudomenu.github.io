@@ -1,5 +1,5 @@
 {
- "version": "2026-12-c",
+ "version": "2026-12-d",
  "ingredientes": {
   "calabaza": [
    "Calabaza",
@@ -505,7 +505,8 @@
    },
    "steps": [
     "cortar|coliflor,patata,ajo|5|Separa la coliflor en ramilletes, la patata en trozos y el ajo en láminas.",
-    "hervir|coliflor,patata,huevo,sal|12|Cuécelo todo junto en agua con sal 10-12 min. Escurre y pela el huevo.",
+    "hervir|coliflor,patata,sal|12|Cuece la coliflor y la patata en agua con sal 10-12 min. Escurre.",
+    "hervir|huevo|10|En un cazo aparte, cuece el huevo 10 min desde que hierva, pásalo a agua fría y pélalo.",
     "sofreir|ajo|2|Dora el ajo en el aceite a fuego suave.",
     "sofreir|pim_dulce,vinagre|1|Fuera del fuego añade el pimentón y el vinagre: chisporrotea, es normal.",
     "emplatar|coliflor,patata,huevo|1|Riega la coliflor y la patata con el ajoarriero y pon el huevo en cuartos."
@@ -614,7 +615,8 @@
     "sofreir|cebolla,ajo|5|Pocha la cebolla y el ajo con el aceite 5 min.",
     "sofreir|jamon|1|Añade el jamón 1 min.",
     "saltear|habas,sal|8|Echa las habas congeladas con un chorrito de agua, tapa y 6-8 min, removiendo de vez en cuando.",
-    "plancha|huevo|3|Haz hueco y cuaja el huevo encima, tapado, 3 min."
+    "plancha|huevo|3|Haz hueco y cuaja el huevo encima, tapado, 3 min.",
+    "emplatar||1|Sirve las habas con el jamón y el huevo cuajado encima, con la yema entera."
    ],
    "tip": "Las habas baby no hace falta pelarlas: por eso son las congeladas las que más se usan en casa."
   },
@@ -752,7 +754,8 @@
     "horno|calabacin|12|Hornea las barquitas con sal y aceite a 200 °C 12 min (air fryer 8 min).",
     "sofreir|cebolla,calabacin|6|Mientras, sofríe la cebolla y la pulpa 6 min.",
     "mezclar|atun,tom_frito,oregano|2|Añade el atún y el tomate frito y mezcla.",
-    "horno|q_rallado|8|Rellena, cubre con queso y gratina a 220 °C 8 min."
+    "horno|q_rallado|8|Rellena, cubre con queso y gratina a 220 °C 8 min.",
+    "emplatar||1|Sirve las mitades de calabacín rellenas con el queso gratinado y dorado."
    ],
    "tip": "Se pueden dejar rellenos el día antes y gratinar al momento."
   },
@@ -917,7 +920,8 @@
     "cortar|lombarda,manzana,cebolla|5|Corta la lombarda en tiras finas, la manzana en dados y la cebolla en juliana.",
     "sofreir|cebolla,lombarda|10|Rehoga la cebolla y la lombarda con la mitad del aceite 10 min, tapado, removiendo de vez en cuando.",
     "sofreir|manzana,vinagre,sal|5|Añade la manzana y el vinagre y 5 min más: el vinagre mantiene el morado bonito.",
-    "plancha|cerdo,sal,pimienta|6|Lomo a la plancha con el resto del aceite, 2-3 min por lado."
+    "plancha|cerdo,sal,pimienta|6|Lomo a la plancha con el resto del aceite, 2-3 min por lado.",
+    "emplatar||1|Sirve los filetes de lomo junto a la lombarda con manzana."
    ],
    "tip": "La lombarda aguanta 4 días en la nevera: haz el doble y te sirve de guarnición toda la semana."
   },
@@ -951,8 +955,9 @@
    "steps": [
     "cortar|puerro,patata|4|Lava bien el puerro (la tierra se esconde entre las capas) y córtalo en rodajas. Patata en trozos.",
     "sofreir|puerro|5|Pocha el puerro con el aceite 5 min sin que coja color.",
-    "hervir|patata,caldo,huevo,sal|18|Añade la patata y el caldo y cuece 18 min. Mete el huevo en la olla los últimos 10 min.",
-    "triturar|puerro,patata,leche|3|Saca el huevo, añade la leche y tritura hasta que quede fina.",
+    "hervir|patata,caldo,sal|18|Añade la patata y el caldo y cuece 18 min.",
+    "hervir|huevo|10|Mientras, en un cazo aparte con agua, cuece el huevo 10 min desde que hierva y pásalo a agua fría.",
+    "triturar|puerro,patata,leche|3|Añade la leche y tritura hasta que quede fina.",
     "emplatar|huevo,pimienta|1|Sirve con el huevo picado y pimienta."
    ],
    "tip": "Fría en verano es una vichyssoise."
@@ -983,10 +988,11 @@
     "sal": 1
    },
    "steps": [
-    "cortar|acelga,patata,ajo|5|Separa las pencas de las hojas y córtalo todo. Patata en dados y ajo laminado.",
-    "hervir|patata,acelga,huevo,sal|12|Cuece la patata y las pencas 6 min, añade las hojas y el huevo y 6 min más. Escurre.",
-    "sofreir|ajo,pim_dulce|2|Dora el ajo en el aceite y, fuera del fuego, el pimentón.",
-    "emplatar|huevo|1|Riega las acelgas con el refrito y pon el huevo en cuartos."
+    "cortar|acelga,patata,ajo|5|Separa las pencas de las hojas y córtalo todo: pencas en trozos, hojas en tiras, patata en dados y ajo laminado.",
+    "hervir|patata,acelga,sal|12|Cuece la patata y las pencas en agua con sal 6 min, añade las hojas y 6 min más. Escurre bien.",
+    "hervir|huevo|4|En un cazo aparte con agua a punto de hervir, sin borbotones, haz un remolino con una cuchara y casca el huevo en el centro. 3-4 min, hasta que la clara cuaje y la yema siga líquida. Sácalo con una espumadera.",
+    "sofreir|ajo,aceite,pim_dulce|2|Dora el ajo laminado en el aceite a fuego medio y, fuera del fuego, añade el pimentón: en el fuego se quema y amarga.",
+    "emplatar|huevo|1|Sirve las acelgas con la patata, riégalas con el refrito de ajos y pimentón y pon encima el huevo escalfado. Termina con una pizca de sal y otra de pimentón sobre la yema."
    ],
    "tip": "El refrito de ajo y pimentón vale para cualquier verdura cocida."
   },
@@ -1020,7 +1026,8 @@
     "hervir|arroz,sal|15|Cuece el arroz 15 min.",
     "cortar|pollo_mus,ajo|3|Pollo en trozos y ajo picado. Exprime la naranja (deja unas rodajas para decorar).",
     "sofreir|pollo_mus,sal|8|Dora el pollo en el aceite 8 min.",
-    "hervir|naranja,miel,soja,ajo|6|Añade el zumo, la miel, la soja y el ajo y deja reducir 5-6 min hasta que la salsa brille."
+    "hervir|naranja,miel,soja,ajo|6|Añade el zumo, la miel, la soja y el ajo y deja reducir 5-6 min hasta que la salsa brille.",
+    "emplatar||1|Sirve el pollo con la salsa de naranja brillante y el arroz blanco al lado."
    ],
    "tip": "Si la salsa queda líquida, 1 cucharadita de maicena en agua fría la espesa en un minuto."
   },
@@ -1088,7 +1095,8 @@
     "sofreir|cebolla|4|Pocha la cebolla 4 min.",
     "hervir|guisantes,patata,caldo,sal|12|Añade los guisantes, la patata y el caldo. 12 min.",
     "triturar|guisantes|3|Tritura hasta que quede muy fina.",
-    "tostar|jamon|3|Tuesta el jamón en una sartén sin aceite hasta que cruja, y desmigalo por encima."
+    "tostar|jamon|3|Tuesta el jamón en una sartén sin aceite hasta que cruja, y desmigalo por encima.",
+    "emplatar||1|Sirve la crema en un plato hondo con el jamón crujiente desmigado por encima."
    ],
    "tip": "Unas hojas de menta al triturar le dan un toque muy fresco."
   },
@@ -1147,7 +1155,8 @@
     "sofreir|patata,cebolla|10|Pocha la patata y la cebolla tapadas con el aceite 10 min.",
     "sofreir|esparrago,sal|4|Añade los espárragos 4 min.",
     "mezclar|huevo|1|Bate los huevos y mezcla con todo.",
-    "plancha|huevo|5|Cuaja la tortilla 2-3 min por lado, dándole la vuelta con un plato."
+    "plancha|huevo|5|Cuaja la tortilla 2-3 min por lado, dándole la vuelta con un plato.",
+    "emplatar||1|Sirve la tortilla entera o en porciones, dorada por fuera, con los trigueros a la vista al cortarla."
    ],
    "tip": "Fría al día siguiente, en bocadillo, está igual de buena."
   },
@@ -1181,10 +1190,12 @@
    },
    "steps": [
     "cortar|judias,esparrago,alcachofa,ajo,jamon|5|Trocea las judías, los espárragos y las alcachofas. Ajo laminado y jamón en taquitos.",
-    "hervir|judias,habas,guisantes,huevo,sal|8|Cuece las judías, las habas, los guisantes y el huevo 8 min. Escurre.",
+    "hervir|judias,habas,guisantes,sal|8|Cuece las judías, las habas y los guisantes en agua con sal 8 min. Escurre.",
+    "hervir|huevo|10|En un cazo aparte, cuece el huevo 10 min desde que hierva, pásalo a agua fría y córtalo en cuartos.",
     "sofreir|ajo,jamon|2|Dora el ajo y el jamón en el aceite.",
     "saltear|esparrago,alcachofa|4|Añade los espárragos y las alcachofas 4 min.",
-    "saltear|judias,habas,guisantes|2|Echa el resto de la verdura y saltea 2 min. Sirve con el huevo en cuartos."
+    "saltear|judias,habas,guisantes|2|Echa el resto de la verdura y saltea 2 min.",
+    "emplatar|huevo|1|Sirve la menestra con el jamón y el huevo duro en cuartos por encima."
    ],
    "tip": "La menestra de verdad lleva 1 hora; esta versión con congelados y bote sale igual de rica en 20 minutos."
   },
@@ -1283,7 +1294,8 @@
     "cortar|pollo_pech,calabacin,pimiento,cebolla|6|Corta el pollo y las verduras en dados del mismo tamaño.",
     "marinar|pollo_pech,aceite,pim_dulce,oregano,sal|2|Mezcla con el aceite, el pimentón, el orégano y la sal.",
     "mezclar|pollo_pech,calabacin,pimiento,cebolla,cherry|5|Ensártalo todo en palillos de brocheta alternando.",
-    "plancha|pollo_pech,calabacin,cherry|10|A la plancha 10 min dándoles la vuelta (air fryer: 200 °C 12 min)."
+    "plancha|pollo_pech,calabacin,cherry|10|A la plancha 10 min dándoles la vuelta (air fryer: 200 °C 12 min).",
+    "emplatar||1|Sirve las brochetas doradas sobre el arroz blanco."
    ],
    "tip": "Si los palillos son de madera, mójalos 10 min antes para que no se quemen."
   },
@@ -1344,7 +1356,8 @@
    "steps": [
     "hervir|pasta,sal|10|Cuece la pasta el tiempo del paquete y enfríala con agua fría.",
     "cortar|cherry,pepino|4|Cherrys en mitades y pepino en dados.",
-    "mezclar|pasta,atun,cherry,pepino,maiz,aceitunas,aceite,vinagre,oregano|2|Mezcla todo con el aceite, el vinagre y el orégano."
+    "mezclar|pasta,atun,cherry,pepino,maiz,aceitunas,aceite,vinagre,oregano|2|Mezcla todo con el aceite, el vinagre y el orégano.",
+    "emplatar||1|Sirve la ensalada de pasta en un plato, con el atún y las verduras repartidos."
    ],
    "tip": "Táper perfecto para llevar: aguanta 3 días en la nevera."
   },
@@ -1380,7 +1393,8 @@
     "sofreir|pollo_pech,sal|4|Dora el pollo 4 min y sácalo.",
     "sofreir|cebolla,ajo,setas|6|En la misma cazuela, la cebolla, el ajo y las setas 6 min.",
     "hervir|arroz,caldo,pollo_pech|17|Añade el arroz, remueve 1 min y echa el caldo caliente poco a poco. 17 min a fuego medio, removiendo de vez en cuando.",
-    "mezclar|q_rallado|1|Fuera del fuego, el queso: le da cremosidad."
+    "mezclar|q_rallado|1|Fuera del fuego, el queso: le da cremosidad.",
+    "emplatar||1|Sirve el arroz meloso con las setas y el pollo a la vista."
    ],
    "tip": "Meloso, no seco: que se mueva como una ola al agitar la cazuela."
   },
@@ -1412,7 +1426,7 @@
    },
    "steps": [
     "cortar|manzana,boniato|4|Manzana en gajos con piel y boniato en rodajas.",
-    "horno|boniato,manzana|20|Hornea con la mitad del aceite, el tomillo y la canela a 200 °C 20 min (air fryer 15 min).",
+    "horno|boniato,manzana,tomillo,canela|20|Hornea con la mitad del aceite, el tomillo y la canela a 200 °C 20 min (air fryer 15 min).",
     "plancha|cerdo,sal|6|Lomo a la plancha 2-3 min por lado.",
     "emplatar|cerdo,manzana,boniato|1|Todo junto: la manzana asada hace de salsa."
    ],
@@ -1515,7 +1529,8 @@
     "sofreir|panceta|3|Dora el bacon sin aceite y sácalo.",
     "sofreir|cebolla,calabaza|10|En su grasa, la cebolla y la calabaza 10 min tapadas, hasta que la calabaza esté blanda.",
     "triturar|calabaza,leche,q_rallado|2|Tritura con la leche y el queso: es la salsa.",
-    "mezclar|pasta,panceta|1|Mezcla la pasta con la salsa y el bacon por encima."
+    "mezclar|pasta,panceta|1|Mezcla la pasta con la salsa y el bacon por encima.",
+    "emplatar||1|Sirve los macarrones con la crema de calabaza y el bacon crujiente por encima."
    ],
    "tip": "Salsa naranja y cremosa sin nata: a los peques les encanta."
   }
