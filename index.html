@@ -527,21 +527,7 @@ body.ckon{overflow:hidden}
 .kpis>div:last-child{display:flex;flex-direction:column}
 .pfw{position:relative;display:block;width:100%;height:100%}.pfw>svg{display:block;width:100%;height:100%}
 .pfi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.pfi.ok{opacity:1}
-:root[data-skin=foto] .rtop,:root[data-skin=foto] .kpis,:root[data-skin=foto] .hero,:root[data-skin=foto] .load,:root[data-skin=foto] .genb{background:var(--saf);color:#23172b}
-:root[data-skin=foto] .kpis small{color:#5b4512}
-:root[data-skin=foto] .meter{background:rgba(35,23,43,.14)}:root[data-skin=foto] .meter i{background:var(--aub)}
-:root[data-skin=foto] .logo .mn{color:#23172b}:root[data-skin=foto] .logo .do,:root[data-skin=foto] .logo i{color:#6b3d8a}
-:root[data-skin=foto] .rtop button{border-color:rgba(35,23,43,.35);color:#23172b}
-:root[data-skin=foto] .prb{background:rgba(35,23,43,.1);color:#23172b}:root[data-skin=foto] .prb u{color:#6b3d8a}:root[data-skin=foto] .prb span{color:#5b4512}
-:root[data-skin=foto] .cta{background:var(--aub);color:var(--saf)}
-:root[data-skin=foto] .pri{background:var(--saf);color:#23172b;border-color:var(--saf)}
 .mc .ft{flex-wrap:wrap}.mc .ft .mt{flex:1 1 100%}.mc .ft button{flex:1 1 auto}
-:root[data-skin=foto] .wkl{color:#5b4512}
-:root[data-skin=foto] .hero p,:root[data-skin=foto] .feats,:root[data-skin=foto] .hero small{color:#4a3a12}
-:root[data-skin=foto] .feats b{color:#23172b}
-:root[data-skin=foto] .ghost{border-color:rgba(35,23,43,.45);color:#23172b}
-:root[data-skin=foto] .hero .ghost#seeMenu{border-color:var(--aub);color:var(--aub)}
-:root[data-skin=foto] .hsub{color:#5b4512}
 
 .ppc{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:grid;gap:10px}
 .pph{display:flex;gap:10px;align-items:center}.pph input{flex:1;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
@@ -552,6 +538,61 @@ body.ckon{overflow:hidden}
 
 button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){button:active,a:active{transform:none}}
+/* nevera */
+.addr.nvr{grid-template-columns:minmax(0,1fr) auto;background:var(--soft);border-color:var(--line)}
+@media(max-width:600px){.addr.nvr{grid-template-columns:minmax(0,1fr)}}
+.nvbox{padding-bottom:0}
+.nvh{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
+.nvh h2{margin:0}
+#s-nev .rtop .logo{margin-left:auto;font-size:22px}
+#nvBack{background:none;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:8px 4px}
+.nvw{max-width:1100px;margin:0 auto;padding:24px max(5vw,20px) 60px}
+.nvt{font-size:clamp(28px,6vw,44px);margin:0 0 8px}
+.nvw .lab{margin-top:18px}
+.nvw .srch{margin:14px 0 0}
+.nvopt{margin-top:18px}
+.nvsum{margin:22px 0 12px;font-size:16px}
+.nvc .bki{position:relative}
+.nvtag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+#s-nev .rtop{flex-wrap:nowrap;justify-content:space-between}
+#s-nev .rtop #nvBack{width:auto;flex:0 0 auto}
+#s-nev .rtop .logo{font-size:22px;margin:0}
+.seg.nvq{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.seg.nvq .chip{flex:0 0 auto}
+
+/* ===== modo fotos: «cocina de mercado» (papel crema, tinta, terracota) ===== */
+:root[data-skin=foto]{color-scheme:light;--bg:#f6f1e8;--ink:#221a14;--mute:#6b5f54;--line:#e2d8c8;--card:#fffdf8;--soft:#efe6d8;--aub:#221a14;--saf:#a9472a;--tom:#a9472a;--ok:#3f6b3a;--wood:#8a5a3b}
+:root[data-skin=foto] body{background:var(--bg)}
+:root[data-skin=foto] h1,:root[data-skin=foto] h2,:root[data-skin=foto] h3{font-weight:600;letter-spacing:-.01em}
+:root[data-skin=foto] .logo .mn{color:var(--ink)}:root[data-skin=foto] .logo .do,:root[data-skin=foto] .logo i{color:var(--saf)}
+:root[data-skin=foto] .hero{background:var(--bg);color:var(--ink)}
+:root[data-skin=foto] .hero .art{background:var(--soft)}
+:root[data-skin=foto] .hero .art::after{content:"";position:absolute;inset:0;background:url(fotos/ambiente/encimera.jpg) center/cover no-repeat;pointer-events:none}
+:root[data-skin=foto] .hero p,:root[data-skin=foto] .feats,:root[data-skin=foto] .hero small,:root[data-skin=foto] .hsub{color:var(--mute)}
+:root[data-skin=foto] .feats b{color:var(--ink)}
+:root[data-skin=foto] .feats{border-top:1px solid var(--line);padding-top:18px}
+:root[data-skin=foto] .cta{background:var(--saf);color:#fffdf8;border-color:var(--saf)}
+:root[data-skin=foto] .ghost{background:transparent;border-color:rgba(34,26,20,.3);color:var(--ink)}
+:root[data-skin=foto] .hero .ghost#seeMenu{border-color:var(--ink);color:var(--ink)}
+:root[data-skin=foto] .pri{background:var(--saf);color:#fffdf8;border-color:var(--saf)}
+:root[data-skin=foto] .rtop{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);color:var(--ink);border-bottom:1px solid var(--line)}
+:root[data-skin=foto] .rtop button{border-color:rgba(34,26,20,.3);color:var(--ink)}
+:root[data-skin=foto] .kpis,:root[data-skin=foto] .load,:root[data-skin=foto] .genb{background:var(--soft);color:var(--ink)}
+:root[data-skin=foto] .kpis small,:root[data-skin=foto] .wkl{color:var(--mute)}
+:root[data-skin=foto] .meter{background:rgba(34,26,20,.1)}:root[data-skin=foto] .meter i{background:var(--saf)}
+:root[data-skin=foto] .prb{background:rgba(34,26,20,.06);color:var(--ink)}:root[data-skin=foto] .prb u{color:var(--saf)}:root[data-skin=foto] .prb span{color:var(--mute)}
+:root[data-skin=foto] .tprod div{background:var(--card);border:1px solid var(--line)}
+:root[data-skin=foto] .tprod b{text-transform:none;letter-spacing:0;font-size:14px;color:var(--mute)}
+:root[data-skin=foto] .tnew{background:transparent;border:1.5px solid var(--saf);color:var(--saf)}
+:root[data-skin=foto] .bkc,:root[data-skin=foto] .mc{background:var(--card);border-color:var(--line);box-shadow:none}
+:root[data-skin=foto] .addr{background:var(--card);border-color:var(--line)}
+:root[data-skin=foto] .nvh{background:linear-gradient(90deg,var(--card) 50%,color-mix(in srgb,var(--card) 40%,transparent)),url(fotos/ambiente/nevera.jpg) right center/cover no-repeat,var(--card);border-color:var(--line);min-height:140px}
+:root[data-skin=foto] #s-nev .rtop{background:var(--bg)}
+:root[data-skin=foto] .nvtag{background:var(--saf);color:#fffdf8}
+:root[data-skin=foto] .seg button[aria-pressed=true],:root[data-skin=foto] .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:root[data-skin=foto] .seg button,:root[data-skin=foto] .chip{background:var(--card)}
+:root[data-skin=foto] .ckov{background:var(--bg)}
+:root[data-skin=foto] .hero .hsub{color:var(--mute)!important}
 
 </style>
 </head>
@@ -567,10 +608,11 @@ button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
       <h1>Tu semana de comidas, resuelta.</h1>
       <p>Cuéntanos un poco de ti (dónde compras, cuánto quieres gastar y qué te gusta) y te preparamos el menú de la semana, las recetas paso a paso y la lista de la compra. Es gratis, no hace falta registrarse y todo se queda en tu móvil.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghost" id="seeMenu" hidden>Ver mi menú</button><button class="cta" data-go="1">Crear mi menú</button><button class="ghost" data-legal>Aviso y privacidad</button><a class="ghost kofi" data-kofi target="_blank" rel="noopener" hidden>☕ Invítame a un café</a></div>
-      <p class="hsub">Tardas unos 2 minutos y puedes cambiarlo todo después.</p><div class="feats"><span><b>Tu súper y tu presupuesto</b>las grandes cadenas y la tuya; precios que mejoran con cada ticket</span><span><b>Raciones a tu medida</b>según tu cuerpo, tu objetivo y si entrenas</span><span><b>Más de 110 recetas</b>de aquí y del mundo, con vídeo paso a paso</span><span><b>Tus propias recetas</b>añade las de casa, con foto</span></div>
+      <p class="hsub">Tardas unos 2 minutos y puedes cambiarlo todo después.</p><div class="feats"><span><b>Tu súper y tu presupuesto</b>las grandes cadenas y la tuya; precios que mejoran con cada ticket</span><span><b>Raciones a tu medida</b>según tu cuerpo, tu objetivo y si entrenas</span><span><b>Más de 160 recetas</b>de aquí y del mundo, con vídeo paso a paso</span><span><b>Tus propias recetas</b>añade las de casa, con foto</span></div>
     </div>
     <div class="art" id="heroArt"></div>
   </div>
+  <section class="temp nvbox" id="nevBox" aria-label="Qué cocino con lo que tengo"></section>
   <section class="temp" id="tempBox" aria-label="De temporada"></section>
 </section>
 
@@ -620,6 +662,10 @@ button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
 </section>
 
 
+<section class="scr" id="s-nev">
+  <header class="rtop"><button id="nvBack" aria-label="Volver al inicio">‹ Inicio</button><span class="logo"><span class="mn">Menu</span><span class="do">do</span><i>.</i></span></header>
+  <div class="nvw"><h1 class="nvt">¿Qué cocino con lo que tengo?</h1><p class="warn" style="margin-top:0">Marca lo que hay en tu nevera y despensa. Las recetas que puedes hacer ya salen primero; luego, las que necesitan 1–3 cosas más.</p><div id="nvB"></div></div>
+</section>
 <div class="rv" id="rv" hidden role="dialog" aria-modal="true" aria-label="Receta"></div>
 
 
@@ -1736,6 +1782,76 @@ RAW.push(
 );
 if(VIS.ternera)VIS.soja_tex=VIS.ternera;SHN.soja_tex="Soja texturizada";
 
+/* ================= NEVERA Y APROVECHAMIENTO ================= */
+Object.assign(ING,{
+pollo_coc:["Pollo asado (de asador o sobras)","Carne","g",190,27,0,9,"","m"],
+arroz_coc:["Arroz cocido (vasito o sobras)","Pasta y arroz","g",130,2.7,28,.3,"","v"]});
+Object.assign(EST,{pollo_coc:[700,7.5],arroz_coc:[250,1.4]});
+Object.assign(VIS,{pollo_coc:VIS.pollo_mus,arroz_coc:VIS.arroz});
+Object.assign(SMALL,{pollo_coc:SMALL.pollo_mus});
+if(typeof SHN!=="undefined")Object.assign(SHN,{pollo_coc:"Pollo asado",arroz_coc:"Arroz cocido"});
+RAW.push(
+["Ropa vieja de pollo con garbanzos","cn","casa",0,["fuego"],"eco aprov",1,"stew:#b8562f",{pollo_coc:120,garbanzos:120,cebolla:50,pimiento:50,tom_trit:80,ajo:2,pim_dulce:.5,aceite:10,sal:.5},[
+"cortar|cebolla,pimiento,ajo,pollo_coc|5|Pica la cebolla, el pimiento y el ajo. Desmenuza el pollo con las manos, sin piel ni huesos.",
+"sofreir|cebolla,pimiento,ajo|8|Sofríe la verdura con el aceite 8 min a fuego medio.",
+"sofreir|pim_dulce,tom_trit|5|Fuera del fuego añade el pimentón, remueve y echa el tomate. 5 min más.",
+"hervir|pollo_coc,garbanzos,sal|6|Añade el pollo y los garbanzos escurridos con un chorrito de agua y deja 6 min a fuego suave."],"Es la receta de toda la vida para el pollo asado del domingo: con medio pollo comen dos personas otro día."],
+["Quesadillas de pollo asado y queso","cn","mx",0,["fuego"],"aprov",0,"wrap",{tortilla_t:2,pollo_coc:80,q_rallado:30,pimiento:40,cebolla:30,maiz:30,comino:.3,aceite:4},[
+"cortar|pimiento,cebolla,pollo_coc|4|Corta el pimiento y la cebolla en tiras finas y desmenuza el pollo.",
+"saltear|pimiento,cebolla,comino|5|Saltea la verdura con el aceite y el comino 5 min.",
+"mezclar|pollo_coc,maiz,q_rallado|2|Reparte sobre media tortilla el pollo, la verdura, el maíz y el queso. Dóblala.",
+"plancha|tortilla_t|6|Dórala en la sartén sin aceite 3 min por lado, aplastando con la espátula para que funda el queso."],"Con guacamole o un poco de yogur con lima quedan de bar."],
+["Torrijas de pan duro","s","casa",0,["fuego"],"aprov",1,"toast",{pan_bar:60,leche:120,huevo:1,azucar:12,canela:.5,aceite:12},[
+"hervir|leche,canela,azucar|4|Calienta la leche con la canela y la mitad del azúcar, sin que hierva. Déjala templar.",
+"cortar|pan_bar|2|Corta el pan duro en rebanadas de dos dedos.",
+"mezclar|pan_bar,leche,huevo|5|Empapa bien las rebanadas en la leche y luego pásalas por el huevo batido.",
+"freir|pan_bar|6|Fríelas en el aceite caliente hasta que estén doradas por los dos lados.",
+"emplatar|azucar,canela|1|Rebózalas en el resto del azúcar con canela."],"Cuanto más duro el pan, mejor: el del día se deshace."],
+["Frittata de verduras de la nevera","cn","it",0,["fuego|horno"],"vege aprov eco",1,"omelette",{huevo:2,calabacin:80,pimiento:40,cebolla:40,espinacas:30,q_rallado:20,aceite:8,sal:.5},[
+"cortar|calabacin,pimiento,cebolla|5|Corta en dados pequeños la verdura que tengas: calabacín, pimiento, cebolla… vale casi todo.",
+"sofreir|calabacin,pimiento,cebolla,espinacas|8|Sofríela con el aceite y la sal 8 min; las espinacas, al final.",
+"mezclar|huevo,q_rallado|2|Bate los huevos con el queso y échalos sobre la verdura.",
+"horno|huevo|10|Tápala y cuaja 8–10 min a fuego bajo, o 12 min al horno a 190 °C, sin darle la vuelta."],"Es la forma más rápida de gastar la verdura que se está quedando mustia."],
+["Sopa de pollo con fideos","n","casa",0,["fuego"],"lig aprov inv",1,"soup:#d9a65a",{pollo_coc:60,fideos:30,caldo:350,zanahoria:40,puerro:30,aceite:5,sal:.5},[
+"cortar|zanahoria,puerro,pollo_coc|4|Zanahoria en rodajas finas, puerro en aros y el pollo desmenuzado.",
+"sofreir|puerro,zanahoria|4|Rehoga la verdura con el aceite 4 min.",
+"hervir|caldo,zanahoria|8|Añade el caldo y cuece 8 min.",
+"hervir|fideos,pollo_coc,sal|5|Echa los fideos y el pollo y cuece el tiempo del paquete."],"Los huesos del pollo asado, hervidos 30 min con agua, hacen un caldo mejor que el de brik."],
+["Bolitas de arroz con mozzarella","cn","it",0,["horno|airfryer"],"aprov",0,"plate",{arroz_coc:150,mozza:30,huevo:1,pan_ral:25,q_rallado:15,tom_frito:60,aceite:6},[
+"mezclar|arroz_coc,huevo,q_rallado|3|Mezcla el arroz frío con medio huevo batido y el queso rallado.",
+"mezclar|mozza|6|Haz bolitas con un dado de mozzarella dentro, apretando bien.",
+"mezclar|huevo,pan_ral|3|Pásalas por el resto del huevo y por pan rallado.",
+"airfryer|arroz_coc|12|Píntalas con aceite: 12 min en la freidora de aire a 190 °C o 18 min al horno a 210 °C.",
+"emplatar|tom_frito|1|Sírvelas con el tomate caliente para mojar."],"El arroz tiene que estar frío, de la nevera: recién hecho no se pega."],
+["Arroz salteado con huevo y verduras","cn","cn",0,["fuego"],"eco aprov vege",0,"plate",{arroz_coc:180,huevo:2,guisantes:40,zanahoria:40,cebolla:30,soja:12,aceite:10},[
+"cortar|zanahoria,cebolla|3|Pica la zanahoria y la cebolla en dados pequeños.",
+"saltear|zanahoria,cebolla,guisantes|5|Saltea la verdura con la mitad del aceite a fuego fuerte 5 min.",
+"saltear|huevo|2|Aparta la verdura, echa el huevo batido en el hueco y revuelve hasta que cuaje.",
+"saltear|arroz_coc,soja|4|Añade el arroz frío y la soja y saltea 4 min sin parar, que se suelte."],"Con arroz del día anterior queda suelto como en un restaurante chino."],
+["Espaguetis carbonara de verdad","cn","it",0,["fuego"],"",0,"noodle",{espaguetis:90,huevo:1,panceta:40,q_rallado:25,pimienta:.5},[
+"hervir|espaguetis|10|Cuece la pasta el tiempo del paquete y guarda un vaso del agua de cocerla.",
+"sofreir|panceta|5|Dora la panceta en su propia grasa, sin aceite.",
+"mezclar|huevo,q_rallado,pimienta|2|Bate el huevo con el queso y mucha pimienta.",
+"mezclar|espaguetis,huevo|2|Fuera del fuego, mezcla la pasta con la panceta, la crema de huevo y un chorrito de agua de cocción hasta que quede cremosa."],"Sin nata: la cremosidad sale del huevo con el agua de la pasta. Si se corta, el fuego estaba encendido."],
+["Pasta con brócoli, ajo y queso","cn","it",0,["fuego"],"vege eco",1,"plate",{pasta:85,brocoli:120,ajo:3,q_rallado:20,aceite:12,cayena:.1,sal:.5},[
+"cortar|brocoli,ajo|4|Brócoli en ramitos pequeños y ajo en láminas.",
+"hervir|pasta,brocoli|10|Cuece la pasta y, en los últimos 4 min, echa el brócoli en la misma olla.",
+"sofreir|ajo,cayena|2|Dora el ajo con el aceite y la cayena sin que se queme.",
+"mezclar|pasta,brocoli,q_rallado|2|Escurre, mezcla con el ajo y termina con el queso."],"El brócoli algo pasado de punto se deshace y hace de salsa."],
+["Pollo en salsa de tomate con arroz blanco","cn","casa",0,["fuego"],"eco",1,"sauce:#c8442a",{pollo_mus:150,tom_trit:120,cebolla:50,pimiento:40,ajo:2,arroz:60,aceite:10,oregano:.3,sal:.5},[
+"cortar|pollo_mus,cebolla,pimiento,ajo|5|Trocea el pollo y pica la cebolla, el pimiento y el ajo.",
+"sofreir|pollo_mus,sal|6|Dora el pollo con el aceite y resérvalo.",
+"sofreir|cebolla,pimiento,ajo|6|En la misma sartén, sofríe la verdura 6 min.",
+"hervir|tom_trit,oregano,pollo_mus|15|Añade el tomate, el orégano y el pollo y deja 15 min tapado a fuego suave.",
+"hervir|arroz|15|Mientras, cuece el arroz en agua con sal."],"Aguanta 4 días en la nevera y mejora de un día para otro."],
+["Ensalada de garbanzos, atún y huevo","cn","med",0,[],"eco pro ver",1,"plate",{garbanzos:150,atun:60,huevo:1,tomate:80,cebolla:20,pimiento:30,aceite:10,vinagre:5,sal:.5},[
+"hervir|huevo|10|Cuece el huevo 10 min y pélalo.",
+"cortar|tomate,cebolla,pimiento,huevo|5|Corta en daditos el tomate, la cebolla y el pimiento, y el huevo en cuartos.",
+"mezclar|garbanzos,atun,aceite,vinagre,sal|2|Mezcla con los garbanzos escurridos, el atún y el aliño."],"Todo de bote y de la nevera: se hace en 15 minutos y vale para llevar."]
+);
+/* recetas que ya existían y aprovechan sobras o pan duro */
+const APROV_YA=["Salmorejo cordobés con huevo y jamón","Migas de pastor","Sopa castellana de ajo con huevo","Croquetas de jamón caseras","Arroz frito cantonés","Gazpacho andaluz con huevo y jamón","Crema de calabaza con picatostes","Crema de calabacín con huevo y picatostes","Tortilla de calabacín y cebolla","Pisto manchego con huevo"];
+
 /* ================= RECETAS PROCESADAS ================= */
 let EXTRA=[],GEN=[];
 const EQ_IDS=["fuego","horno","airfryer","micro","batidora"],LAYOUTS=["plate","stew","curry","soup","sauce","noodle","sectors","tacos","wrap","pita","skillet","toast","bowlb","gratin","fish","mussels","ramen","paella","glass","dip","wedge","omelette","scramble","pancakes"];
@@ -2246,11 +2362,12 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
 let LASTSW=null,BK={q:"",f:"todas",n:12,o:"rel"},DELC=false,ED=null;
 function toast(msg,act,id){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>${act?`<button id="${id}">${esc(act)}</button>`:""}`;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},6000)}
 const CHEF=`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f2b705"/><path d="M18 30a9 9 0 0 1 8-12 10 10 0 0 1 12 0 9 9 0 0 1 8 12v8H18z" fill="#fff"/><rect x="18" y="38" width="28" height="8" rx="3" fill="#fff"/><path d="M24 38v-6M32 38v-7M40 38v-6" stroke="#e6dccb" stroke-width="2"/></svg>`;
-const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas",temp:"De temporada",enie:"Con Ñ"};
+const BKF={todas:"Todas",mias:"Mis recetas",fav:"Favoritas",d:"Desayunos y meriendas",cn:"Comidas y cenas",mundo:"Del mundo",rapida:"Rápidas",temp:"De temporada",aprov:"Aprovechamiento",enie:"Con Ñ"};
 function bookList(){const q=norm(BK.q.trim());const base=BK.f==="temp"?seasRecipes():R;return base.filter(r=>{if(q&&!norm(r.n+" "+Object.keys(r.ing).map(i=>ING[i][0]).join(" ")+" "+CUIS[r.c]).includes(q))return false;
- return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20||BK.f==="temp"||BK.f==="enie"&&r.c==="casa"})}
+ return BK.f==="todas"||BK.f==="mias"&&r.src==="Receta tuya"||BK.f==="fav"&&S.fav.includes(r.n)||BK.f==="d"&&/[ds]/.test(r.m)||BK.f==="cn"&&/[cn]/.test(r.m)||BK.f==="mundo"&&FOREIGN(r.c)||BK.f==="rapida"&&r.t<=20||BK.f==="temp"||BK.f==="enie"&&r.c==="casa"||BK.f==="aprov"&&nvAprov(r)})}
 function bookBox(){return`<section class="book" id="book"><div class="sec-h"><h2>Recetario</h2></div>
  <div class="addr"><div class="si">${CHEF}</div><div><b>¿Tienes una receta de casa?</b><span>Añádela en 2 minutos: nombre, ingredientes, pasos y, si quieres, una foto. Se guarda en tu recetario y el menú puede proponerla.</span></div><button class="cta" id="newR">Añadir mi receta</button></div>
+ <div class="addr nvr"><div><b>¿Qué cocino con lo que tengo?</b><span>Marca lo que hay en la nevera y te digo qué puedes hacer hoy.</span></div><button class="ghost" id="nvGo2">Mirar mi nevera</button></div>
  <div class="srch"><input id="bkq" type="search" placeholder="Busca por nombre o ingrediente: salmón, garbanzos, curry…" value="${esc(BK.q)}" aria-label="Buscar recetas"><select id="bko" aria-label="Ordenar recetas">${Object.entries(BKO).map(([k,v])=>`<option value="${k}" ${BK.o===k?"selected":""}>${v}</option>`).join("")}</select></div>
  <div class="seg bkf">${Object.entries(BKF).map(([k,n])=>`<button data-bkf="${k}" aria-pressed="${BK.f===k}">${n}</button>`).join("")}</div><div id="bkres">${bookRes()}</div></section>`}
 const BKO={rel:"Sugeridas",az:"A-Z",za:"Z-A",fav:"Favoritas primero",new:"Más recientes",t:"Más rápidas",cost:"Más baratas",kcal:"Menos calorías",prot:"Más proteína"};
@@ -2536,6 +2653,46 @@ document.addEventListener("change",e=>{if(e.target.id==="stTgl"){S.stats=e.targe
 if(CFG.goatcounter&&S.stats!==false){const g=document.createElement("script");g.async=true;g.dataset.goatcounter="https://"+CFG.goatcounter+".goatcounter.com/count";g.src="//gc.zgo.at/count.js";document.head.appendChild(g)}
 
 (function(){const k=(CFG.kofi!==undefined?CFG.kofi:"menudomenu");if(!/^[A-Za-z0-9_]{2,40}$/.test(k||""))return;const u="https://ko-fi.com/"+k;document.querySelectorAll("[data-kofi]").forEach(a=>{a.href=u;a.hidden=false;a.addEventListener("click",()=>{try{ev("cafe_click")}catch(e){}})});document.querySelectorAll("[data-kofiwrap]").forEach(w=>w.hidden=false)})();
+
+/* ================= ¿QUÉ COCINO CON LO QUE TENGO? ================= */
+const NV_FAM=[["pollo_pech","pollo_mus","pollo_coc"],["arroz","basmati","arroz_coc"],["pasta","espaguetis","fideos"],["lent_bote","lent_sec"],["q_rallado","manchego"],["pan_bar","pan_int"],["tomate","cherry"],["salmon","salmon_c"],["pimiento","pim_verde"],["ternera","ternera_f"],["pavo","pavo_f"],["cerdo","solomillo"]];
+const NV_QUICK=["huevo","pollo_pech","pollo_coc","arroz","arroz_coc","pasta","patata","cebolla","tomate","pimiento","calabacin","zanahoria","espinacas","champi","brocoli","atun","garbanzos","lent_bote","q_rallado","jamon","chorizo","pan_bar","leche","yogur"];
+const NV_NAME={pollo_pech:"Pollo",pollo_coc:"Pollo asado que sobró",arroz:"Arroz",arroz_coc:"Arroz cocido que sobró",pasta:"Pasta",lent_bote:"Lentejas",q_rallado:"Queso",pan_bar:"Pan (también duro)",tomate:"Tomates",pimiento:"Pimientos",champi:"Champiñones",atun:"Atún",garbanzos:"Garbanzos",jamon:"Jamón",yogur:"Yogur",leche:"Leche",zanahoria:"Zanahorias",cebolla:"Cebollas",patata:"Patatas",huevo:"Huevos"};
+let NV=store.get("nev",[]).filter(i=>ING[i]),NVO={bas:true,ya:false,apr:false};
+const nvName=id=>NV_NAME[id]||ING[id][0];
+function nvBasic(id){const g=ING[id];if(!g)return true;if(["sal","aceite","pimienta","vinagre","azucar","harina","caldo","ajo"].includes(id))return NVO.bas;if(g[1]==="Especias")return NVO.bas;return(S.pan||[]).includes(id)}
+const NV_OPT=["cilantro","limon","lima","sesamo","cayena","lechuga"],NV_COVER={tom_trit:["tomate","cherry"],tom_frito:["tomate","tom_trit"]};
+function nvHas(id){if(NV.includes(id))return true;if(NV_COVER[id]&&NV_COVER[id].some(x=>NV.includes(x)))return true;const f=NV_FAM.find(a=>a.includes(id));return!!(f&&f.some(x=>NV.includes(x)))}
+const nvAprov=r=>r.tags.includes("aprov")||(typeof APROV_YA!=="undefined"&&APROV_YA.includes(r.n));
+function nvOk(r){if(S.die==="vege"&&(r.meat||r.fish))return false;if(S.die==="pesc"&&r.meat)return false;if(S.die==="vegan"&&r.animal)return false;if((S.alg||[]).length&&r.al.some(a=>S.alg.includes(a)))return false;if((S.ban||[]).includes(r.n))return false;return true}
+function nvList(){if(!NV.length)return[];return R.filter(nvOk).map(r=>{const need=Object.keys(r.ing).filter(i=>ING[i]&&!nvBasic(i)&&!(NV_OPT.includes(i)&&!nvHas(i))),have=need.filter(nvHas),miss=need.filter(i=>!nvHas(i));return{r,need,have,miss}})
+ .filter(x=>x.have.length&&x.miss.length<=3&&x.have.length>=Math.min(2,x.need.length)&&(!NVO.ya||!x.miss.length)&&(!NVO.apr||nvAprov(x.r)))
+ .sort((a,b)=>a.miss.length-b.miss.length||b.have.length-a.have.length||nvAprov(b.r)-nvAprov(a.r)||a.r.t-b.r.t)}
+function nvRes(){if(!NV.length)return`<p class="warn">Marca arriba lo que tienes y aquí salen las recetas que puedes hacer, empezando por las que no necesitan nada más.</p>`;
+ const L=nvList();if(!L.length)return`<p class="warn">No sale ninguna receta${NVO.ya?" con solo eso":""}. Prueba a añadir algún ingrediente más${NVO.ya?" o quita «Solo lo que tengo»":""}.</p>`;
+ const n0=L.filter(x=>!x.miss.length).length;
+ return`<p class="nvsum">${n0?`<b>${n0} receta${n0>1?"s":""}</b> con lo que tienes`:"Ninguna sale completa, pero te falta poco"}${L.length>n0?` · ${L.length-n0} más comprando 1–3 cosas`:""}</p>
+ <div class="bkg">${L.slice(0,30).map(x=>`<button class="bkc nvc" data-open="${x.r.id}" data-x="1"><div class="bki">${pic(x.r,400,400)}${nvAprov(x.r)?'<span class="nvtag">Aprovechamiento</span>':""}</div><b>${esc(x.r.n)}</b><small class="num">${x.r.t} min · ${x.miss.length?`te falta: ${esc(x.miss.map(nvName).join(", "))}`:"tienes todo"}</small></button>`).join("")}</div>`}
+function nvChips(){return NV.length?NV.map(id=>`<button class="chip" data-nvdel="${id}" aria-pressed="true">${esc(nvName(id))} ×</button>`).join("")+`<button class="lnk" id="nvClr">Vaciar</button>`:'<span class="note" style="margin:0">Aún nada. Toca los de abajo o búscalos.</span>'}
+function nvRender(){const el=$("#nvB");if(!el)return;store.set("nev",NV);
+ el.innerHTML=`<div class="lab">Lo que tienes</div><div class="seg" id="nvSel">${nvChips()}</div>
+ <div class="srch"><input id="nvq" type="search" list="nvdl" placeholder="Busca otro: nata, gambas, berenjena…" aria-label="Añadir ingrediente"><datalist id="nvdl">${Object.entries(ING).filter(([id,g])=>g[1]!=="Especias").sort((a,b)=>a[1][0].localeCompare(b[1][0],"es")).map(([id,g])=>`<option value="${esc(g[0])}">`).join("")}</datalist></div>
+ <div class="lab">Lo más habitual <small class="warn">desliza →</small></div><div class="seg nvq">${NV_QUICK.filter(i=>!NV.includes(i)).map(id=>`<button class="chip" data-nvadd="${id}">${esc(nvName(id))}</button>`).join("")}</div>
+ <div class="seg nvopt"><button class="chip" data-nvo="bas" aria-pressed="${NVO.bas}">Tengo aceite, sal, ajo y especias</button><button class="chip" data-nvo="ya" aria-pressed="${NVO.ya}">Solo lo que puedo hacer ya</button><button class="chip" data-nvo="apr" aria-pressed="${NVO.apr}">Aprovechamiento</button></div>
+ <div id="nvRes">${nvRes()}</div>`}
+function nvUpd(){store.set("nev",NV);const a=$("#nvSel");if(a)a.innerHTML=nvChips();const b=$("#nvRes");if(b)b.innerHTML=nvRes()}
+function nvOpen(){show("nev");nvRender();try{ev("nevera_abierta")}catch(e){}}
+function nvHome(){const el=$("#nevBox");if(!el)return;el.innerHTML=`<div class="tin nvh"><div><h2>¿Qué cocino con lo que tengo?</h2><p class="warn" style="margin:4px 0 0">Dinos qué hay en tu nevera y te enseñamos recetas para hacer hoy, también para gastar lo que sobró.</p></div><button class="cta" id="nvGo">Mirar mi nevera</button></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+ if(t.id==="nvGo"||t.id==="nvGo2")nvOpen();
+ else if(t.id==="nvBack")show("home",true);
+ else if(d.nvadd){if(!NV.includes(d.nvadd))NV.push(d.nvadd);nvRender()}
+ else if(d.nvdel){NV=NV.filter(i=>i!==d.nvdel);nvRender()}
+ else if(t.id==="nvClr"){NV=[];nvRender()}
+ else if(d.nvo){NVO[d.nvo]=!NVO[d.nvo];t.setAttribute("aria-pressed",NVO[d.nvo]);nvUpd()}});
+document.addEventListener("change",e=>{if(e.target.id!=="nvq")return;const v=norm(e.target.value.trim());if(!v)return;const ws=x=>norm(x).split(/[^a-z0-9ñ]+/);const hit=Object.entries(ING).find(([id,g])=>norm(g[0])===v)||Object.entries(ING).find(([id,g])=>g[1]!=="Especias"&&ws(g[0]).some(w=>w.startsWith(v)||v.startsWith(w)&&w.length>3));
+ if(hit){if(!NV.includes(hit[0]))NV.push(hit[0]);nvRender();setTimeout(()=>{const q=$("#nvq");if(q)q.focus()},30)}else{toast("«"+e.target.value.trim()+"» no sale en ninguna receta todavía.");e.target.value=""}});
+nvHome();
 
 }
 </script>
