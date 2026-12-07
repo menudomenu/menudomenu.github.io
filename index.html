@@ -593,6 +593,7 @@ button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
 :root[data-skin=foto] .seg button,:root[data-skin=foto] .chip{background:var(--card)}
 :root[data-skin=foto] .ckov{background:var(--bg)}
 :root[data-skin=foto] .hero .hsub{color:var(--mute)!important}
+.nvsub{display:block;margin-top:2px;color:var(--ok);font-size:12.5px;font-weight:600}
 
 </style>
 </head>
@@ -1851,6 +1852,60 @@ RAW.push(
 );
 /* recetas que ya existían y aprovechan sobras o pan duro */
 const APROV_YA=["Salmorejo cordobés con huevo y jamón","Migas de pastor","Sopa castellana de ajo con huevo","Croquetas de jamón caseras","Arroz frito cantonés","Gazpacho andaluz con huevo y jamón","Crema de calabaza con picatostes","Crema de calabacín con huevo y picatostes","Tortilla de calabacín y cebolla","Pisto manchego con huevo"];
+/* ---- más aprovechamiento ---- */
+RAW.push(
+["Croquetas de pollo asado","cn","casa",0,["fuego"],"aprov",1,"plate",{pollo_coc:70,cebolla:30,harina:30,leche:220,aceite:25,huevo:.5,pan_ral:30,sal:.5},[
+"cortar|cebolla,pollo_coc|4|Pica la cebolla muy fina y el pollo a cuchillo, bien menudo.",
+"sofreir|cebolla|4|Pocha la cebolla con 1 cucharada de aceite.",
+"sofreir|harina|3|Añade la harina y tuéstala 3 min removiendo, que no sepa a crudo.",
+"hervir|leche,pollo_coc,sal|10|Echa la leche poco a poco sin dejar de remover hasta tener una bechamel espesa. Añade el pollo.",
+"reposar|leche|120r|Extiéndela en una fuente, tapa con film pegado y a la nevera al menos 2 horas.",
+"mezclar|huevo,pan_ral|10|Forma las croquetas y pásalas por huevo batido y pan rallado.",
+"freir|pan_ral|6|Fríelas en el resto del aceite muy caliente, pocas a la vez, hasta que estén doradas."],"Sin huevo también salen: pásalas dos veces por pan rallado mojándolas en un poco de leche."],
+["Calabacines rellenos de pollo asado con bechamel","cn","casa",0,["horno","fuego"],"aprov",1,"gratin:#e9c46a",{calabacin:250,pollo_coc:80,cebolla:40,tomate:60,leche:120,harina:12,aceite:12,q_rallado:20,sal:.5},[
+"cortar|calabacin|5|Parte el calabacín a lo largo y vacíalo con una cuchara, dejando un borde. Pica la pulpa.",
+"horno|calabacin|10|Hornea las barquitas vacías 10 min a 200 °C con sal y un hilo de aceite.",
+"sofreir|cebolla,tomate,pollo_coc|8|Sofríe la cebolla, la pulpa y el tomate picado 6 min y añade el pollo desmenuzado.",
+"hervir|harina,leche|5|Bechamel rápida: tuesta la harina con 1 cucharada de aceite y añade la leche removiendo hasta que espese.",
+"horno|q_rallado|10|Rellena, cubre con la bechamel y el queso (si tienes) y gratina 10 min."],"Si no tienes queso, la bechamel sola se dora igual con el grill."],
+["Gnocchi con chorizo y tomate","cn","it",0,["fuego"],"aprov",0,"skillet:#c8442a",{gnocchi:200,chorizo:35,tomate:150,ajo:2,aceite:8,oregano:.3,sal:.3},[
+"cortar|chorizo,tomate,ajo|4|Chorizo en rodajas finas, tomate rallado o picado y ajo laminado.",
+"sofreir|chorizo,ajo|3|Dora el chorizo y el ajo sin apenas aceite: suelta su grasa.",
+"hervir|tomate,oregano,sal|8|Añade el tomate y el orégano y deja 8 min hasta que espese.",
+"saltear|gnocchi|5|Echa los gnocchi directamente en la salsa con un chorrito de agua y cuécelos 4–5 min, hasta que floten blanditos."],"Con un paquete de gnocchi y lo que quede de chorizo, cena en un cuarto de hora."],
+["Patatas y boniato al horno con chorizo","cn","casa",0,["horno|airfryer"],"aprov eco",1,"plate",{patata:180,boniato:120,chorizo:40,ajo:2,aceite:10,pim_dulce:.5,sal:.5},[
+"cortar|patata,boniato,chorizo,ajo|6|Patata y boniato en gajos con piel, chorizo en rodajas y ajos chafados.",
+"mezclar|patata,boniato,aceite,pim_dulce,sal|2|Mezcla los gajos con el aceite, el pimentón y la sal.",
+"horno|patata,boniato|25|Hornea 25 min a 210 °C (air fryer 200 °C 18 min).",
+"horno|chorizo,ajo|8|Añade el chorizo y los ajos y 8 min más, hasta que el chorizo esté crujiente."],"Si te sobran patatas cocidas, en 10 minutos de horno están."],
+["Pastel de patata y pollo asado","cn","casa",0,["fuego","horno"],"aprov",1,"gratin:#e9c46a",{patata:250,pollo_coc:90,cebolla:40,tomate:80,leche:60,aceite:10,q_rallado:15,sal:.6},[
+"hervir|patata|20|Cuece las patatas peladas en trozos 20 min en agua con sal.",
+"sofreir|cebolla,tomate,pollo_coc|8|Sofríe la cebolla y el tomate picados y añade el pollo desmenuzado.",
+"triturar|patata,leche|3|Haz un puré con las patatas, la leche caliente y un chorrito de aceite.",
+"horno|q_rallado|12|En una fuente, el pollo abajo y el puré encima. Queso si tienes y 12 min de gratinado a 220 °C."],"Es el «hachis parmentier» francés: sirve también con carne guisada que sobró."],
+["Sopa de tomate con pan duro","n","casa",0,["fuego"],"aprov eco vege",1,"soup:#d4553a",{tomate:250,pan_bar:50,ajo:2,cebolla:40,aceite:12,pim_dulce:.3,sal:.5,huevo:1},[
+"cortar|tomate,cebolla,ajo,pan_bar|5|Ralla los tomates, pica la cebolla y el ajo y corta el pan duro en rebanadas finas.",
+"sofreir|cebolla,ajo|5|Pocha la cebolla y el ajo con el aceite.",
+"hervir|tomate,pim_dulce,sal|10|Añade el tomate, el pimentón, un vaso de agua y la sal; 10 min.",
+"hervir|pan_bar,huevo|5|Echa el pan para que se empape y, si quieres, escalfa un huevo encima con la olla tapada."],"Es la sopa de tomate extremeña: nació para gastar el pan de la semana."],
+["Pudin de pan y leche","s","casa",0,["horno"],"aprov",1,"plate",{pan_bar:60,leche:150,huevo:1,azucar:15,canela:.3},[
+"cortar|pan_bar|3|Trocea el pan duro.",
+"mezclar|pan_bar,leche,huevo,azucar,canela|10|Bate la leche con el huevo, el azúcar y la canela y empapa el pan 10 min.",
+"horno|pan_bar|30|Hornea en un molde engrasado 30 min a 180 °C, hasta que cuaje."],"Si tienes plátano maduro o manzana, añádelos troceados."],
+["Macarrones gratinados con pollo asado","cn","it",0,["fuego","horno"],"aprov",1,"gratin:#c8442a",{pasta:85,pollo_coc:70,tom_frito:90,cebolla:30,q_rallado:25,aceite:6,oregano:.3},[
+"hervir|pasta|10|Cuece la pasta 2 min menos de lo que pone el paquete.",
+"sofreir|cebolla,pollo_coc,tom_frito,oregano|6|Sofríe la cebolla, añade el pollo desmenuzado, el tomate y el orégano.",
+"horno|q_rallado|10|Mezcla con la pasta en una fuente, queso por encima y gratina 10 min a 220 °C."],"Vale igual con jamón, atún o la carne de un guiso."],
+["Arroz salteado con pollo asado y tomate","cn","casa",0,["fuego"],"aprov eco",0,"plate",{arroz_coc:170,pollo_coc:80,tomate:100,ajo:2,aceite:10,pim_dulce:.3,sal:.4},[
+"cortar|tomate,ajo,pollo_coc|3|Pica el tomate y el ajo y desmenuza el pollo.",
+"sofreir|ajo,tomate,pim_dulce|6|Sofríe el ajo y el tomate 6 min con el pimentón.",
+"saltear|arroz_coc,pollo_coc,sal|5|Añade el arroz frío y el pollo y saltea 5 min a fuego fuerte."],"Con arroz recién hecho se apelmaza: mejor el de ayer."],
+["Tortilla de patata y pollo asado","cn","casa",0,["fuego"],"aprov",1,"omelette",{huevo:2,patata:150,pollo_coc:50,cebolla:30,aceite:15,sal:.5},[
+"cortar|patata,cebolla,pollo_coc|5|Patata en láminas finas, cebolla picada y pollo desmenuzado.",
+"freir|patata,cebolla|15|Póchalas a fuego medio-bajo 15 min con el aceite y sal, tapadas.",
+"mezclar|huevo,pollo_coc|2|Bate los huevos y mézclalos con las patatas escurridas y el pollo.",
+"plancha|huevo|5|Cuaja la tortilla 2–3 min por cada lado."],"Si ya tienes patatas cocidas, córtalas en dados y ahorras el pochado."]
+);
 
 /* ================= RECETAS PROCESADAS ================= */
 let EXTRA=[],GEN=[];
@@ -2662,24 +2717,26 @@ let NV=store.get("nev",[]).filter(i=>ING[i]),NVO={bas:true,ya:false,apr:false};
 const nvName=id=>NV_NAME[id]||ING[id][0];
 function nvBasic(id){const g=ING[id];if(!g)return true;if(["sal","aceite","pimienta","vinagre","azucar","harina","caldo","ajo"].includes(id))return NVO.bas;if(g[1]==="Especias")return NVO.bas;return(S.pan||[]).includes(id)}
 const NV_OPT=["cilantro","limon","lima","sesamo","cayena","lechuga"],NV_COVER={tom_trit:["tomate","cherry"],tom_frito:["tomate","tom_trit"]};
+const NV_SUB={pollo_pech:["pavo_f","pollo_coc"],pollo_mus:["pollo_pech","pollo_coc"],pavo_f:["pollo_pech"],ternera:["cerdo","soja_tex"],tom_trit:["tom_frito"],q_rallado:["manchego","mozza","feta"],mozza:["q_rallado"],feta:["q_batido","mozza"],pan_ral:["pan_bar","pan_int"],pan_int:["pan_bar"],pan_bar:["pan_int"],leche:["beb_avena"],beb_avena:["leche"],yogur:["q_batido"],q_batido:["yogur"],cebolla:["puerro"],puerro:["cebolla"],pimiento:["pim_verde"],pim_verde:["pimiento"],calabacin:["berenjena"],berenjena:["calabacin"],espinacas:["acelga"],acelga:["espinacas"],boniato:["patata","calabaza"],patata:["boniato"],calabaza:["boniato"],garbanzos:["alubias_b","lent_bote"],alubias_b:["garbanzos"],lent_bote:["lent_sec"],chorizo:["panceta"],panceta:["chorizo","jamon"],jamon:["panceta","pavo"],gambas:["langost"],langost:["gambas"],merluza:["bacalao","lubina","dorada"],bacalao:["merluza"],salmon:["salmon_c"],atun:["caballa"],caballa:["atun"],champi:["setas"],setas:["champi"],guisantes:["judias"],judias:["guisantes"],tortilla_t:["pan_pita"],pan_pita:["tortilla_t"],gnocchi:["pasta"],noodles:["espaguetis"],cuscus:["quinoa","arroz"],quinoa:["cuscus","arroz"],limon:["lima"],lima:["limon"],nueces:["cacahuetes"],mayonesa:["yogur"]};
+function nvSub(id){const L=NV_SUB[id];return L?L.find(x=>NV.includes(x)):null}
 function nvHas(id){if(NV.includes(id))return true;if(NV_COVER[id]&&NV_COVER[id].some(x=>NV.includes(x)))return true;const f=NV_FAM.find(a=>a.includes(id));return!!(f&&f.some(x=>NV.includes(x)))}
 const nvAprov=r=>r.tags.includes("aprov")||(typeof APROV_YA!=="undefined"&&APROV_YA.includes(r.n));
 function nvOk(r){if(S.die==="vege"&&(r.meat||r.fish))return false;if(S.die==="pesc"&&r.meat)return false;if(S.die==="vegan"&&r.animal)return false;if((S.alg||[]).length&&r.al.some(a=>S.alg.includes(a)))return false;if((S.ban||[]).includes(r.n))return false;return true}
-function nvList(){if(!NV.length)return[];return R.filter(nvOk).map(r=>{const need=Object.keys(r.ing).filter(i=>ING[i]&&!nvBasic(i)&&!(NV_OPT.includes(i)&&!nvHas(i))),have=need.filter(nvHas),miss=need.filter(i=>!nvHas(i));return{r,need,have,miss}})
+function nvList(){if(!NV.length)return[];return R.filter(nvOk).map(r=>{const need=Object.keys(r.ing).filter(i=>ING[i]&&!nvBasic(i)&&!(NV_OPT.includes(i)&&!nvHas(i))),subs=[],have=need.filter(i=>{if(nvHas(i))return true;const x=nvSub(i);if(x){subs.push([i,x]);return true}return false}),miss=need.filter(i=>!have.includes(i));return{r,need,have,miss,subs}})
  .filter(x=>x.have.length&&x.miss.length<=3&&x.have.length>=Math.min(2,x.need.length)&&(!NVO.ya||!x.miss.length)&&(!NVO.apr||nvAprov(x.r)))
- .sort((a,b)=>a.miss.length-b.miss.length||b.have.length-a.have.length||nvAprov(b.r)-nvAprov(a.r)||a.r.t-b.r.t)}
+ .sort((a,b)=>a.miss.length-b.miss.length||a.subs.length-b.subs.length||b.have.length-a.have.length||nvAprov(b.r)-nvAprov(a.r)||a.r.t-b.r.t)}
 function nvRes(){if(!NV.length)return`<p class="warn">Marca arriba lo que tienes y aquí salen las recetas que puedes hacer, empezando por las que no necesitan nada más.</p>`;
  const L=nvList();if(!L.length)return`<p class="warn">No sale ninguna receta${NVO.ya?" con solo eso":""}. Prueba a añadir algún ingrediente más${NVO.ya?" o quita «Solo lo que tengo»":""}.</p>`;
  const n0=L.filter(x=>!x.miss.length).length;
  return`<p class="nvsum">${n0?`<b>${n0} receta${n0>1?"s":""}</b> con lo que tienes`:"Ninguna sale completa, pero te falta poco"}${L.length>n0?` · ${L.length-n0} más comprando 1–3 cosas`:""}</p>
- <div class="bkg">${L.slice(0,30).map(x=>`<button class="bkc nvc" data-open="${x.r.id}" data-x="1"><div class="bki">${pic(x.r,400,400)}${nvAprov(x.r)?'<span class="nvtag">Aprovechamiento</span>':""}</div><b>${esc(x.r.n)}</b><small class="num">${x.r.t} min · ${x.miss.length?`te falta: ${esc(x.miss.map(nvName).join(", "))}`:"tienes todo"}</small></button>`).join("")}</div>`}
+ <div class="bkg">${L.slice(0,30).map(x=>`<button class="bkc nvc" data-open="${x.r.id}" data-x="1"><div class="bki">${pic(x.r,400,400)}${nvAprov(x.r)?'<span class="nvtag">Aprovechamiento</span>':""}</div><b>${esc(x.r.n)}</b><small class="num">${x.r.t} min · ${x.miss.length?`te falta: ${esc(x.miss.map(nvName).join(", "))}`:"tienes todo"}</small>${x.subs.length?`<small class="nvsub">${x.subs.map(([a,b])=>`usa ${esc(nvName(b).toLowerCase())} en vez de ${esc(nvName(a).toLowerCase())}`).join(" · ")}</small>`:""}</button>`).join("")}</div>`}
 function nvChips(){return NV.length?NV.map(id=>`<button class="chip" data-nvdel="${id}" aria-pressed="true">${esc(nvName(id))} ×</button>`).join("")+`<button class="lnk" id="nvClr">Vaciar</button>`:'<span class="note" style="margin:0">Aún nada. Toca los de abajo o búscalos.</span>'}
-function nvRender(){const el=$("#nvB");if(!el)return;store.set("nev",NV);
+function nvRender(){const el=$("#nvB");if(!el)return;store.set("nev",NV);const qx=$(".nvq"),sl=qx?qx.scrollLeft:0;
  el.innerHTML=`<div class="lab">Lo que tienes</div><div class="seg" id="nvSel">${nvChips()}</div>
  <div class="srch"><input id="nvq" type="search" list="nvdl" placeholder="Busca otro: nata, gambas, berenjena…" aria-label="Añadir ingrediente"><datalist id="nvdl">${Object.entries(ING).filter(([id,g])=>g[1]!=="Especias").sort((a,b)=>a[1][0].localeCompare(b[1][0],"es")).map(([id,g])=>`<option value="${esc(g[0])}">`).join("")}</datalist></div>
  <div class="lab">Lo más habitual <small class="warn">desliza →</small></div><div class="seg nvq">${NV_QUICK.filter(i=>!NV.includes(i)).map(id=>`<button class="chip" data-nvadd="${id}">${esc(nvName(id))}</button>`).join("")}</div>
  <div class="seg nvopt"><button class="chip" data-nvo="bas" aria-pressed="${NVO.bas}">Tengo aceite, sal, ajo y especias</button><button class="chip" data-nvo="ya" aria-pressed="${NVO.ya}">Solo lo que puedo hacer ya</button><button class="chip" data-nvo="apr" aria-pressed="${NVO.apr}">Aprovechamiento</button></div>
- <div id="nvRes">${nvRes()}</div>`}
+ <div id="nvRes">${nvRes()}</div>`;const qy=$(".nvq");if(qy)qy.scrollLeft=sl}
 function nvUpd(){store.set("nev",NV);const a=$("#nvSel");if(a)a.innerHTML=nvChips();const b=$("#nvRes");if(b)b.innerHTML=nvRes()}
 function nvOpen(){show("nev");nvRender();try{ev("nevera_abierta")}catch(e){}}
 function nvHome(){const el=$("#nevBox");if(!el)return;el.innerHTML=`<div class="tin nvh"><div><h2>¿Qué cocino con lo que tengo?</h2><p class="warn" style="margin:4px 0 0">Dinos qué hay en tu nevera y te enseñamos recetas para hacer hoy, también para gastar lo que sobró.</p></div><button class="cta" id="nvGo">Mirar mi nevera</button></div>`}
@@ -2693,6 +2750,29 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
 document.addEventListener("change",e=>{if(e.target.id!=="nvq")return;const v=norm(e.target.value.trim());if(!v)return;const ws=x=>norm(x).split(/[^a-z0-9ñ]+/);const hit=Object.entries(ING).find(([id,g])=>norm(g[0])===v)||Object.entries(ING).find(([id,g])=>g[1]!=="Especias"&&ws(g[0]).some(w=>w.startsWith(v)||v.startsWith(w)&&w.length>3));
  if(hit){if(!NV.includes(hit[0]))NV.push(hit[0]);nvRender();setTimeout(()=>{const q=$("#nvq");if(q)q.focus()},30)}else{toast("«"+e.target.value.trim()+"» no sale en ninguna receta todavía.");e.target.value=""}});
 nvHome();
+
+/* ================= BOTÓN «ATRÁS» DEL NAVEGADOR / DEL MÓVIL ================= */
+// Cada pantalla y cada ventana que se abre deja una entrada en el historial: «atrás» cierra la ventana o vuelve a la pantalla anterior en vez de salir de la web.
+const NAV_OV=["ck","vp","lg","rv","ed","legal","prPanel","shDlg"];
+let NAVPOP=false,NAVSKIP=0;
+function navCloseOv(id){const el=document.getElementById(id);if(!el||el.hidden)return false;
+ if(id==="ck"&&typeof ckClose==="function")ckClose();else if(id==="vp"){el.hidden=true;try{V=null}catch(e){}}else el.hidden=true;return true}
+function navTopOv(){return NAV_OV.find(id=>{const el=document.getElementById(id);return el&&!el.hidden})}
+try{history.replaceState({scr:"home"},"")}catch(e){}
+const _show=show;
+show=function(id,back){_show(id,back);if(NAVPOP)return;const cur=history.state&&history.state.scr;
+ if(id==="load")return;if(id==="home"){if(cur&&cur!=="home"){try{history.pushState({scr:"home"},"")}catch(e){}}return}
+ if(cur==="wiz"&&id==="res"&&!history.state.ov){try{history.replaceState({scr:id},"")}catch(e){}}else if(cur!==id||history.state.ov){try{history.pushState({scr:id},"")}catch(e){}}};
+const navObs=new MutationObserver(ms=>{if(NAVPOP)return;for(const m of ms){const el=m.target;if(!NAV_OV.includes(el.id))continue;
+ if(!el.hidden&&!(history.state&&history.state.ov===el.id)){try{history.pushState({scr:(history.state&&history.state.scr)||"home",ov:el.id},"")}catch(e){}}
+ else if(el.hidden&&history.state&&history.state.ov===el.id){NAVSKIP++;history.back()}}});
+function navWatch(){NAV_OV.forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.navw){el.dataset.navw=1;navObs.observe(el,{attributes:true,attributeFilter:["hidden"]})}})}
+navWatch();setInterval(navWatch,1500);
+addEventListener("popstate",e=>{if(NAVSKIP>0){NAVSKIP--;return}if(NAVPOP)return;NAVPOP=true;try{
+ const ov=navTopOv();if(ov){navCloseOv(ov)}
+ else{const st=e.state||{scr:"home"},target=st.scr||"home",on=document.querySelector(".scr.on"),cur=on?on.id.replace("s-",""):"home";
+  if(target!==cur){if(target==="res"&&!(typeof plan!=="undefined"&&plan&&plan.length))_show("home",true);else _show(target,true);if(target==="home"){const b=$("#seeMenu");if(b)b.hidden=!(typeof plan!=="undefined"&&plan&&plan.length)}}}
+ }finally{setTimeout(()=>{NAVPOP=false},60)}});
 
 }
 </script>
