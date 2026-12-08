@@ -594,10 +594,25 @@ button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
 :root[data-skin=foto] .ckov{background:var(--bg)}
 :root[data-skin=foto] .hero .hsub{color:var(--mute)!important}
 .nvsub{display:block;margin-top:2px;color:var(--ok);font-size:12.5px;font-weight:600}
+/* cabecera de receta legible con cualquier foto (también las claras) */
+.rv .hd .ov{padding-top:140px;background:linear-gradient(to bottom,rgba(18,11,8,0) 0%,rgba(18,11,8,.5) 38%,rgba(18,11,8,.92) 100%)}
+.rv .hd::before{content:"";position:absolute;inset:0 0 auto 0;height:110px;background:linear-gradient(rgba(18,11,8,.38),rgba(18,11,8,0));z-index:1;pointer-events:none}
+.rv .hd .ov small{color:#fbf3e4;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.rv .hd .ov h2{text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.rv .hd .rb{background:rgba(18,11,8,.5);border-color:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rv .cl,.rv .ph label,.rv .ph button{box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.aviso{font-size:15px;line-height:1.4;font-weight:600}
+:root[data-skin=foto] .aviso{background:var(--ink);color:#fbf3e4}
+:root[data-skin=foto] .aviso .ckx{background:rgba(251,243,228,.16);color:#fbf3e4}
+.obras{display:none}
+:root[data-skin=foto] .obras{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 44px 7px 16px;position:relative;background:#2a1f18;color:#f6f1e8;font-size:13.5px;text-align:center}
+:root[data-skin=foto] .obras b{color:#f0b38f}
+#obrasX{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:20px;line-height:1;width:32px;height:32px;cursor:pointer;opacity:.8}
 
 </style>
 </head>
 <body>
+<div class="obras" id="obras" role="status"><span>🚧 <b>En obras:</b> vamos poniendo las fotos poco a poco.</span><button id="obrasX" aria-label="Cerrar aviso">×</button></div>
 <div id="gdefs"></div>
 
 
@@ -889,23 +904,9 @@ function pieces(g,ids,cx,cy,rad,sc,cls,ry){let s="";ids.forEach(i=>{const v=SMAL
 const SHN={salmon_c:"Salmón",salmon:"Salmón",pan_bar:"Pan",pan_int:"Pan de molde",cilantro:"Perejil",chuleton:"Chuletón",pim_padron:"Padrón",pollo_mus:"Contramuslo",pollo_pech:"Pollo",soja:"Soja",cerdo:"Cerdo",ternera_f:"Ternera",ternera:"Carne picada",lent_sec:"Lentejas",lent_bote:"Lentejas",q_batido:"Queso batido",q_rallado:"Queso rallado",tom_trit:"Tomate triturado",tom_conc:"Tomate concentrado",alubias_n:"Alubias",garbanzos:"Garbanzos",pavo_f:"Pavo",pavo:"Pavo",bacalao:"Bacalao",dorada:"Dorada",lubina:"Lubina",calamar:"Calamar",mejillon:"Mejillones",atun_f:"Atún",atun:"Atún",langost:"Langostinos",beb_avena:"Bebida de avena",f_rojos:"Frutos rojos",aceite:"Aceite",caldo:"Caldo",coco:"Leche de coco",cacahuete:"Crema de cacahuete",cacahuetes:"Cacahuetes",pim_dulce:"Pimentón",pim_ahum:"Pimentón ahumado",ajo_polvo:"Ajo en polvo",jeng_polvo:"Jengibre",cayena:"Cayena",comino:"Comino",canela:"Canela",lechuga:"Lechuga",champi:"Champiñones",jengibre:"Jengibre",sesamo:"Sésamo",yogur:"Yogur griego",huevo:"Huevos",ajo:"Ajo",cebolla:"Cebolla",tomate:"Tomate",patata:"Patatas",espinacas:"Espinacas",entrecot:"Entrecot",secreto:"Secreto ibérico",pulpo:"Pulpo"};
 function chipsRow(ids){const names=[...new Set(ids.filter(i=>ING[i]).map(i=>SHN[i]||ING[i][0].replace(/ \(.*\)/,"").replace(/ (en|o|de) .*$/,"")))].slice(0,4);let x=16,s="";
  for(const n of names){const w=Math.round(n.length*7.4+22);if(x+w>624)break;s+=`<rect x="${x}" y="318" width="${w}" height="28" rx="14" fill="#fff" opacity=".92"/><text x="${x+w/2}" y="337" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="13" fill="#2d1b36">${esc(n)}</text>`;x+=w+8}return s}
-/* recipientes: qué pasos se cocinan en el mismo cazo o sartén, para no dibujar en un paso cosas que están en otro recipiente */
-const VCK=["sofreir","saltear","hervir","freir","horno","airfryer"],VSEP=/aparte|a la vez|otro cazo|otra olla|otra sart[eé]n|en un cazo|cazo peque|sart[eé]n peque|mientras|^(haz |prepara )?(una |un |la |el )?(ajada|refrito|bechamel|vinagreta)/i,VSAME=/misma|mismo|esa sart|ese cazo|esa olla|esa cazuela|en ella|devuelve|vuelve a/i,VFRY=["sofreir","saltear","freir"],VOV=["horno","airfryer"];
-function vessels(r){if(r._ves)return r._ves;const v=[];let n=0,main=-1,prev=null,side=false;
- r.steps.forEach((st,j)=>{if(!VCK.includes(st.a)){v[j]=-1;return}const same=VSAME.test(st.t);let id;
-  if(prev===null)id=main=n++;
-  else if(VSEP.test(st.t)){id=n++;side=true}
-  else if(!same&&((prev.a==="hervir"&&VFRY.includes(st.a))||(VOV.includes(prev.a)&&!VOV.includes(st.a)&&!/bandeja|sobre/i.test(st.t))||(VOV.includes(st.a)&&!VOV.includes(prev.a)&&!/capas|cubre|gratin|rellena|sobre|encima|fuente|ponl|coló|pon |vuelca|pása/i.test(st.t)))){id=main=n++;side=false}
-  else{id=side&&!same?main:v[prev.j];side=false}
-  v[j]=id;prev={a:st.a,j}});
- return r._ves=v}
-function vPool(r,i,hasV,ids){const v=vessels(r),me=v[i];if(me==null||me<0)return[];
- return[...new Set(r.steps.slice(0,i).filter((x,j)=>v[j]===me).flatMap(x=>x.ing).filter(k=>r.ing[k]!=null&&hasV(k)&&!ids.includes(k)))]}
 function scene(r,st){const g=RNG(hashS(r.n)*31+st.i*7),W=640,H=360;let ids=st.ing.filter(i=>r.ing[i]!=null);const own=ids.slice();ZF=1.3;const hasV=i=>VIS[i]||SMALL[i]||SCN[i];
- const isCK=VCK.includes(st.a);
- if(!ids.some(hasV)&&st.a!=="triturar"){if(isCK)ids=[...ids,...vPool(r,st.i,hasV,ids).slice(-3)];else if(!(st.a==="mezclar"&&/vinagreta|salsa|aliño/i.test(st.t))){const prev=[...new Set(r.steps.slice(0,st.i).flatMap(x=>x.ing).filter(i=>r.ing[i]!=null&&hasV(i)&&!["lechuga","limon","lima"].includes(i)))];ids=[...ids,...(prev.length?prev.slice(-3):visList(r).slice(0,2))]}}
- else if(isCK&&own.filter(hasV).length<=1)ids=[...ids,...vPool(r,st.i,hasV,ids).slice(-2)];
- const dflt=d=>ids.length?ids:own.length?[]:[d];
+ if(!ids.some(hasV)&&st.a!=="triturar"){const prev=[...new Set(r.steps.slice(0,st.i).flatMap(x=>x.ing).filter(i=>r.ing[i]!=null&&hasV(i)&&!["lechuga","limon","lima"].includes(i)))];ids=[...ids,...(prev.length?prev.slice(-3):visList(r).slice(0,2))]}
+ {const CK=["sofreir","saltear","hervir","freir","horno","airfryer"];if(CK.includes(st.a)&&own.filter(hasV).length<=1&&!/aparte|otro cazo|otra olla|en un cazo|mientras/i.test(st.t)){const pv=[...new Set(r.steps.slice(0,st.i).filter(x=>CK.includes(x.a)).flatMap(x=>x.ing).filter(i=>r.ing[i]!=null&&hasV(i)&&!ids.includes(i)))];ids=[...ids,...pv.slice(-2)]}}
  if(st.a==="freir"&&ids.some(i=>i==="pan_ral"||i==="harina"))ids=["_reb",...ids.filter(i=>!["pan_ral","harina","huevo"].includes(i)&&!(VIS[i]&&BIGP.has(VIS[i][0])))];
  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="${esc(ACT[st.a]||st.a)}">`;
  s+=`<rect width="${W}" height="${H}" fill="#f4ebdf"/>${Array.from({length:12},(_,i)=>`<path d="M${i*56} 0V200" stroke="#e6d9c8" stroke-width="2"/>`).join("")}<path d="M0 66H640M0 132H640" stroke="#e6d9c8" stroke-width="2"/><rect y="200" width="${W}" height="160" fill="#a8774b"/><rect y="200" width="${W}" height="10" fill="#8a5e38"/>${Array.from({length:6},()=>`<path d="M${f(g()*600)} ${f(220+g()*130)}h${f(60+g()*120)}" stroke="#8f623c" stroke-width="2" opacity=".5"/>`).join("")}`;
@@ -916,12 +917,12 @@ function scene(r,st){const g=RNG(hashS(r.n)*31+st.i*7),W=640,H=360;let ids=st.in
  else if(A==="mezclar"||A==="marinar"){s+=`<ellipse cx="330" cy="300" rx="160" ry="26" fill="#000" opacity=".15"/><circle cx="320" cy="190" r="125" fill="#e9edf0" stroke="#aab4bd" stroke-width="5"/><circle cx="320" cy="190" r="104" fill="${liq||"#f6f1e8"}"/><g class="k-spin" style="transform-origin:320px 190px">${pieces(g,ids,320,190,72,1.1,"")}</g><g class="k-spin2" style="transform-origin:320px 190px"><rect x="316" y="70" width="8" height="120" rx="4" fill="#8a5e38"/><ellipse cx="320" cy="186" rx="16" ry="22" fill="#a8774b"/></g>`;
   if(A==="marinar")s+=Array.from({length:22},(_,k)=>`<circle class="k-fall" style="animation-delay:${f(g()*2)}s" cx="${f(250+g()*140)}" cy="40" r="3" fill="${SPICE[ids.find(i=>SPICE[i])]||"#c33a1f"}"/>`).join("")}
  else if(A==="sofreir"||A==="saltear"||A==="tostar"){s+=`<rect x="90" y="214" width="460" height="40" rx="8" fill="#2a2a2e"/><ellipse cx="300" cy="230" rx="120" ry="14" fill="#ff6b3d" opacity=".5" class="k-glow"/><rect x="470" y="150" width="160" height="20" rx="10" fill="#1d1b1c" transform="rotate(-8 470 160)"/><ellipse cx="300" cy="175" rx="185" ry="70" fill="#1d1b1c"/><ellipse cx="300" cy="168" rx="165" ry="56" fill="${liq&&A==="sofreir"?liq:"#4a4044"}"/><ellipse cx="300" cy="168" rx="165" ry="56" fill="#e2b24a" opacity=".32"/>`+
-  `<g>${pieces(g,dflt("cebolla"),300,166,120,1.1,A==="saltear"?"k-jump2":"k-jump",36)}</g>`+steam(300,100)}
- else if(A==="freir"){s+=`<rect x="110" y="222" width="420" height="38" rx="8" fill="#2a2a2e"/><ellipse cx="320" cy="238" rx="120" ry="12" fill="#ff6b3d" opacity=".5" class="k-glow"/><rect x="480" y="128" width="150" height="20" rx="10" fill="#1d1b1c" transform="rotate(-6 480 138)"/><path d="M150 120H490L470 214Q466 226 452 226H188Q174 226 170 214Z" fill="#26232a" stroke="#111" stroke-width="3"/><ellipse cx="320" cy="122" rx="170" ry="30" fill="#1d1b1c"/><ellipse cx="320" cy="126" rx="156" ry="22" fill="#e8b23c"/><ellipse cx="320" cy="126" rx="156" ry="22" fill="#fff3b0" opacity=".25" class="k-glow"/>`+pieces(g,dflt("patata"),320,124,110,1.1,"k-bob",12)+Array.from({length:22},()=>`<circle class="k-bub" style="animation-delay:${f(g()*1.2)}s" cx="${f(180+g()*280)}" cy="${f(116+g()*18)}" r="${f(1.5+g()*3)}" fill="#fff8d0" opacity=".9"/>`).join("")+steam(320,80)}
+  `<g>${pieces(g,ids.length?ids:["cebolla"],300,166,120,1.1,A==="saltear"?"k-jump2":"k-jump",36)}</g>`+steam(300,100)}
+ else if(A==="freir"){s+=`<rect x="110" y="222" width="420" height="38" rx="8" fill="#2a2a2e"/><ellipse cx="320" cy="238" rx="120" ry="12" fill="#ff6b3d" opacity=".5" class="k-glow"/><rect x="480" y="128" width="150" height="20" rx="10" fill="#1d1b1c" transform="rotate(-6 480 138)"/><path d="M150 120H490L470 214Q466 226 452 226H188Q174 226 170 214Z" fill="#26232a" stroke="#111" stroke-width="3"/><ellipse cx="320" cy="122" rx="170" ry="30" fill="#1d1b1c"/><ellipse cx="320" cy="126" rx="156" ry="22" fill="#e8b23c"/><ellipse cx="320" cy="126" rx="156" ry="22" fill="#fff3b0" opacity=".25" class="k-glow"/>`+pieces(g,ids.length?ids:["patata"],320,124,110,1.1,"k-bob",12)+Array.from({length:22},()=>`<circle class="k-bub" style="animation-delay:${f(g()*1.2)}s" cx="${f(180+g()*280)}" cy="${f(116+g()*18)}" r="${f(1.5+g()*3)}" fill="#fff8d0" opacity=".9"/>`).join("")+steam(320,80)}
  else if(A==="hervir"&&/^(paella|skillet)/.test(r.L||"")){const pl=(r.L||"").startsWith("paella");s+=`<rect x="90" y="214" width="460" height="40" rx="8" fill="#2a2a2e"/><ellipse cx="320" cy="230" rx="130" ry="14" fill="#ff6b3d" opacity=".5" class="k-glow"/>${pl?`<rect x="40" y="160" width="70" height="16" rx="8" fill="#1d1b1c"/><rect x="530" y="160" width="70" height="16" rx="8" fill="#1d1b1c"/>`:`<rect x="480" y="150" width="150" height="20" rx="10" fill="#1d1b1c" transform="rotate(-8 480 160)"/>`}<ellipse cx="320" cy="172" rx="${pl?215:190}" ry="${pl?66:62}" fill="${pl?"#3b3d42":"#1d1b1c"}"/><ellipse cx="320" cy="166" rx="${pl?198:172}" ry="${pl?54:50}" fill="${liq||"#d7a45e"}"/>`+pieces(g,ids,320,164,pl?150:125,1,"k-bob",34)+Array.from({length:14},()=>`<circle class="k-bub" style="animation-delay:${f(g()*1.5)}s" cx="${f(160+g()*320)}" cy="${f(140+g()*50)}" r="${f(2+g()*4)}" fill="#fff" opacity=".6"/>`).join("")+steam(320,100)}
  else if(A==="hervir"){s+=`<rect x="140" y="212" width="360" height="40" rx="8" fill="#2a2a2e"/><path d="M170 110H470V200Q470 236 432 236H208Q170 236 170 200Z" fill="#c9ced4" stroke="#8d959e" stroke-width="4"/><rect x="140" y="118" width="40" height="16" rx="8" fill="#2d1b36"/><rect x="460" y="118" width="40" height="16" rx="8" fill="#2d1b36"/><ellipse cx="320" cy="110" rx="150" ry="30" fill="#aeb5bd"/><ellipse cx="320" cy="112" rx="138" ry="24" fill="${liq||"#cfe3ee"}"/>`+
   pieces(g,ids,320,112,105,1,"k-bob",16)+Array.from({length:12},()=>`<circle class="k-bub" style="animation-delay:${f(g()*1.5)}s" cx="${f(200+g()*240)}" cy="${f(100+g()*20)}" r="${f(3+g()*5)}" fill="#fff" opacity=".7"/>`).join("")+steam(320,70)}
- else if(A==="plancha"){s+=`<rect x="110" y="140" width="420" height="120" rx="14" fill="#2f2b2d"/>${Array.from({length:9},(_,k)=>`<path d="M${140+k*44} 150V250" stroke="#46403f" stroke-width="5"/>`).join("")}<g class="k-flip" style="transform-origin:320px 200px">${pieces(g,dflt("pollo_pech"),320,200,150,1.4,"",38)}</g>`+Array.from({length:8},()=>`<path class="k-sizz" style="animation-delay:${f(g())}s" d="M${f(180+g()*280)} 140l6-14l6 14" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`).join("")}
+ else if(A==="plancha"){s+=`<rect x="110" y="140" width="420" height="120" rx="14" fill="#2f2b2d"/>${Array.from({length:9},(_,k)=>`<path d="M${140+k*44} 150V250" stroke="#46403f" stroke-width="5"/>`).join("")}<g class="k-flip" style="transform-origin:320px 200px">${pieces(g,ids.length?ids:["pollo_pech"],320,200,150,1.4,"",38)}</g>`+Array.from({length:8},()=>`<path class="k-sizz" style="animation-delay:${f(g())}s" d="M${f(180+g()*280)} 140l6-14l6 14" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`).join("")}
  else if(A==="horno"||A==="airfryer"){const af=A==="airfryer";s+=af?`<g transform="translate(40 10)"><path d="M210 40Q320 10 430 40V310H210Z" fill="#2d1b36"/><rect x="236" y="150" width="168" height="120" rx="16" fill="#1a0f20"/><rect x="250" y="164" width="140" height="92" rx="10" fill="#ff8a3d" class="k-glow"/><clipPath id="cpA"><rect x="250" y="164" width="140" height="92" rx="10"/></clipPath><g clip-path="url(#cpA)">`+pieces(g,ids,320,214,48,.9,"")+`</g><rect x="285" y="70" width="70" height="34" rx="8" fill="#140b18"/><text x="320" y="94" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="20" fill="#f2b705">${(st.t.match(/(\d{3}) ?°C/)||[0,"190"])[1]}°</text></g>`:
   `<rect x="150" y="30" width="340" height="290" rx="18" fill="#e9e2ec" stroke="#2d1b36" stroke-width="5"/><rect x="180" y="90" width="280" height="190" rx="12" fill="#2d1b36"/><rect x="196" y="104" width="248" height="162" rx="8" fill="#ff8a3d" class="k-glow"/><path d="M200 230H440" stroke="#4a3a52" stroke-width="6"/><clipPath id="cpO"><rect x="196" y="104" width="248" height="162" rx="8"/></clipPath><g clip-path="url(#cpO)">`+pieces(g,ids,320,200,80,1,"",40)+`</g><circle cx="200" cy="60" r="12" fill="#2d1b36"/><circle cx="240" cy="60" r="12" fill="#2d1b36"/><rect x="380" y="48" width="80" height="26" rx="6" fill="#140b18"/><text x="420" y="67" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#f2b705">${(st.t.match(/(\d{3}) ?°C/)||[0,"200"])[1]} °C</text>`}
  else if(A==="micro"){s+=`<rect x="120" y="60" width="400" height="230" rx="18" fill="#e9e2ec" stroke="#2d1b36" stroke-width="5"/><rect x="145" y="85" width="270" height="180" rx="10" fill="#2d1b36"/><rect x="155" y="95" width="250" height="160" rx="8" fill="#ffe6a6" class="k-glow"/><clipPath id="cpM"><rect x="155" y="95" width="250" height="160" rx="8"/></clipPath><g clip-path="url(#cpM)"><g class="k-turn">${pieces(g,ids,280,200,50,1.1,"",30)}</g></g><ellipse cx="280" cy="232" rx="90" ry="10" fill="#fff" opacity=".5"/><rect x="435" y="95" width="65" height="30" rx="6" fill="#140b18"/><circle cx="467" cy="170" r="16" fill="#2d1b36"/>`}
@@ -933,7 +934,7 @@ function scene(r,st){const g=RNG(hashS(r.n)*31+st.i*7),W=640,H=360;let ids=st.in
  ZF=1.65;return s+"</svg>"}
 
 Object.assign(PC,{
-steak:(g,x,y,s,r)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${r|0}) scale(${s})"><path d="M-30-14C-22-22 18-22 30-12 34-2 30 12 18 16-4 20-26 16-32 6Z" fill="#6e3218" stroke="#3e1a0a" stroke-width="1.2"/>${[-20,-8,4,16].map(a=>`<path d="M${a}-17C${a-3} -6 ${a-3} 6 ${a} 17" stroke="#f0a59a" stroke-width="3.2" fill="none"/><path d="M${a+1.5}-17C${a-1.5} -6 ${a-1.5} 6 ${a+1.5} 17" stroke="#c9433f" stroke-width="2" fill="none"/>`).join("")}<path d="M-30-6l60 0M-28 6l58 0" stroke="#2a1005" stroke-width="2" opacity=".35"/><path d="M24-14q12 4 10 18" stroke="#f3e6cf" stroke-width="5" fill="none" stroke-linecap="round"/></g>`,
+steak:(g,x,y,s,r)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${r|0}) scale(${s})"><path d="M-30-14C-22-22 18-22 30-12 34-2 30 12 18 16-4 20-26 16-32 6Z" fill="#6e3218" stroke="#3e1a0a" stroke-width="1.2"/>${[-20,-8,4,16].map(a=>`<path d="M${a}-17C${a-3}-6 ${a-3}6 ${a}17" stroke="#f0a59a" stroke-width="3.2" fill="none"/><path d="M${a+1.5}-17C${a-1.5}-6 ${a-1.5}6 ${a+1.5}17" stroke="#c9433f" stroke-width="2" fill="none"/>`).join("")}<path d="M-30-6l60 0M-28 6l58 0" stroke="#2a1005" stroke-width="2" opacity=".35"/><path d="M24-14q12 4 10 18" stroke="#f3e6cf" stroke-width="5" fill="none" stroke-linecap="round"/></g>`,
 medal:(g,x,y,s,r)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${r|0}) scale(${s})"><ellipse rx="12" ry="10" fill="#c7814a" stroke="#7a4219" stroke-width="1.2"/><ellipse rx="8" ry="6.5" fill="#efc6a8"/><ellipse cx="-2" cy="-1.5" rx="3" ry="2" fill="#f6d9c3"/></g>`,
 fishW:(g,x,y,s,r)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${r|0}) scale(${s})"><path d="M-44 0C-30-20 20-22 36 0 20 22-30 20-44 0Z" fill="url(#FS)" stroke="#6f7a80" stroke-width="1.4"/><path d="M36 0L56-14 52 0 56 14Z" fill="#9aa6ad" stroke="#6f7a80"/><circle cx="-30" cy="-4" r="3.6" fill="#fff"/><circle cx="-30" cy="-4" r="1.8" fill="#222"/><path d="M-20-12q4 12 0 24M-6-14q4 14 0 28M8-13q4 13 0 26" stroke="#5c676d" stroke-width="1.2" fill="none" opacity=".6"/><path d="M-10-18q14-6 24 0" stroke="#e7b34a" stroke-width="2" fill="none"/></g>`,
 ring:(g,x,y,s,r)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(7*s)}" ry="${f(5.5*s)}" transform="rotate(${r|0} ${f(x)} ${f(y)})" fill="none" stroke="${pick(g,["#e9cf9c","#dfc08a","#efd9ab"])}" stroke-width="${f(3.4*s)}"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(7*s)}" ry="${f(5.5*s)}" transform="rotate(${r|0} ${f(x)} ${f(y)})" fill="none" stroke="#b8925a" stroke-width=".7"/>`,
@@ -1028,7 +1029,7 @@ const CUIS={casa:"De casa",med:"Mediterránea",it:"Italiana",gr:"Griega",mx:"Mex
 const RAW=[
 // ---------- DESAYUNOS Y MERIENDAS ----------
 ["Avena nocturna con frutos rojos","ds","casa",0,[],"",1,"bowlb:#faf5ea",{avena:50,leche:150,yogur:80,f_rojos:60,miel:10,canela:.5},[
-"mezclar|avena,leche,yogur,canela|3|En un tarro con tapa mezcla la avena con la leche, el yogur y la canela. Remueve hasta que no quede avena seca en el fondo.",
+"mezclar|avena,leche,yogur|3|En un tarro con tapa mezcla la avena con la leche, el yogur y la canela. Remueve hasta que no quede avena seca en el fondo.",
 "mezclar|f_rojos,miel|1|Pon encima los frutos rojos aún congelados y la miel: al descongelarse sueltan su jugo y tiñen la avena.",
 "reposar||480r|Tapa y a la nevera mínimo 6 horas, mejor toda la noche. La avena absorbe el líquido y queda cremosa.",
 "emplatar||1|Por la mañana remueve y, si está muy espesa, añade un chorrito de leche. Se come fría."],"Prepara tres tarros el domingo: aguantan bien hasta el miércoles."],
@@ -1036,16 +1037,16 @@ const RAW=[
 "tostar|pan_int|3|Tuesta el pan en la tostadora o en una sartén seca a fuego medio, 2 min por lado, hasta que esté dorado y crujiente.",
 "mezclar|aguacate,limon|2|Chafa el aguacate con un tenedor junto con unas gotas de limón, la sal y un hilo de aceite. Que quede con tropezones.",
 "plancha|huevo|4|Huevo a la plancha: sartén a fuego medio con unas gotas de aceite, casca el huevo y tapa 3 min para que la clara cuaje y la yema quede líquida.",
-"emplatar|tomate,sesamo,cayena|1|Unta el aguacate, coloca unas rodajas finas de tomate y el huevo encima. Termina con cayena y sésamo."],"Sin sartén: casca el huevo en una taza con 2 cucharadas de agua, tapa y 50 s al microondas."],
+"emplatar|tomate,sesamo|1|Unta el aguacate, coloca unas rodajas finas de tomate y el huevo encima. Termina con cayena y sésamo."],"Sin sartén: casca el huevo en una taza con 2 cucharadas de agua, tapa y 50 s al microondas."],
 ["Tortilla francesa con pavo y tostada","dn","casa",0,["fuego"],"pro",0,"omelette",{huevo:2,pavo:40,pan_int:50,aceite:5,sal:.5,pimienta:.2,oregano:.3},[
-"mezclar|huevo,oregano|2|Bate los huevos con la sal, la pimienta y el orégano hasta que estén espumosos (unos 30 s).",
+"mezclar|huevo|2|Bate los huevos con la sal, la pimienta y el orégano hasta que estén espumosos (unos 30 s).",
 "sofreir|huevo|3|Sartén antiadherente a fuego medio con el aceite. Vierte el huevo y, cuando los bordes cuajen, mueve el centro con una espátula.",
 "sofreir|pavo|1|Con la superficie aún jugosa, reparte el pavo en una mitad y dobla la tortilla por la mitad.",
 "emplatar|pan_int|2|Tuesta el pan mientras tanto y sirve todo junto."],"Si te gusta más jugosa, sácala del fuego cuando todavía brille por encima: se termina de hacer con su calor."],
 ["Yogur griego con plátano, nueces y miel","ds","gr",0,[],"med",0,"bowlb:#faf5ea",{yogur:170,platano:100,nueces:15,miel:8,canela:.3},[
 "cortar|platano|2|Pela el plátano y córtalo en rodajas de medio centímetro.",
 "cortar|nueces|1|Trocea las nueces con las manos o con el cuchillo.",
-"emplatar|yogur,platano,nueces,miel,canela|1|Pon el yogur en un bol, reparte el plátano y las nueces y termina con la miel en hilo y una pizca de canela."],"En Grecia se come con miel de tomillo: si la encuentras, pruébala."],
+"emplatar|yogur,platano,nueces,miel|1|Pon el yogur en un bol, reparte el plátano y las nueces y termina con la miel en hilo y una pizca de canela."],"En Grecia se come con miel de tomillo: si la encuentras, pruébala."],
 ["Pan con tomate y jamón","d","casa",0,[],"med",0,"toast",{pan_bar:80,tomate:80,aceite:10,jamon:30,sal:.5},[
 "tostar|pan_bar|3|Abre el pan por la mitad y tuéstalo hasta que esté crujiente por fuera.",
 "cortar|tomate|2|Ralla el tomate por la parte gruesa del rallador, desechando la piel. Sálalo.",
@@ -1053,7 +1054,7 @@ const RAW=[
 ["Batido de plátano, avena y cacahuete","ds","us",0,["batidora"],"pro",0,"glass",{leche:250,platano:100,avena:30,cacahuete:15,canela:.3},[
 "cortar|platano|1|Trocea el plátano (si lo tienes congelado, el batido queda más frío y espeso).",
 "triturar|leche,platano,avena,cacahuete|2|Pon todo en el vaso de la batidora y tritura a máxima potencia 45-60 s hasta que no queden copos.",
-"emplatar|canela|1|Sirve enseguida con canela por encima."],"Añade el cacito de proteína aquí mismo si ese día te toca batido."],
+"emplatar||1|Sirve enseguida con canela por encima."],"Añade el cacito de proteína aquí mismo si ese día te toca batido."],
 ["Porridge de manzana y canela","d","casa",0,["fuego|micro"],"",0,"bowlb:#e8d6ae",{avena:55,beb_avena:200,manzana:120,nueces:10,canela:1,miel:5},[
 "cortar|manzana|3|Pela la manzana si quieres y córtala en dados pequeños.",
 "hervir|avena,beb_avena,manzana,canela|5|Cazo a fuego medio con la avena, la bebida, la mitad de la manzana y la canela. Remueve 4-5 min hasta que espese (o 2 min al micro, removiendo a mitad).",
@@ -1064,7 +1065,7 @@ const RAW=[
 ["Huevos turcos con yogur y aceite de pimentón","dn","lb",1,["fuego"],"med",0,"skillet:#f6efe2",{huevo:2,yogur:120,ajo:2,aceite:10,pim_dulce:1,cayena:.3,pan_bar:60,sal:.5},[
 "mezclar|yogur,ajo|2|Mezcla el yogur con el ajo rallado muy fino y una pizca de sal. Déjalo a temperatura ambiente.",
 "hervir|huevo|4|Escalfa los huevos: agua con un chorrito de vinagre a punto de hervir, haz un remolino y deja caer cada huevo 3 min.",
-"sofreir|aceite,pim_dulce,cayena|1|Calienta el aceite a fuego bajo, aparta del fuego y añade el pimentón y la cayena: debe chisporrotear sin quemarse.",
+"sofreir|aceite|1|Calienta el aceite a fuego bajo, aparta del fuego y añade el pimentón y la cayena: debe chisporrotear sin quemarse.",
 "emplatar|pan_bar|1|Yogur en el plato, huevos encima, el aceite rojo por encima y pan para mojar."],"Çılbır, desayuno de Estambul. El pimentón se quema en segundos: siempre fuera del fuego."],
 ["Shakshuka","dcn","ma",1,["fuego"],"med vege",0,"skillet:#c8442a",{huevo:2,tom_trit:200,pimiento:80,cebolla:60,ajo:4,comino:1,pim_dulce:1.5,cayena:.3,aceite:10,cilantro:5,pan_bar:70,sal:.8},[
 "cortar|cebolla,pimiento,ajo|5|Corta la cebolla y el pimiento en tiras finas y lamina el ajo.",
@@ -1083,10 +1084,8 @@ const RAW=[
 "hervir|tom_trit,alubias_n|6|Añade el tomate y las alubias escurridas, sala y cuece 6 min. Chafa algunas alubias para espesar.",
 "plancha|huevo|4|En otra sartén haz los huevos a la plancha.",
 "emplatar|tortilla_t,aguacate,cilantro,lima|2|Calienta las tortillas, cubre con la salsa de alubias, los huevos, el aguacate, cilantro y lima."],"Desayuno de rancho mexicano: también es una cena estupenda."],
-["Manzana con crema de cacahuete","s","us",0,[],"",0,"plate",{manzana:150,cacahuete:15,canela:.3},["cortar|manzana|2|Corta la manzana en gajos y quita el corazón.",
-"emplatar|cacahuete,canela|1|Sirve con la crema de cacahuete en un cuenco para mojar y canela por encima."],"Busca crema 100 % cacahuete, sin azúcar ni aceite de palma."],
-["Hummus con crudités","s","lb",0,[],"lig",0,"dip",{hummus:60,zanahoria:80,pepino:80,pim_dulce:.3,aceite:3},["cortar|zanahoria,pepino|4|Pela la zanahoria y corta zanahoria y pepino en bastones de dedo.",
-"emplatar|hummus,pim_dulce|1|Sirve el hummus con un hilo de aceite y pimentón por encima."],"Los bastones aguantan dos días en un táper con agua en la nevera."],
+["Manzana con crema de cacahuete","s","us",0,[],"",0,"plate",{manzana:150,cacahuete:15,canela:.3},["cortar|manzana|2|Corta la manzana en gajos y quita el corazón.","emplatar|cacahuete|1|Sirve con la crema de cacahuete en un cuenco para mojar y canela por encima."],"Busca crema 100 % cacahuete, sin azúcar ni aceite de palma."],
+["Hummus con crudités","s","lb",0,[],"lig",0,"dip",{hummus:60,zanahoria:80,pepino:80,pim_dulce:.3,aceite:3},["cortar|zanahoria,pepino|4|Pela la zanahoria y corta zanahoria y pepino en bastones de dedo.","emplatar|hummus|1|Sirve el hummus con un hilo de aceite y pimentón por encima."],"Los bastones aguantan dos días en un táper con agua en la nevera."],
 ["Plátano y nueces","s","casa",0,[],"eco",0,"plate",{platano:120,nueces:20},["emplatar|platano,nueces|1|Un plátano y un puñado de nueces: la merienda más rápida que existe."],"Ideal 1-2 horas antes de entrenar."],
 // ---------- DE CASA Y MEDITERRÁNEA ----------
 ["Pollo asado al pimentón con patatas","cn","casa",0,["airfryer|horno"],"",1,"plate",{pollo_mus:220,patata:250,aceite:12,pim_ahum:2,ajo_polvo:1,tomillo:.5,limon:15,sal:1.2,pimienta:.3},[
@@ -1100,8 +1099,7 @@ const RAW=[
 "sofreir|cebolla,pimiento,ajo|7|En una olla con el aceite, sofríe la cebolla, el pimiento y el ajo a fuego medio 7 min.",
 "sofreir|pim_dulce,comino,tom_trit|3|Fuera del fuego añade el pimentón y el comino, remueve, y vuelve al fuego con el tomate 3 min.",
 "hervir|lent_sec,zanahoria,patata,laurel|35|Añade las lentejas lavadas, la zanahoria, la patata y el laurel. Cubre con el doble de agua, sala y cuece 35 min a fuego suave (12 min en olla exprés).",
-"reposar||5r|Apaga y deja reposar 5 min tapado. Prueba de sal.",
-"emplatar||1|Sirve las lentejas en un plato hondo con su caldo espeso, con la zanahoria y la patata a la vista."],"Mejoran al día siguiente. Un chorrito de vinagre al servirlas las despierta."],
+"reposar||5r|Apaga y deja reposar 5 min tapado. Prueba de sal."],"Mejoran al día siguiente. Un chorrito de vinagre al servirlas las despierta."],
 ["Salmón al horno con boniato y miel-mostaza","cn","med",0,["horno|airfryer"],"med pro",1,"plate",{salmon:150,boniato:220,brocoli:80,miel:8,mostaza:8,limon:15,aceite:8,pim_ahum:1,sal:1,pimienta:.3},[
 "cortar|boniato|4|Corta el boniato en gajos de 2 cm (con piel si está bien lavado).",
 "horno|boniato,pim_ahum|15|Mezcla el boniato con la mitad del aceite, el pimentón y sal, y hornea 15 min a 200 °C.",
@@ -1128,8 +1126,7 @@ const RAW=[
 ["Crema de calabacín con huevo y picatostes","n","casa",0,["fuego","batidora"],"lig",1,"soup:#b1c85a",{calabacin:250,patata:80,cebolla:40,q_batido:50,aceite:8,huevo:1,pan_bar:40,caldo:150,pimienta:.3,sal:1},[
 "cortar|calabacin,patata,cebolla|5|Trocea el calabacín (con piel), la patata y la cebolla.",
 "sofreir|cebolla|4|Sofríe la cebolla 4 min en el aceite.",
-"hervir|calabacin,patata,caldo|15|Añade el calabacín, la patata y el caldo justo para cubrir. Cuece 15 min.",
-"hervir|huevo|10|Mientras, en un cazo aparte con agua, cuece el huevo 10 min desde que hierva y pásalo a agua fría.",
+"hervir|calabacin,patata,caldo|15|Añade el calabacín, la patata y el caldo justo para cubrir. Cuece 15 min. A la vez, cuece el huevo 10 min.",
 "triturar|q_batido|2|Tritura con el queso batido hasta que quede muy fina. Ajusta de sal y pimienta.",
 "tostar|pan_bar|3|Corta el pan en dados y dóralos en una sartén sin aceite.",
 "emplatar|huevo|1|Sirve con el huevo picado y los picatostes."],"Menos caldo = crema más espesa. Puedes congelarla en raciones."],
@@ -1139,14 +1136,12 @@ const RAW=[
 "sofreir|pimiento,cebolla,ajo|6|En ese aceite sofríe las verduras 6 min.",
 "sofreir|tom_trit,pim_dulce,curcuma|3|Añade el pimentón, la cúrcuma y el tomate y cocina 3 min.",
 "hervir|arroz,caldo|16|Rehoga el arroz 1 min, vierte el caldo caliente y cuece 16 min removiendo de vez en cuando.",
-"hervir|gambas|2|Devuelve las gambas los 2 últimos minutos. Reposa 3 min y sirve con limón.",
-"emplatar|limon|1|Sirve el arroz meloso en el plato con las gambas por encima y un gajo de limón."],"Meloso = más caldo y remover. Si lo quieres seco tipo paella, no remuevas."],
+"hervir|gambas|2|Devuelve las gambas los 2 últimos minutos. Reposa 3 min y sirve con limón."],"Meloso = más caldo y remover. Si lo quieres seco tipo paella, no remuevas."],
 ["Ensalada campera de patata, atún y huevo","cn","casa",0,["fuego|micro"],"med",1,"plate",{atun:78,patata:180,huevo:1,tomate:80,pim_verde:30,cebolla:15,aceite:10,vinagre:5,pim_dulce:.5,sal:1},[
 "cortar|patata|3|Pela y corta la patata en dados de 2 cm.",
-"hervir|patata,sal|15|Cuece la patata en agua con sal 12-15 min, hasta que se pinche sin esfuerzo. Escurre y deja enfriar.",
-"hervir|huevo|10|En un cazo aparte, cuece el huevo 10 min desde que hierva y pásalo a agua fría.",
+"hervir|patata,huevo|15|Cuece la patata en agua con sal 12-15 min y el huevo 10 min en el mismo cazo. Enfría.",
 "cortar|tomate,pim_verde,cebolla|4|Trocea el tomate, el pimiento verde y la cebolla.",
-"mezclar|atun,aceite,vinagre,pim_dulce|2|Mezcla todo con el atún escurrido, aliña con aceite, vinagre, sal y pimentón.",
+"mezclar|atun,aceite,vinagre|2|Mezcla todo con el atún escurrido, aliña con aceite, vinagre, sal y pimentón.",
 "emplatar|huevo|1|Corona con el huevo en cuartos."],"Fría está mejor: hazla por la noche para el día siguiente."],
 ["Pollo al limón con quinoa y ensalada","cn","med",0,["fuego"],"pro lig",1,"plate",{pollo_pech:170,quinoa:60,lechuga:60,tomate:80,pepino:60,aceite:12,limon:15,ajo_polvo:.5,oregano:.5,pimienta:.3,sal:1},[
 "hervir|quinoa|14|Lava la quinoa en un colador y cuécela en el doble de agua con sal 12-14 min hasta que se vea el 'rabito'.",
@@ -1171,8 +1166,7 @@ const RAW=[
 "triturar|pan_bar,ajo,comino,pim_dulce,vinagre|2|Machaca (o tritura) el pan, el ajo, el comino, el pimentón y el vinagre con un poco de agua: es el majado.",
 "saltear|espinacas|3|En el mismo aceite saltea las espinacas hasta que bajen.",
 "hervir|garbanzos|6|Añade los garbanzos escurridos, el majado y un vaso pequeño de agua. Cuece 6 min.",
-"plancha|huevo|3|Haz el huevo a la plancha con unas gotas de aceite, tapado, hasta que la clara cuaje y la yema siga líquida.",
-"emplatar||1|Sirve las espinacas con garbanzos en un plato hondo con el huevo a la plancha encima, con la yema entera."],"Tapa clásica de Sevilla con raíz andalusí: el comino es imprescindible."],
+"plancha|huevo|3|Sirve con un huevo a la plancha o cocido encima."],"Tapa clásica de Sevilla con raíz andalusí: el comino es imprescindible."],
 ["Ensalada templada de lentejas y aguacate","cn","med",0,[],"med lig eco",1,"plate",{lent_bote:170,pimiento:50,tomate:80,cebolla:20,aguacate:60,aceite:10,vinagre:5,comino:.3,cilantro:3,sal:.6},[
 "cortar|lent_bote|1|Lava las lentejas en un colador; templalas 1 min al micro si te apetece.",
 "cortar|pimiento,tomate,cebolla,aguacate|5|Pica el pimiento, el tomate y la cebolla en dados pequeños; el aguacate en dados más grandes.",
@@ -1208,8 +1202,7 @@ const RAW=[
 "sofreir|cebolla,ajo,jengibre|6|Sofríe 6 min hasta que la cebolla esté dorada.",
 "sofreir|curry,garam,cayena|1|Añade las especias y tuesta 30 s.",
 "hervir|tom_trit,coco,garbanzos|10|Incorpora el tomate, la leche de coco y los garbanzos. Cuece 10 min.",
-"hervir|espinacas|2|Añade las espinacas al final y sirve con el arroz.",
-"emplatar||1|Sirve el curry en un cuenco con el arroz basmati al lado."],"Chana masala con un toque cremoso. Mejor al día siguiente."],
+"hervir|espinacas|2|Añade las espinacas al final y sirve con el arroz."],"Chana masala con un toque cremoso. Mejor al día siguiente."],
 ["Pollo tikka masala","cn","in",1,["fuego"],"pro",1,"curry:#c8592a",{pollo_pech:160,yogur:60,tom_trit:120,cebolla:50,ajo:5,jengibre:5,garam:2,curcuma:.5,comino:.5,pim_dulce:1,cayena:.2,coco:40,basmati:70,cilantro:3,aceite:10,sal:1},[
 "marinar|pollo_pech,yogur,garam,curcuma,comino|10|Corta el pollo en dados y mézclalo con el yogur, la mitad de las especias y sal. Deja mínimo 10 min (mejor 2 h).",
 "hervir|basmati|12|Cuece el arroz basmati lavado 12 min.",
@@ -1230,11 +1223,11 @@ const RAW=[
 "plancha|tortilla_t|2|Calienta las tortillas en una sartén seca 20 s por lado.",
 "emplatar|cebolla,cilantro,lima|2|Rellena con la carne, cebolla, cilantro y un buen chorro de lima."],"Si tienes piña, unos dados a la plancha son el toque original."],
 ["Burrito bowl de pollo con alubias y maíz","c","mx",1,["fuego"],"pro",1,"sectors",{pollo_pech:140,arroz:65,alubias_n:90,maiz:50,tomate:60,aguacate:40,cebolla:15,lima:10,cilantro:3,comino:.8,pim_ahum:1,cayena:.2,aceite:8,sal:1},[
-"hervir|arroz,cilantro|15|Cuece el arroz y, al final, aliña con lima y cilantro picado.",
+"hervir|arroz|15|Cuece el arroz y, al final, aliña con lima y cilantro picado.",
 "marinar|pollo_pech,comino,pim_ahum,cayena|3|Adoba el pollo en tiras con las especias, sal y aceite.",
 "plancha|pollo_pech|7|Dóralo en la plancha 6-7 min.",
 "micro|alubias_n,maiz|2|Calienta las alubias y el maíz escurridos 1-2 min.",
-"cortar|tomate,cebolla,aguacate,lima|4|Haz un pico de gallo con el tomate y la cebolla picados, sal y lima. Corta el aguacate.",
+"cortar|tomate,cebolla,aguacate|4|Haz un pico de gallo con el tomate y la cebolla picados, sal y lima. Corta el aguacate.",
 "emplatar||2|Monta el bowl por zonas: arroz, pollo, alubias, maíz, pico de gallo y aguacate."],"Todo lo del burrito, sin la tortilla y en táper."],
 ["Chili con carne","cn","mx",2,["fuego"],"",1,"stew:#8a3a22",{ternera:120,alubias_n:120,tom_trit:150,cebolla:50,pimiento:50,ajo:5,comino:1.5,pim_ahum:1.5,cayena:.5,oregano:.5,canela:.2,arroz:60,aceite:8,sal:1},[
 "cortar|cebolla,pimiento,ajo|5|Pica la cebolla, el pimiento y el ajo.",
@@ -1276,8 +1269,7 @@ const RAW=[
 "marinar|tofu,harina|1|Rebózalo ligeramente en harina (o maicena).",
 "sofreir|tofu|8|Dóralo en aceite a fuego medio-alto, girándolo, hasta que esté crujiente por todas las caras.",
 "saltear|brocoli,pimiento,ajo,jengibre|5|Saltea el brócoli y el pimiento con el ajo y el jengibre.",
-"hervir|soja,miel,vinagre,cayena|2|Añade la salsa y el tofu y saltea 1 min. Con arroz y sésamo.",
-"emplatar|sesamo|1|Sirve el tofu y el brócoli con su salsa brillante junto al arroz y termina con sésamo por encima."],"Prensar el tofu es lo que lo hace crujiente."],
+"hervir|soja,miel,vinagre,cayena|2|Añade la salsa y el tofu y saltea 1 min. Con arroz y sésamo."],"Prensar el tofu es lo que lo hace crujiente."],
 ["Bibimbap de ternera","c","kr",1,["fuego"],"pro",0,"sectors",{ternera:110,arroz:70,espinacas:60,zanahoria:50,champi:60,huevo:1,soja:12,azucar:3,ajo:4,sesamo:2,sriracha:8,vinagre:3,aceite:10},[
 "hervir|arroz|15|Cuece el arroz.",
 "saltear|ternera,soja,azucar,ajo|6|Saltea la carne con la soja, el azúcar y el ajo hasta que caramelice.",
@@ -1302,7 +1294,7 @@ const RAW=[
 "cortar|cebolla,ajo,cilantro|4|Ralla la cebolla y el ajo y pica las hierbas.",
 "mezclar|ternera,comino,canela,pim_dulce|4|Mezcla con la carne, las especias y la sal. Forma brochetas alargadas (sin palo también vale).",
 "plancha|ternera|9|Plancha o sartén a fuego medio-alto, 8-9 min girándolas.",
-"mezclar|yogur,pepino,limon|3|Salsa: yogur con pepino rallado, ajo, limón y sal.",
+"mezclar|yogur,pepino|3|Salsa: yogur con pepino rallado, ajo, limón y sal.",
 "emplatar|pan_pita,tomate|2|Sirve en la pita con tomate y la salsa."],"Forma las koftas con las manos mojadas: no se pega."],
 ["Shawarma de pollo en pita","cn","lb",0,["fuego|airfryer"],"pro",0,"pita",{pollo_mus:150,yogur:40,limon:10,ajo:3,comino:1,pim_dulce:1,curcuma:.5,canela:.2,pan_pita:70,tomate:50,cebolla:20,lechuga:30,hummus:30,aceite:8,sal:1},[
 "marinar|pollo_mus,yogur,limon,ajo,comino,pim_dulce,curcuma,canela|10|Corta el pollo en tiras y marínalo con el yogur, el limón, el ajo y todas las especias (mejor desde la noche anterior).",
@@ -1315,8 +1307,7 @@ const RAW=[
 "sofreir|ternera,cebolla,ajo,canela,oregano|8|Sofríe la cebolla y el ajo, añade la carne y dórala con la canela y el orégano.",
 "hervir|tom_trit|8|Tomate y 8 min de cocción.",
 "mezclar|q_batido,huevo|2|Mezcla el queso batido con el huevo: es la bechamel ligera.",
-"horno|q_rallado|20|Capas de berenjena y carne, cubre con la crema y el queso. Horno 20 min a 190 °C hasta dorar.",
-"emplatar||1|Deja reposar 5 min y sirve una porción en el plato: se ven las capas de berenjena, carne y la superficie gratinada."],"Esta versión cambia la bechamel por queso batido y huevo: la mitad de grasa."],
+"horno|q_rallado|20|Capas de berenjena y carne, cubre con la crema y el queso. Horno 20 min a 190 °C hasta dorar."],"Esta versión cambia la bechamel por queso batido y huevo: la mitad de grasa."],
 ["Gnocchi con tomate cherry y mozzarella","cn","it",0,["fuego"],"",0,"sauce:#d4512f",{gnocchi:200,cherry:150,mozza:60,ajo:3,aceite:10,oregano:.5,pimienta:.3,sal:.8,espinacas:30},[
 "cortar|cherry,mozza,ajo|3|Parte los cherry por la mitad, la mozzarella en trozos y lamina el ajo.",
 "sofreir|gnocchi|6|Dora los gnocchi directamente en la sartén con la mitad del aceite (sin hervirlos) 5-6 min.",
@@ -1338,7 +1329,7 @@ const RAW=[
 "saltear|cebolla,tomate,soja,vinagre,cayena|3|Añade la cebolla y el tomate, la soja y el vinagre: 2-3 min, que no se deshagan.",
 "emplatar|patata,arroz,cilantro|1|Mezcla las patatas al final y sirve con arroz y cilantro."],"Lomo saltado: la fusión chino-peruana. El fuego tiene que estar al máximo."],
 ["Poke bowl de salmón","c","jp",0,["fuego"],"pro",0,"sectors",{salmon:120,arroz:70,aguacate:50,pepino:60,zanahoria:40,maiz:30,soja:12,vinagre:6,azucar:3,sesamo:2,sriracha:5,lima:8},[
-"hervir|arroz,vinagre,azucar|15|Cuece el arroz y aliña en caliente con el vinagre, el azúcar y una pizca de sal.",
+"hervir|arroz|15|Cuece el arroz y aliña en caliente con el vinagre, el azúcar y una pizca de sal.",
 "plancha|salmon|5|Marca el salmón 2 min por cada lado para que quede rosado por dentro y córtalo en dados.",
 "marinar|salmon,soja,sesamo|3|Mézclalo con la soja y el sésamo.",
 "cortar|aguacate,pepino,zanahoria|5|Corta el aguacate en láminas, el pepino en medias lunas y ralla la zanahoria.",
@@ -1374,8 +1365,7 @@ RAW.push(
 "cortar|chuleton,pimiento,cebolla|6|Corta la carne en tiras finas contra la fibra y las verduras en trozos.",
 "saltear|chuleton|3|Wok humeante con la mitad del aceite: saltea la carne 1-2 min y sácala (debe quedar rosada).",
 "saltear|pimiento,cebolla,brocoli,ajo,jengibre|5|Saltea las verduras con el ajo y el jengibre a fuego máximo.",
-"saltear|soja,miel|1|Devuelve la carne, añade soja y miel y mezcla 30 s. Con arroz y sésamo.",
-"emplatar|sesamo|1|Sirve las tiras de carne con las verduras glaseadas junto al arroz y termina con sésamo."],"La carne entra y sale rápido: si se cocina con las verduras, se endurece."],
+"saltear|soja,miel|1|Devuelve la carne, añade soja y miel y mezcla 30 s. Con arroz y sésamo."],"La carne entra y sale rápido: si se cocina con las verduras, se endurece."],
 ["Tacos de chuletón con guacamole","cn","mx",1,["fuego"],"premium",0,"tacos",{chuleton:180,tortilla_t:90,aguacate:80,tomate:50,cebolla:30,lima:15,cilantro:5,cayena:.3,comino:.5,sal:1,aceite:4},[
 "plancha|chuleton,comino|7|Sala la carne, pásale comino y hazla a la plancha muy caliente 3 min por lado. Reposa.",
 "mezclar|aguacate,lima,cebolla,tomate,cilantro,cayena|5|Guacamole: chafa el aguacate con lima y sal; añade cebolla, tomate y cilantro picados y la cayena.",
@@ -1404,15 +1394,13 @@ RAW.push(
 "mezclar|soja,miel,jengibre,ajo,vinagre|2|Mezcla la salsa teriyaki.",
 "plancha|salmon_c|7|Sartén a fuego medio: salmón por la piel 4 min, vuelta 2 min.",
 "hervir|soja|2|Añade la salsa y baña el salmón mientras reduce 1-2 min.",
-"micro|brocoli|4|Brócoli al vapor en el micro. Sirve con sésamo.",
-"emplatar|sesamo|1|Sirve el salmón glaseado sobre el arroz, con el brócoli al lado y sésamo por encima."],"Salmón congelado: igual de nutritivo y la mitad de precio que el fresco."],
+"micro|brocoli|4|Brócoli al vapor en el micro. Sirve con sésamo."],"Salmón congelado: igual de nutritivo y la mitad de precio que el fresco."],
 ["Salmón con costra de hierbas y patatas","cn","med",0,["horno"],"med pro",0,"plate",{salmon_c:150,patata:200,pan_int:15,cilantro:5,ajo:3,limon:15,mostaza:5,aceite:12,sal:1},[
 "cortar|patata|4|Corta las patatas en rodajas finas.",
 "horno|patata|20|Hornéalas con la mitad del aceite y sal 20 min a 200 °C.",
 "triturar|pan_int,cilantro,ajo,limon|2|Tritura el pan con el perejil, el ajo, la ralladura de limón y el resto del aceite.",
 "mezclar|salmon_c,mostaza|1|Unta el salmón descongelado con mostaza y presiona la costra encima.",
-"horno|salmon_c|12|Ponlo sobre las patatas y hornea 12 min hasta que la costra se dore.",
-"emplatar||1|Sirve el salmón con la costra dorada hacia arriba sobre las patatas asadas."],"La mostaza hace de pegamento para la costra."],
+"horno|salmon_c|12|Ponlo sobre las patatas y hornea 12 min hasta que la costra se dore."],"La mostaza hace de pegamento para la costra."],
 ["Salmón al vapor con jengibre y soja","n","cn",0,["micro|fuego"],"lig pro",0,"plate",{salmon_c:150,calabacin:120,zanahoria:50,jengibre:5,soja:12,lima:8,arroz:50,cilantro:3},[
 "cortar|calabacin,zanahoria,jengibre|5|Corta el calabacín y la zanahoria en tiras y el jengibre en hilos.",
 "micro|salmon_c,calabacin,zanahoria,jengibre,soja|6|Pon las verduras en un plato hondo, el salmón encima con el jengibre y la soja, tapa y micro 5-6 min a máxima potencia.",
@@ -1430,15 +1418,13 @@ RAW.push(
 "horno|patata,cebolla|20|Hornea patata y cebolla con aceite y sal 20 min a 200 °C.",
 "mezclar|dorada,limon|2|Sala la dorada por dentro y por fuera y mete rodajas de limón en el vientre y en dos cortes del lomo.",
 "horno|dorada|18|Colócala sobre las patatas y hornea 18-20 min.",
-"sofreir|ajo,vinagre|2|Ajada: dora el ajo laminado en aceite y, fuera del fuego, añade un chorrito de vinagre.",
-"emplatar|cilantro|1|Sirve la dorada sobre las patatas y la cebolla, riégala con la ajada y termina con perejil picado."],"Está hecha cuando la aleta dorsal sale sola al tirar."],
+"sofreir|ajo,vinagre|2|Ajada final: ajo laminado dorado en aceite con un chorrito de vinagre por encima."],"Está hecha cuando la aleta dorsal sale sola al tirar."],
 ["Calamares encebollados con arroz","c","casa",0,["fuego"],"",1,"plate",{calamar:180,cebolla:120,ajo:4,arroz:70,caldo:60,pim_dulce:.5,aceite:12,cilantro:3,sal:1},[
 "hervir|arroz|15|Cuece el arroz.",
 "cortar|calamar,cebolla,ajo|5|Corta el calamar en anillas o tiras y la cebolla en juliana.",
 "sofreir|cebolla,ajo|15|Pocha la cebolla con el ajo a fuego bajo 15 min hasta que esté dorada y dulce.",
 "saltear|calamar|3|Sube el fuego y añade el calamar: 2-3 min, no más, o se pone de goma.",
-"hervir|caldo,pim_dulce|5|Pimentón y caldo, y 5 min a fuego suave. Con arroz y perejil.",
-"emplatar|cilantro|1|Sirve los calamares con la cebolla y su salsa junto al arroz blanco y perejil picado por encima."],"Calamar: o 3 minutos o 40, lo de en medio queda duro."],
+"hervir|caldo,pim_dulce|5|Pimentón y caldo, y 5 min a fuego suave. Con arroz y perejil."],"Calamar: o 3 minutos o 40, lo de en medio queda duro."],
 ["Sepia a la plancha con ajo y perejil","n","casa",0,["fuego"],"lig pro",0,"plate",{calamar:200,ajo:6,cilantro:6,limon:10,aceite:12,lechuga:80,tomate:80,patata:120,sal:1},[
 "hervir|patata|15|Cuece la patata en dados para acompañar.",
 "mezclar|ajo,cilantro,aceite|3|Majado: ajo y perejil muy picados con aceite.",
@@ -1449,8 +1435,7 @@ RAW.push(
 "hervir|mejillon|4|Ábrelos al vapor en una olla tapada con un vaso de agua 3-4 min. Guarda el caldo colado.",
 "sofreir|cebolla,ajo,harina,pim_dulce,cayena|6|Sofríe la cebolla y el ajo, añade la harina y el pimentón 1 min.",
 "hervir|tom_trit,caldo|8|Tomate y el caldo de los mejillones; 8 min.",
-"mezclar|mejillon|2|Mete los mejillones en la salsa 2 min.",
-"emplatar|pan_bar,cilantro|1|Sirve en un plato hondo con toda la salsa, perejil picado por encima y pan para mojar."],"Una de las proteínas más baratas del súper."],
+"mezclar|mejillon|2|Mete los mejillones en la salsa 2 min. Con pan para mojar."],"Una de las proteínas más baratas del súper."],
 ["Mejillones al curry thai","cn","th",1,["fuego"],"",0,"mussels",{mejillon:450,coco:120,curry:3,jengibre:4,ajo:4,lima:10,cilantro:4,soja:6,basmati:60,aceite:6},[
 "cortar|mejillon|8|Limpia los mejillones.",
 "sofreir|ajo,jengibre,curry|2|Sofríe el ajo, el jengibre y el curry 1 min.",
@@ -1458,33 +1443,29 @@ RAW.push(
 "hervir|mejillon|5|Echa los mejillones, tapa y 4-5 min hasta que se abran.",
 "emplatar|lima,cilantro,basmati|1|Lima, cilantro y arroz basmati para la salsa."],"Moules au curry: mitad belga, mitad tailandés."],
 ["Ensalada de caballa, patata y pimientos","cn","casa",0,["fuego|micro"],"med eco",1,"plate",{caballa:100,patata:180,pimiento:60,cebolla:20,tomate:80,huevo:1,vinagre:6,aceite:6,pim_dulce:.5,sal:1},[
-"hervir|patata,sal|15|Cuece la patata en dados en agua con sal 12-15 min. Escurre y deja enfriar.",
-"hervir|huevo|10|En un cazo aparte, cuece el huevo 10 min desde que hierva, enfríalo y córtalo en cuartos.",
+"hervir|patata,huevo|15|Cuece la patata en dados y el huevo.",
 "horno|pimiento|20|Asa el pimiento 20 min (o 6 min al micro tapado) y pélalo en tiras.",
 "cortar|tomate,cebolla|3|Trocea el tomate y la cebolla.",
-"emplatar|caballa,huevo,vinagre,aceite,pim_dulce|2|Monta la patata con el pimiento, el tomate y la cebolla, pon encima la caballa escurrida y el huevo en cuartos y aliña con su aceite, vinagre y pimentón."],"La caballa es pescado azul: omega-3 como el salmón y mucho más barata."],
+"emplatar|caballa,vinagre,aceite,pim_dulce|2|Monta con la caballa escurrida y aliña con su aceite, vinagre y pimentón."],"La caballa es pescado azul: omega-3 como el salmón y mucho más barata."],
 ["Solomillo de cerdo a la mostaza con patatas","cn","fr",0,["fuego","airfryer|horno"],"premium",0,"plate",{solomillo:180,patata:200,mostaza:12,q_batido:60,cebolla:30,caldo:60,tomillo:.5,aceite:12,sal:1,pimienta:.3},[
 "cortar|patata|4|Corta las patatas en dados.",
 "airfryer|patata|18|Air fryer a 200 °C 18 min con aceite y sal.",
 "cortar|solomillo|2|Corta el solomillo en medallones de 3 cm y salpimienta.",
 "plancha|solomillo|7|Dóralos 3 min por lado y sácalos.",
 "hervir|cebolla,mostaza,caldo,tomillo|5|En la misma sartén pocha la cebolla, añade el caldo, la mostaza y el tomillo y reduce 3 min.",
-"mezclar|q_batido,solomillo|2|Fuera del fuego, el queso batido; vuelve a meter los medallones 1 min.",
-"emplatar||1|Sirve los medallones con la salsa cremosa de mostaza por encima y las patatas doradas al lado."],"El solomillo es el corte más magro del cerdo: con un punto rosado queda jugoso."],
+"mezclar|q_batido,solomillo|2|Fuera del fuego, el queso batido; vuelve a meter los medallones 1 min."],"El solomillo es el corte más magro del cerdo: con un punto rosado queda jugoso."],
 ["Solomillo con champiñones y arroz","cn","casa",0,["fuego"],"pro premium",1,"plate",{solomillo:170,champi:120,ajo:4,arroz:70,caldo:60,soja:6,tomillo:.5,aceite:10,sal:1},[
 "hervir|arroz|15|Cuece el arroz.",
 "cortar|solomillo,ajo|3|Corta el solomillo en medallones y lamina el ajo.",
 "plancha|solomillo|7|Dora los medallones 3 min por lado y resérvalos.",
 "saltear|champi,ajo,tomillo|6|Saltea los champiñones con el ajo y el tomillo hasta dorarlos.",
-"hervir|caldo,soja,solomillo|3|Caldo y soja, reduce y devuelve la carne 1 min.",
-"emplatar||1|Sirve el solomillo con los champiñones y su salsa junto al arroz blanco."],"Un chorrito de vino blanco o de brandy en vez de caldo lo hace de restaurante."],
+"hervir|caldo,soja,solomillo|3|Caldo y soja, reduce y devuelve la carne 1 min."],"Un chorrito de vino blanco o de brandy en vez de caldo lo hace de restaurante."],
 ["Solomillo glaseado con miel, soja y boniato","cn","us",0,["horno|airfryer"],"premium",0,"plate",{solomillo:180,boniato:220,miel:10,soja:15,ajo:3,pim_ahum:1,aceite:10,sesamo:1,sal:.5},[
 "cortar|boniato|4|Corta el boniato en gajos.",
-"horno|boniato,pim_ahum|15|Hornea 15 min a 200 °C con aceite, pimentón y sal.",
+"horno|boniato|15|Hornea 15 min a 200 °C con aceite, pimentón y sal.",
 "mezclar|miel,soja,ajo|2|Glasa: miel, soja y ajo rallado.",
 "marinar|solomillo|2|Pinta el solomillo entero con la glasa.",
-"horno|solomillo|18|Ponlo con el boniato y hornea 18 min, pintando a mitad. Reposa 5 min y corta en rodajas.",
-"emplatar|sesamo|1|Sirve las rodajas de solomillo junto al boniato, riega con el jugo de la bandeja y termina con sésamo."],"Si tienes termómetro: 63 °C en el centro."],
+"horno|solomillo|18|Ponlo con el boniato y hornea 18 min, pintando a mitad. Reposa 5 min y corta en rodajas."],"Si tienes termómetro: 63 °C en el centro."],
 ["Filete de ternera con chimichurri y patatas","cn","ar",1,["fuego","airfryer|horno"],"pro premium",0,"plate",{ternera_f:160,patata:200,cilantro:6,ajo:3,oregano:.8,cayena:.3,vinagre:6,aceite:14,sal:1.2},[
 "cortar|patata|4|Corta las patatas en gajos.",
 "airfryer|patata|20|Air fryer a 200 °C 20 min.",
@@ -1493,48 +1474,42 @@ RAW.push(
 "emplatar||1|Sirve con chimichurri por encima."],"Filete fino = fuego máximo y poco tiempo."],
 ["Ternera salteada con brócoli","cn","cn",0,["fuego"],"pro",1,"plate",{ternera_f:150,brocoli:150,ajo:4,jengibre:4,soja:15,miel:5,harina:4,arroz:70,aceite:10,sesamo:1},[
 "hervir|arroz|15|Cuece el arroz.",
-"cortar|ternera_f,harina|3|Corta la ternera en tiras finas y mézclala con la harina y la mitad de la soja.",
+"cortar|ternera_f|3|Corta la ternera en tiras finas y mézclala con la harina y la mitad de la soja.",
 "saltear|ternera_f|3|Saltea a fuego máximo 2 min y saca.",
 "saltear|brocoli,ajo,jengibre|5|Saltea el brócoli con ajo y jengibre y un chorrito de agua para que se haga.",
-"saltear|soja,miel,ternera_f|2|Resto de soja, miel y la carne: 1 min. Con arroz y sésamo.",
-"emplatar|sesamo|1|Sirve la ternera con el brócoli y su salsa brillante junto al arroz, con sésamo por encima."],"La harina en la carne (velveting) la deja tierna y espesa la salsa."],
+"saltear|soja,miel,ternera_f|2|Resto de soja, miel y la carne: 1 min. Con arroz y sésamo."],"La harina en la carne (velveting) la deja tierna y espesa la salsa."],
 ["Albóndigas en salsa de tomate","cn","casa",0,["fuego"],"",1,"stew:#b8432a",{ternera:130,huevo:.3,pan_int:15,leche:15,ajo:3,cilantro:3,tom_trit:150,cebolla:50,harina:6,pim_dulce:.5,arroz:60,aceite:10,sal:1.2},[
 "mezclar|pan_int,leche|2|Remoja el pan en la leche.",
 "mezclar|ternera,huevo,ajo,cilantro|5|Mezcla la carne con el huevo, el pan escurrido, el ajo y el perejil picados y sal. Forma bolas del tamaño de una nuez.",
 "sofreir|ternera,harina|7|Pásalas por harina y dóralas por todos lados. Sácalas.",
 "sofreir|cebolla|6|Sofríe la cebolla en ese aceite.",
 "hervir|tom_trit,pim_dulce,ternera|15|Tomate y pimentón, y las albóndigas 15 min a fuego suave.",
-"hervir|arroz|15|Sirve con arroz.",
-"emplatar||1|Sirve las albóndigas cubiertas de salsa de tomate con el arroz blanco al lado."],"Se congelan perfectas ya guisadas: ideales para bloques."],
+"hervir|arroz|15|Sirve con arroz."],"Se congelan perfectas ya guisadas: ideales para bloques."],
 ["Stroganoff ligero de ternera","cn","ru",0,["fuego"],"pro",1,"stew:#c99a6a",{ternera_f:150,champi:120,cebolla:60,q_batido:70,mostaza:6,pim_dulce:1,caldo:60,arroz:70,aceite:10,sal:1,pimienta:.3},[
 "hervir|arroz|15|Cuece el arroz.",
 "cortar|ternera_f,cebolla|4|Corta la ternera en tiras y la cebolla en juliana.",
 "saltear|ternera_f|3|Saltea la ternera a fuego máximo y sácala.",
 "saltear|cebolla,champi|8|Pocha la cebolla y saltea los champiñones.",
 "hervir|caldo,mostaza,pim_dulce|3|Caldo, mostaza y pimentón: reduce 3 min.",
-"mezclar|q_batido,ternera_f|2|Fuera del fuego, el queso batido y la carne.",
-"emplatar||1|Sirve la ternera con los champiñones y la salsa cremosa junto al arroz blanco."],"El queso batido al final, sin hervir, o se corta."],
+"mezclar|q_batido,ternera_f|2|Fuera del fuego, el queso batido y la carne."],"El queso batido al final, sin hervir, o se corta."],
 ["Pavo al curry con basmati","cn","in",1,["fuego"],"pro",1,"curry:#d9a03a",{pavo_f:160,coco:80,tom_trit:60,cebolla:50,ajo:4,jengibre:4,curry:3,curcuma:.5,garam:1,espinacas:40,basmati:65,aceite:8,sal:1},[
 "hervir|basmati|12|Cuece el basmati.",
 "cortar|pavo_f,cebolla,ajo,jengibre|5|Corta el pavo en dados y pica la cebolla, el ajo y el jengibre.",
 "sofreir|cebolla,ajo,jengibre,curry,curcuma,garam|6|Sofríe con las especias.",
 "saltear|pavo_f|4|Añade el pavo y dóralo.",
-"hervir|coco,tom_trit,espinacas|8|Coco y tomate 8 min; espinacas al final.",
-"emplatar||1|Sirve el curry de pavo con las espinacas en un cuenco y el arroz basmati al lado."],"El pavo es tan magro como la pechuga de pollo: así no te cansas de pollo."],
+"hervir|coco,tom_trit,espinacas|8|Coco y tomate 8 min; espinacas al final."],"El pavo es tan magro como la pechuga de pollo: así no te cansas de pollo."],
 ["Pavo a la plancha con pisto","cn","casa",0,["fuego"],"lig pro",1,"plate",{pavo_f:160,calabacin:120,pimiento:60,cebolla:60,tom_trit:100,ajo:3,aceite:12,azucar:2,sal:1,oregano:.5},[
-"cortar|calabacin,pimiento,cebolla,ajo|5|Corta todas las verduras en dados de 1 cm y pica el ajo.",
-"sofreir|cebolla,ajo,pimiento|8|Pocha la cebolla, el ajo y el pimiento 8 min.",
+"cortar|calabacin,pimiento,cebolla|6|Corta todas las verduras en dados de 1 cm.",
+"sofreir|cebolla,pimiento|8|Pocha la cebolla y el pimiento 8 min.",
 "sofreir|calabacin|6|Añade el calabacín 6 min.",
 "hervir|tom_trit,azucar,oregano|10|Tomate, azúcar y orégano: 10 min.",
-"plancha|pavo_f|6|Pavo a la plancha 2-3 min por lado.",
-"emplatar|pavo_f|1|Sirve el pavo en filetes junto al pisto."],"El pisto aguanta 4 días y se congela muy bien: buen bloque."],
+"plancha|pavo_f|6|Pavo a la plancha 2-3 min por lado."],"El pisto aguanta 4 días y se congela muy bien: buen bloque."],
 ["Pollo al ajillo con patatas","cn","casa",0,["fuego"],"",1,"plate",{pollo_mus:200,ajo:12,patata:180,caldo:60,laurel:.2,tomillo:.3,aceite:14,cilantro:3,sal:1.2},[
 "cortar|pollo_mus,ajo,patata|6|Trocea el pollo, chafa los ajos con piel y corta la patata en dados.",
 "sofreir|ajo|3|Dora los ajos a fuego suave en el aceite y sácalos.",
 "sofreir|pollo_mus|10|Dora el pollo salado a fuego medio-alto.",
 "hervir|caldo,laurel,tomillo,ajo|10|Devuelve los ajos, añade caldo y hierbas y cuece tapado 10 min.",
-"airfryer|patata|18|Patatas en la air fryer o fritas aparte. Perejil al servir.",
-"emplatar|cilantro|1|Sirve el pollo con los ajos dorados y su salsa, las patatas al lado y perejil picado por encima."],"Los ajos con piel no se queman y se comen untados."],
+"airfryer|patata|18|Patatas en la air fryer o fritas aparte. Perejil al servir."],"Los ajos con piel no se queman y se comen untados."],
 ["Potaje de garbanzos con espinacas y bacalao","c","casa",0,["fuego"],"med inv",1,"stew:#b8873e",{garbanzos:180,bacalao:80,espinacas:80,cebolla:50,ajo:4,pim_dulce:1.5,tom_trit:50,laurel:.2,caldo:250,huevo:.5,aceite:10,sal:.5},[
 "cortar|cebolla,ajo|4|Pica la cebolla y el ajo.",
 "sofreir|cebolla,ajo|6|Sofríe 6 min.",
@@ -1552,10 +1527,9 @@ RAW.push(
 ["Entrecot a la plancha con patatas panaderas","cn","casa",0,["fuego","horno|airfryer"],"premium pro",0,"plate",{entrecot:230,patata:200,cebolla:50,pimiento:60,aceite:14,sal:1.5,pimienta:.3,tomillo:.3},[
 "reposar|entrecot|20r|Saca la carne de la nevera 20 min antes y sécala con papel.",
 "cortar|patata,cebolla,pimiento|5|Patata y cebolla en rodajas finas, pimiento en tiras.",
-"horno|patata,cebolla,pimiento,tomillo|25|Hornea con la mitad del aceite, sal y tomillo a 200 °C 25 min (air fryer 18 min).",
+"horno|patata,cebolla,pimiento|25|Hornea con la mitad del aceite, sal y tomillo a 200 °C 25 min (air fryer 18 min).",
 "plancha|entrecot|6|Plancha humeante: 2-3 min por lado para punto menos. No la pinches ni la aplastes.",
-"reposar|entrecot|4r|Reposa 4 min y sala con sal gruesa al cortar.",
-"emplatar||1|Deja reposar la carne 2 min, córtala en tiras y sírvela sobre las patatas panaderas."],"La grasa del borde se marca de pie 1 min: queda crujiente."],
+"reposar|entrecot|4r|Reposa 4 min y sala con sal gruesa al cortar."],"La grasa del borde se marca de pie 1 min: queda crujiente."],
 ["Secreto ibérico con mojo verde y patatas","cn","casa",1,["fuego","airfryer|horno"],"premium",0,"plate",{secreto:180,patata:200,cilantro:8,ajo:4,comino:.5,vinagre:8,cayena:.3,aceite:14,sal:1.5,pim_padron:60},[
 "cortar|patata|4|Corta las patatas en gajos.",
 "airfryer|patata|20|Air fryer a 200 °C 20 min con un poco de aceite y sal.",
@@ -1564,7 +1538,7 @@ RAW.push(
 "sofreir|pim_padron|3|En su grasa, los pimientos de Padrón.",
 "emplatar||1|Corta en tiras y sirve con el mojo por encima."],"El ibérico se puede comer jugoso, poco hecho por dentro."],
 ["Tataki de atún con sésamo y arroz","cn","jp",0,["fuego"],"premium pro",0,"sectors",{atun_f:150,sesamo:8,soja:18,lima:10,jengibre:4,miel:4,arroz:70,aguacate:50,pepino:60,vinagre:5,aceite:4},[
-"hervir|arroz,vinagre|15|Cuece el arroz y alíñalo con vinagre y una pizca de azúcar o miel.",
+"hervir|arroz|15|Cuece el arroz y alíñalo con vinagre y una pizca de azúcar o miel.",
 "mezclar|soja,lima,jengibre,miel|2|Salsa: soja, lima, jengibre rallado y miel.",
 "marinar|atun_f,sesamo|2|Pinta el lomo de atún con un poco de salsa y rebózalo en sésamo.",
 "plancha|atun_f|2|Sartén muy caliente con unas gotas de aceite: 30 s por cada cara. Por dentro debe quedar crudo.",
@@ -1581,8 +1555,7 @@ RAW.push(
 "sofreir|ajo,cayena|2|Ajo laminado y cayena en el aceite a fuego suave.",
 "saltear|cherry|4|Sube el fuego y saltea los cherry partidos hasta que revienten.",
 "saltear|langost|3|Añade los langostinos pelados 2-3 min.",
-"mezclar|espaguetis,cilantro,limon|2|Pasta y medio vaso de agua; mueve hasta que ligue. Perejil y limón.",
-"emplatar|limon,cilantro|1|Sirve la pasta con los langostinos y los cherry por encima, perejil picado y un gajo de limón."],"La ralladura de limón al final le da el toque italiano."],
+"mezclar|espaguetis,cilantro,limon|2|Pasta y medio vaso de agua; mueve hasta que ligue. Perejil y limón."],"La ralladura de limón al final le da el toque italiano."],
 ["Pulpo a la gallega con cachelos","cn","casa",0,["fuego"],"premium",0,"plate",{pulpo:200,patata:220,pim_dulce:2,cayena:.3,aceite:15,sal:2},[
 "hervir|patata|20|Cuece las patatas con piel en agua con sal 20 min y córtalas en rodajas gruesas.",
 "hervir|pulpo|2|Calienta el pulpo cocido 1-2 min en esa misma agua (o en el micro).",
@@ -1625,8 +1598,7 @@ RAW.push(
 "sofreir|pollo_pech,sal|5|Dora el pollo con sal en el aceite, en una sartén honda o cazuela, 4-5 min a fuego fuerte.",
 "sofreir|judias,pimiento,ajo,tomate,pim_dulce|5|Añade la verdura y el ajo 3 min, luego el tomate y el pimentón 1 min.",
 "hervir|arroz,caldo,curcuma|17|Echa el arroz, remueve y añade el caldo caliente con la cúrcuma. 17 min a fuego medio-bajo, sin remover.",
-"reposar||3r|Apaga, tapa con un paño y deja reposar 3 min.",
-"emplatar||1|Sirve el arroz en la misma sartén, con el pollo y las verduras repartidos por encima."],"Si lo haces para varios días, deja el arroz un minuto menos: al recalentar termina de hacerse."],
+"reposar||3r|Apaga, tapa con un paño y deja reposar 3 min."],"Si lo haces para varios días, deja el arroz un minuto menos: al recalentar termina de hacerse."],
 ["Fideuá de gambas y calamar","c","casa",0,["fuego"],"med",0,"paella:#d98a3a",{fideos:80,gambas:70,calamar:60,tomate:40,ajo:3,aceite:12,pim_dulce:1,caldo:220,sal:1,limon:10},[
 "cortar|calamar,tomate,ajo|4|Calamar en dados, tomate rallado y ajo picado.",
 "sofreir|fideos|4|Sartén ancha con la mitad del aceite: tuesta los fideos en seco removiendo hasta que estén dorados. Sácalos.",
@@ -1645,15 +1617,13 @@ RAW.push(
 "sofreir|cebolla,pimiento,ajo|8|Sofríe la verdura con el aceite a fuego medio 8 min, hasta que esté blandita.",
 "sofreir|chorizo,pim_dulce|3|Añade el chorizo y deja que suelte su grasa roja 3 min. Pimentón al final.",
 "hervir|alubias_b,caldo,laurel|15|Echa las alubias escurridas, el caldo y el laurel. Fuego suave 15 min moviendo la olla, sin remover con cuchara, para que no se rompan.",
-"reposar||5r|Deja reposar 5 min: el caldo espesa solo.",
-"emplatar||1|Sirve las alubias en un plato hondo con su caldo rojo y las rodajas de chorizo por encima."],"Machaca 3 o 4 alubias contra la olla si quieres el caldo más espeso."],
+"reposar||5r|Deja reposar 5 min: el caldo espesa solo."],"Machaca 3 o 4 alubias contra la olla si quieres el caldo más espeso."],
 ["Lentejas con chorizo de la abuela","c","casa",0,["fuego"],"inv eco",1,"stew:#7a3e22",{lent_sec:75,chorizo:30,patata:80,zanahoria:50,cebolla:40,ajo:3,aceite:8,pim_dulce:1,laurel:.2,sal:1},[
 "cortar|chorizo,patata,zanahoria,cebolla,ajo|6|Chorizo en rodajas, patata cascada en trozos, zanahoria en rodajas y cebolla y ajo picados.",
 "sofreir|cebolla,ajo,zanahoria|6|Sofríe la cebolla, el ajo y la zanahoria 6 min.",
 "sofreir|chorizo,pim_dulce|2|Añade el chorizo y el pimentón y rehoga 1 min.",
 "hervir|lent_sec,laurel|20|Añade las lentejas lavadas, el laurel y agua que las cubra dos dedos. Fuego suave 20 min.",
-"hervir|patata,sal|20|Añade la patata y la sal y sigue 20 min más, hasta que la patata esté tierna. Si hace falta, un chorrito de agua.",
-"emplatar||1|Sirve las lentejas en un plato hondo con su caldo, el chorizo y la patata a la vista."],"«Cascar» la patata (romperla en vez de cortarla) suelta almidón y espesa el caldo."],
+"hervir|patata,sal|20|Añade la patata y la sal y sigue 20 min más, hasta que la patata esté tierna. Si hace falta, un chorrito de agua."],"«Cascar» la patata (romperla en vez de cortarla) suelta almidón y espesa el caldo."],
 ["Croquetas de jamón caseras","cn","casa",0,["fuego","airfryer|fuego"],"",1,"plate",{jamon:35,leche:180,harina:28,cebolla:20,aceite:25,huevo:.5,pan_ral:25,sal:.3,pimienta:.1,lechuga:40},[
 "cortar|jamon,cebolla|4|Pica el jamón y la cebolla muy finos.",
 "sofreir|cebolla,jamon|5|Pocha la cebolla con un tercio del aceite 4 min y añade el jamón 1 min.",
@@ -1661,22 +1631,19 @@ RAW.push(
 "hervir|leche|12|Echa la leche caliente poco a poco sin dejar de remover. A fuego suave 10-12 min hasta que la masa se despegue de las paredes.",
 "reposar||240r|Extiende la masa en una fuente, tapa con film tocando la masa y a la nevera mínimo 4 horas (mejor de un día para otro).",
 "mezclar|huevo,pan_ral|10|Forma bolitas, pásalas por huevo batido y por pan rallado.",
-"freir|huevo,pan_ral|8|Fríe en aceite muy caliente por tandas, 2 min, hasta que estén doradas. Air fryer: 200 °C 8 min con un pulverizado de aceite.",
-"emplatar|lechuga|1|Escúrrelas sobre papel de cocina y sírvelas calientes con la ensalada."],"Congela las que no vayas a freír ya: se fríen directamente congeladas."],
+"freir|huevo,pan_ral|8|Fríe en aceite muy caliente por tandas, 2 min, hasta que estén doradas. Air fryer: 200 °C 8 min con un pulverizado de aceite."],"Congela las que no vayas a freír ya: se fríen directamente congeladas."],
 ["Patatas a la riojana","c","casa",1,["fuego"],"inv eco",1,"stew:#c4502a",{patata:280,chorizo:45,cebolla:40,pimiento:30,ajo:2,aceite:8,pim_dulce:1.5,laurel:.2,sal:1,caldo:250},[
 "cortar|patata,chorizo,cebolla,pimiento|6|Casca las patatas en trozos, chorizo en rodajas gruesas, cebolla y pimiento picados.",
 "sofreir|cebolla,pimiento,ajo|6|Sofríe la verdura con el aceite 6 min.",
 "sofreir|chorizo,pim_dulce|3|Añade el chorizo 2 min y el pimentón al final, fuera del fuego unos segundos para que no amargue.",
 "sofreir|patata|2|Añade las patatas y rehoga 2 min para que cojan el color.",
-"hervir|caldo,laurel,sal|25|Cubre justo con caldo o agua, laurel y sal. Fuego suave 25 min, hasta que la patata esté tierna y el caldo espeso.",
-"emplatar||1|Sirve las patatas en un plato hondo con su caldo rojo y espeso y las rodajas de chorizo."],"Mejor de un día para otro: el pimentón se asienta y está aún más rica."],
+"hervir|caldo,laurel,sal|25|Cubre justo con caldo o agua, laurel y sal. Fuego suave 25 min, hasta que la patata esté tierna y el caldo espeso."],"Mejor de un día para otro: el pimentón se asienta y está aún más rica."],
 ["Pisto manchego con huevo","n","casa",0,["fuego"],"med lig vege ver",1,"skillet:#c8442a",{calabacin:120,berenjena:80,pimiento:60,pim_verde:40,cebolla:60,tom_trit:120,aceite:12,huevo:1,sal:1,azucar:1},[
 "cortar|calabacin,berenjena,pimiento,pim_verde,cebolla|8|Corta todas las verduras en dados pequeños e iguales.",
 "sofreir|cebolla,pim_verde,pimiento|10|Sofríe la cebolla y los pimientos con el aceite 10 min a fuego medio.",
 "sofreir|berenjena,calabacin|10|Añade la berenjena y el calabacín con sal y sigue 10 min.",
 "hervir|tom_trit,azucar|15|Echa el tomate y una pizca de azúcar y deja 15 min a fuego suave, removiendo de vez en cuando.",
-"plancha|huevo|4|Fríe o cuaja el huevo encima del pisto, tapado, 4 min.",
-"emplatar||1|Sirve el pisto con el huevo encima, la yema entera y líquida."],"El pisto mejora al día siguiente y se congela de maravilla."],
+"plancha|huevo|4|Fríe o cuaja el huevo encima del pisto, tapado, 4 min."],"El pisto mejora al día siguiente y se congela de maravilla."],
 ["Huevos rotos con jamón","cn","casa",0,["fuego","airfryer|fuego"],"",0,"plate",{patata:250,huevo:2,jamon:30,aceite:15,sal:1},[
 "cortar|patata|4|Corta las patatas en bastones o en rodajas gruesas y sécalas con papel.",
 "airfryer|patata|20|Air fryer 190 °C 20 min con la mitad del aceite, agitando a mitad (o fríelas en sartén hasta que estén doradas).",
@@ -1695,23 +1662,19 @@ RAW.push(
 "sofreir|ajo|2|En una cazuela baja, el ajo con el aceite a fuego suave hasta que baile, sin dorarse.",
 "sofreir|harina|1|Añade la harina y remueve 1 min.",
 "hervir|caldo,cilantro,guisantes|4|Echa el caldo poco a poco, el perejil y los guisantes. 3 min.",
-"hervir|merluza,sal|6|Mete la merluza con sal, piel arriba. 5-6 min moviendo la cazuela en círculos para que la salsa ligue.",
-"emplatar||1|Sirve la merluza con la piel hacia arriba, cubierta de salsa verde y con los guisantes alrededor."],"Mover la cazuela, no remover: así la gelatina del pescado espesa la salsa."],
+"hervir|merluza,sal|6|Mete la merluza con sal, piel arriba. 5-6 min moviendo la cazuela en círculos para que la salsa ligue."],"Mover la cazuela, no remover: así la gelatina del pescado espesa la salsa."],
 ["Pollo al chilindrón","cn","casa",0,["fuego"],"",1,"stew:#c23b25",{pollo_mus:200,pimiento:90,cebolla:60,tom_trit:120,jamon:15,ajo:3,aceite:10,pim_dulce:1,sal:1,arroz:50},[
 "cortar|pollo_mus,pimiento,cebolla,jamon|6|Pollo en trozos, pimiento en tiras, cebolla en juliana y jamón en daditos.",
 "sofreir|pollo_mus,sal|10|Dora el pollo con sal en el aceite 10 min y sácalo.",
 "sofreir|cebolla,pimiento,ajo,jamon|10|En el mismo aceite pocha la cebolla, el pimiento, el ajo y el jamón 10 min.",
 "hervir|tom_trit,pim_dulce,pollo_mus|25|Añade el pimentón, el tomate y el pollo. Tapa y 25 min a fuego suave.",
-"hervir|arroz|15|Mientras, cuece el arroz blanco 15 min para acompañar.",
-"emplatar||1|Sirve el pollo con la salsa roja de pimientos y el arroz blanco al lado."],"Con pimientos asados de bote está igual de rico y tardas la mitad."],
+"hervir|arroz|15|Mientras, cuece el arroz blanco 15 min para acompañar."],"Con pimientos asados de bote está igual de rico y tardas la mitad."],
 ["Ensaladilla rusa","cn","casa",0,["fuego"],"ver",1,"plate",{patata:180,zanahoria:40,guisantes:30,huevo:1,atun:50,mayonesa:35,sal:1,limon:5},[
 "cortar|patata,zanahoria|4|Pela la patata y la zanahoria y córtalas en dados pequeños.",
-"hervir|patata,zanahoria,guisantes,sal|12|Cuécelas en agua con sal 12 min. Los guisantes, los 3 últimos minutos.",
-"hervir|huevo|10|En un cazo aparte, cuece el huevo 10 min desde que hierva y pásalo a agua fría.",
+"hervir|patata,zanahoria,huevo,sal|12|Cuécelas con el huevo en agua con sal 12 min. Los guisantes, los 3 últimos minutos.",
 "reposar||20r|Escurre y deja enfriar del todo. Si mezclas en caliente, la mayonesa se corta.",
-"mezclar|patata,zanahoria,guisantes,huevo,atun,mayonesa,limon|4|Mezcla con el atún desmigado, el huevo picado, la mayonesa y unas gotas de limón.",
-"reposar||30r|A la nevera 30 min antes de servir.",
-"emplatar||1|Sirve la ensaladilla en el plato, alisada por encima con un poco de mayonesa."],"Reserva un poco de mayonesa para cubrir por encima y decorar con tiras de pimiento."],
+"mezclar|patata,zanahoria,guisantes,atun,mayonesa,limon|4|Mezcla con el atún desmigado, el huevo picado, la mayonesa y unas gotas de limón.",
+"reposar||30r|A la nevera 30 min antes de servir."],"Reserva un poco de mayonesa para cubrir por encima y decorar con tiras de pimiento."],
 ["Arroz a la cubana","cn","casa",0,["fuego"],"eco",0,"plate",{arroz:90,tom_frito:80,huevo:1,platano:120,aceite:12,ajo:2,sal:1},[
 "hervir|arroz,ajo,sal|15|Sofríe un ajo en un hilo de aceite, añade el arroz y el doble de agua con sal. 15 min tapado.",
 "hervir|tom_frito|3|Calienta el tomate frito en un cazo.",
@@ -1723,28 +1686,24 @@ RAW.push(
 "cortar|chorizo,cebolla|3|Chorizo en daditos y cebolla picada.",
 "sofreir|cebolla,chorizo|6|Pocha la cebolla 4 min y añade el chorizo 2 min, que suelte su grasa.",
 "mezclar|tom_frito,pasta,oregano|2|Añade el tomate frito y los macarrones escurridos con el orégano.",
-"horno|q_rallado|8|Pásalo a una fuente, cubre con queso y gratina a 220 °C 6-8 min (o tapa en la sartén hasta que se funda).",
-"emplatar||1|Sirve una ración de macarrones con el queso gratinado y dorado por encima."],"Táper perfecto: al recalentar, un chorrito de agua para que no se seque."],
+"horno|q_rallado|8|Pásalo a una fuente, cubre con queso y gratina a 220 °C 6-8 min (o tapa en la sartén hasta que se funda)."],"Táper perfecto: al recalentar, un chorrito de agua para que no se seque."],
 ["Judías verdes con patata y jamón","cn","casa",0,["fuego"],"med lig",1,"plate",{judias:200,patata:150,jamon:25,ajo:3,aceite:12,pim_dulce:.5,sal:1},[
 "cortar|judias,patata,ajo,jamon|6|Quita las puntas a las judías y trocéalas, patata en dados, ajo laminado y jamón en tiras.",
 "hervir|judias,patata,sal|15|Cuécelas juntas en agua con sal 12-15 min. Escurre.",
-"sofreir|ajo,jamon,pim_dulce|3|En una sartén dora el ajo y el jamón con el aceite 2 min. Pimentón fuera del fuego.",
-"saltear|judias,patata|3|Rehoga las judías y la patata en ese aceite 2-3 min.",
-"emplatar||1|Sirve las judías con la patata y el jamón dorado por encima."],"Si las enfrías en agua con hielo al sacarlas, quedan verdes y crujientes."],
+"sofreir|ajo,jamon|3|En una sartén dora el ajo y el jamón con el aceite 2 min. Pimentón fuera del fuego.",
+"saltear|judias,patata|3|Rehoga las judías y la patata en ese aceite 2-3 min."],"Si las enfrías en agua con hielo al sacarlas, quedan verdes y crujientes."],
 ["Berenjenas rellenas de carne gratinadas","cn","casa",0,["horno|airfryer","fuego"],"",1,"gratin:#6b3d8a",{berenjena:250,ternera:100,cebolla:40,tom_frito:60,q_rallado:20,aceite:8,sal:1,oregano:.3},[
 "cortar|berenjena|3|Parte la berenjena a lo largo y haz cortes en rejilla en la carne sin llegar a la piel.",
 "horno|berenjena|25|Hornea boca arriba con sal y un hilo de aceite a 200 °C 25 min (air fryer 15 min).",
 "mezclar|berenjena|3|Vacía la carne de la berenjena con una cuchara dejando la piel entera y pícala.",
-"sofreir|cebolla,ternera,berenjena,tom_frito,oregano|10|Sofríe la cebolla, añade la carne picada y dórala. Echa la berenjena picada, el tomate y el orégano. 5 min.",
-"horno|q_rallado|8|Rellena las pieles, cubre con queso y gratina a 220 °C 8 min.",
-"emplatar||1|Sirve las mitades de berenjena rellenas con el queso gratinado y dorado."],"Cabe en el táper ya montada: se recalienta en el micro 2 min."],
+"sofreir|cebolla,ternera,berenjena|10|Sofríe la cebolla, añade la carne picada y dórala. Echa la berenjena picada, el tomate y el orégano. 5 min.",
+"horno|q_rallado|8|Rellena las pieles, cubre con queso y gratina a 220 °C 8 min."],"Cabe en el táper ya montada: se recalienta en el micro 2 min."],
 ["Sopa castellana de ajo con huevo","n","casa",0,["fuego"],"inv eco lig",0,"soup:#c98a3a",{ajo:8,pan_bar:50,jamon:25,pim_dulce:1.5,caldo:400,huevo:1,aceite:12,sal:.5},[
 "cortar|ajo,pan_bar,jamon|4|Ajo en láminas, pan duro en rebanadas finas y jamón en daditos.",
 "sofreir|ajo,jamon|3|Dora el ajo y el jamón en el aceite a fuego suave.",
 "sofreir|pan_bar,pim_dulce|3|Añade el pan y que se impregne. Fuera del fuego, el pimentón.",
 "hervir|caldo|15|Echa el caldo caliente y cuece 15 min a fuego suave.",
-"hervir|huevo|3|Casca el huevo en la sopa y deja que cuaje 3 min sin remover.",
-"emplatar||1|Sirve la sopa en un cuenco de barro con el huevo cuajado en el centro y el pan empapado."],"Comida de invierno por excelencia: con pan del día anterior queda mejor."],
+"hervir|huevo|3|Casca el huevo en la sopa y deja que cuaje 3 min sin remover."],"Comida de invierno por excelencia: con pan del día anterior queda mejor."],
 ["Flamenquín cordobés","cn","casa",0,["fuego","airfryer|fuego"],"",0,"plate",{cerdo:120,jamon:30,manchego:20,huevo:.5,harina:10,pan_ral:25,aceite:20,patata:150,lechuga:40,sal:1},[
 "cortar|cerdo|4|Aplana los filetes de lomo entre dos papeles de horno con un vaso hasta que estén muy finos.",
 "mezclar|cerdo,jamon,manchego|4|Sobre cada filete pon jamón y una tira de queso. Enróllalo bien apretado.",
@@ -1757,15 +1716,13 @@ RAW.push(
 "sofreir|cebolla,pimiento,pim_verde,ajo|8|Sofríe la verdura 8 min a fuego medio.",
 "sofreir|tom_trit,pim_dulce|3|Añade el tomate y el pimentón y 2 min más.",
 "hervir|patata,caldo,sal|20|Añade las patatas, cubre con el caldo y 20 min hasta que estén tiernas.",
-"hervir|atun_f|2|Apaga el fuego, mete el atún salado y tapa. Con el calor se hace en 2-3 min y queda jugoso.",
-"emplatar||1|Sirve el marmitako en un plato hondo con los tacos de atún, la patata y su caldo rojo."],"El atún nunca hierve: si se pasa, queda seco como una suela."],
+"hervir|atun_f|2|Apaga el fuego, mete el atún salado y tapa. Con el calor se hace en 2-3 min y queda jugoso."],"El atún nunca hierve: si se pasa, queda seco como una suela."],
 ["Huevos a la flamenca","cn","casa",0,["horno|airfryer","fuego"],"",0,"skillet:#c8442a",{huevo:2,tom_frito:120,guisantes:40,chorizo:25,jamon:20,patata:120,aceite:8,sal:.5},[
 "cortar|patata,chorizo|4|Patata en dados pequeños y chorizo en rodajas.",
 "sofreir|patata|10|Fríe o saltea las patatas con el aceite 10 min, hasta que estén doradas.",
 "sofreir|chorizo,jamon|2|Añade el chorizo y el jamón 2 min.",
 "mezclar|tom_frito,guisantes|2|Pásalo a una cazuelita de barro o fuente con el tomate y los guisantes.",
-"horno|huevo|10|Casca los huevos encima y al horno a 200 °C 8-10 min, hasta que la clara cuaje y la yema siga líquida.",
-"emplatar||1|Sírvelos en la misma cazuela, con los huevos cuajados y las yemas líquidas sobre el sofrito."],"Mojar pan en la yema con el tomate es obligatorio."],
+"horno|huevo|10|Casca los huevos encima y al horno a 200 °C 8-10 min, hasta que la clara cuaje y la yema siga líquida."],"Mojar pan en la yema con el tomate es obligatorio."],
 ["Bocadillo de calamares madrileño","cn","casa",0,["fuego"],"",0,"toast",{calamar:130,harina:25,pan_bar:110,aceite:20,limon:10,mayonesa:15,sal:1},[
 "cortar|calamar|3|Corta el calamar en anillas y sécalo bien con papel.",
 "mezclar|calamar,harina,sal|2|Rebózalo en harina con sal y sacude el exceso en un colador.",
@@ -1791,36 +1748,31 @@ RAW.push(
 "sofreir|cebolla,zanahoria,ajo|8|Sofríe la verdura 8 min.",
 "sofreir|soja_tex|4|Añade la soja escurrida y dórala 4 min: así coge sabor a sofrito.",
 "hervir|tom_trit,oregano,sal|12|Tomate y orégano, 12 min a fuego suave.",
-"hervir|espaguetis|10|Mientras, cuece los espaguetis el tiempo del paquete y mézclalos con la salsa.",
-"emplatar||1|Sirve los espaguetis con la boloñesa por encima."],"Tiene casi tanta proteína como la carne picada y cuesta menos de la mitad."],
+"hervir|espaguetis|10|Mientras, cuece los espaguetis el tiempo del paquete y mézclalos con la salsa."],"Tiene casi tanta proteína como la carne picada y cuesta menos de la mitad."],
 ["Lasaña de verduras","cn","it",0,["fuego","horno"],"vege",1,"gratin:#c8442a",{berenjena:120,calabacin:120,tom_trit:120,cebolla:40,pasta:60,leche:150,harina:15,q_rallado:30,aceite:12,oregano:.3,sal:1},[
 "cortar|berenjena,calabacin,cebolla|6|Corta la berenjena y el calabacín en dados pequeños y pica la cebolla.",
 "sofreir|cebolla,berenjena,calabacin|10|Sofríe la verdura con la mitad del aceite y sal 10 min.",
 "hervir|tom_trit,oregano|5|Añade el tomate y el orégano y 5 min más.",
 "hervir|leche,harina|6|Bechamel rápida: tuesta la harina en el resto del aceite 1 min y añade la leche poco a poco removiendo hasta que espese.",
 "mezclar|pasta|6|Monta capas en una fuente: placas de lasaña, verdura, bechamel. Repite y termina con bechamel y queso.",
-"horno|q_rallado|30|Hornea a 190 °C 30 min, hasta que las placas estén tiernas y la superficie dorada.",
-"emplatar||1|Deja reposar 5 min y sirve una porción en el plato: se ven las capas de verdura, bechamel y la superficie gratinada."],"Usa placas de las que no hace falta cocer antes: el tomate y la bechamel las hidratan en el horno."],
+"horno|q_rallado|30|Hornea a 190 °C 30 min, hasta que las placas estén tiernas y la superficie dorada."],"Usa placas de las que no hace falta cocer antes: el tomate y la bechamel las hidratan en el horno."],
 ["Pimientos rellenos de arroz, champiñones y queso","cn","casa",0,["fuego","horno|airfryer"],"vege",1,"gratin:#c23b25",{pimiento:250,arroz:60,champi:80,cebolla:40,tom_frito:60,mozza:50,aceite:8,sal:1},[
 "hervir|arroz,sal|15|Cuece el arroz 15 min.",
 "cortar|pimiento,champi,cebolla|5|Corta la tapa a los pimientos y quítales las semillas. Pica los champiñones y la cebolla.",
 "sofreir|cebolla,champi|6|Sofríe la cebolla y los champiñones 6 min.",
 "mezclar|arroz,tom_frito|2|Mezcla el arroz con el sofrito y el tomate frito.",
-"horno|pimiento,mozza|25|Rellena los pimientos, pon la mozzarella encima y hornea a 200 °C 25 min (air fryer 180 °C 18 min).",
-"emplatar||1|Sirve los pimientos asados, rellenos y con la mozzarella fundida y dorada por encima."],"Hazlos con el arroz que sobre de otro día y te ahorras el primer paso."],
+"horno|pimiento,mozza|25|Rellena los pimientos, pon la mozzarella encima y hornea a 200 °C 25 min (air fryer 180 °C 18 min)."],"Hazlos con el arroz que sobre de otro día y te ahorras el primer paso."],
 ["Alubias blancas con verduras y pimentón","c","casa",0,["fuego"],"vege eco inv",1,"stew:#c9772f",{alubias_b:250,pimiento:40,zanahoria:50,cebolla:50,ajo:2,tom_trit:60,pim_dulce:1,aceite:10,caldo:150,laurel:.2,sal:.5},[
 "cortar|pimiento,zanahoria,cebolla,ajo|5|Pica la verdura en dados pequeños.",
 "sofreir|cebolla,pimiento,zanahoria,ajo|8|Sofríe la verdura con el aceite 8 min.",
 "sofreir|tom_trit,pim_dulce|3|Añade el tomate y, al final, el pimentón.",
-"hervir|alubias_b,caldo,laurel|12|Añade las alubias escurridas, el caldo de verduras y el laurel. 12 min a fuego suave sin remover con cuchara.",
-"emplatar||1|Sirve las alubias en un plato hondo con su caldo y las verduras."],"Con caldo de verduras es apta para veganos y tiene la misma proteína que un plato de carne."],
+"hervir|alubias_b,caldo,laurel|12|Añade las alubias escurridas, el caldo de verduras y el laurel. 12 min a fuego suave sin remover con cuchara."],"Con caldo de verduras es apta para veganos y tiene la misma proteína que un plato de carne."],
 ["Salteado de tofu y verduras con arroz","cn","cn",0,["fuego"],"vege pro",1,"plate",{tofu:150,brocoli:100,pimiento:60,zanahoria:50,soja:15,ajo:2,jengibre:3,arroz:70,aceite:10,sesamo:3},[
 "hervir|arroz|15|Cuece el arroz 15 min.",
 "cortar|tofu,brocoli,pimiento,zanahoria,ajo,jengibre|6|Seca el tofu con papel y córtalo en dados. Brócoli en ramilletes, pimiento en tiras, zanahoria en bastones; ajo y jengibre picados.",
 "saltear|tofu|6|Dora el tofu con la mitad del aceite a fuego fuerte 6 min, hasta que esté crujiente. Sácalo.",
 "saltear|brocoli,pimiento,zanahoria,ajo,jengibre|5|Saltea la verdura con el resto del aceite 4-5 min: tiene que quedar crujiente.",
-"saltear|tofu,soja,sesamo|2|Vuelve a echar el tofu con la soja 1 min y sirve con el arroz y sésamo.",
-"emplatar|sesamo|1|Sirve el tofu dorado con las verduras junto al arroz y sésamo por encima."],"El tofu bien seco y sin mover las primeras 3 minutos: así hace costra."],
+"saltear|tofu,soja,sesamo|2|Vuelve a echar el tofu con la soja 1 min y sirve con el arroz y sésamo."],"El tofu bien seco y sin mover las primeras 3 minutos: así hace costra."],
 ["Tortilla de calabacín y cebolla","cn","casa",0,["fuego"],"vege lig",1,"wedge",{calabacin:200,cebolla:60,huevo:2,aceite:12,sal:1,pan_int:40},[
 "cortar|calabacin,cebolla|4|Calabacín en medias lunas finas y cebolla en juliana.",
 "sofreir|cebolla,calabacin,sal|12|Pocha a fuego medio 12 min, hasta que el calabacín suelte el agua y se dore un poco.",
@@ -1831,11 +1783,10 @@ RAW.push(
 "hervir|pasta,sal|10|Cuece la pasta el tiempo del paquete y guarda un vaso del agua.",
 "sofreir|ajo,cayena|2|Dora el ajo laminado y la cayena en el aceite.",
 "hervir|tom_trit,garbanzos,oregano|8|Añade el tomate y los garbanzos escurridos. Aplasta unos pocos para espesar. 8 min.",
-"mezclar|pasta|2|Mezcla con la pasta y un chorrito del agua de cocción hasta que quede cremosa.",
-"emplatar||1|Sirve la pasta cremosa con los garbanzos y el tomate."],"Es la «pasta e ceci» italiana: pasta y legumbre juntas dan una proteína completa."],
+"mezclar|pasta|2|Mezcla con la pasta y un chorrito del agua de cocción hasta que quede cremosa."],"Es la «pasta e ceci» italiana: pasta y legumbre juntas dan una proteína completa."],
 ["Quinoa con verduras asadas y feta","cn","med",0,["horno|airfryer","fuego"],"vege lig",1,"plate",{quinoa:70,calabacin:100,pimiento:80,cebolla:40,cherry:80,feta:40,aceite:12,comino:.3,sal:1},[
 "cortar|calabacin,pimiento,cebolla|5|Corta la verdura en dados grandes.",
-"horno|calabacin,pimiento,cebolla,cherry,comino|20|Ásala con el aceite, el comino y la sal a 210 °C 20 min (air fryer 200 °C 15 min).",
+"horno|calabacin,pimiento,cebolla,cherry|20|Ásala con el aceite, el comino y la sal a 210 °C 20 min (air fryer 200 °C 15 min).",
 "hervir|quinoa|15|Lava la quinoa y cuécela en el doble de agua 15 min tapada.",
 "emplatar|quinoa,feta|2|Mezcla la quinoa con la verdura y desmenuza el feta por encima."],"Templada o fría, aguanta 3 días en táper."],
 ["Fajitas de garbanzos y pimientos","cn","mx",1,["fuego"],"vege eco",0,"plate",{tortilla_t:80,garbanzos:150,pimiento:80,cebolla:50,pim_ahum:1,comino:.5,lima:10,aguacate:60,aceite:8,sal:.5},[
@@ -2072,7 +2023,7 @@ function photo(id){return R[id]?PH[R[id].n]||null:null}
 const slug=n=>norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const FOK=new Set(),FNO=new Set();
 function pic(r,W,H){const p=photo(r.id);if(p)return`<img src="${esc(p)}" alt="Foto de ${esc(r.n)}">`;const sv=dish(r,W,H);if(S.skin!=="foto")return sv;const sl=slug(r.n);if(FNO.has(sl))return sv;
- return`<span class="pfw">${sv}<img class="pfi" src="fotos/${sl}.jpg" alt="Foto de ${esc(r.n)}" loading="lazy" onload="this.classList.add('ok')" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace(/\\.jpg$/,'.png')}else this.remove()"></span>`}
+ const sm=W<=600;return`<span class="pfw">${sv}<img class="pfi" src="fotos/${sm?"peq/":""}${sl}.jpg" alt="Foto de ${esc(r.n)}" loading="lazy" onload="this.classList.add('ok')" onerror="const t=+(this.dataset.t||0);this.dataset.t=t+1;if(t===0&&this.src.includes('/peq/'))this.src=this.src.replace('/peq/','/');else if(!this.src.endsWith('.png'))this.src=this.src.replace(/\\.jpg$/,'.png');else this.remove()"></span>`}
 function photoLayer(r,inner){if(S.skin!=="foto")return inner;const p=photo(r.id);if(p)return`<span class="pfw">${inner}<img class="pfi ok" src="${esc(p)}" alt=""></span>`;const sl=slug(r.n);return`<span class="pfw">${inner}<img class="pfi" src="fotos/${sl}.jpg" alt="Foto de ${esc(r.n)}" onload="this.classList.add('ok')" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace(/\\.jpg$/,'.png')}else this.remove()"></span>`}
 function stepPic(r,st){const sc=scene(r,st);return st.a==="emplatar"||st.i===r.steps.length-1&&st.a==="reposar"?photoLayer(r,sc):sc}
 function skinApply(){document.documentElement.dataset.skin=S.skin==="foto"?"foto":"dib";const b=$("#skinBtn");if(b)b.innerHTML=S.skin==="foto"?"Estilo: <u>fotos y colores claros</u> · cambiar":"Estilo: <u>dibujos</u> · ver con fotos"}
@@ -2837,6 +2788,8 @@ addEventListener("popstate",e=>{if(NAVSKIP>0){NAVSKIP--;return}if(NAVPOP)return;
  else{const st=e.state||{scr:"home"},target=st.scr||"home",on=document.querySelector(".scr.on"),cur=on?on.id.replace("s-",""):"home";
   if(target!==cur){if(target==="res"&&!(typeof plan!=="undefined"&&plan&&plan.length))_show("home",true);else _show(target,true);if(target==="home"){const b=$("#seeMenu");if(b)b.hidden=!(typeof plan!=="undefined"&&plan&&plan.length)}}}
  }finally{setTimeout(()=>{NAVPOP=false},60)}});
+
+(function(){const o=$("#obras");if(!o)return;if(store.get("obrasX",false))o.remove();else{const b=$("#obrasX");if(b)b.onclick=()=>{store.set("obrasX",true);o.remove()}}})();
 
 }
 </script>
