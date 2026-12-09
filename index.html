@@ -608,6 +608,17 @@ button:not(:disabled):active,a.cta:active,a.ghost:active{transform:scale(.97)}
 :root[data-skin=foto] .obras{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 44px 7px 16px;position:relative;background:#2a1f18;color:#f6f1e8;font-size:13.5px;text-align:center}
 :root[data-skin=foto] .obras b{color:#f0b38f}
 #obrasX{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:20px;line-height:1;width:32px;height:32px;cursor:pointer;opacity:.8}
+/* creatina / batido como interruptor */
+button.spc.tg{font:inherit;color:inherit;text-align:left;cursor:pointer;grid-template-columns:64px minmax(0,1fr) 34px;width:100%}
+button.spc.tg[aria-pressed=true]{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--soft))}
+.spt{width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;color:#fff}
+.spt.on{background:var(--ok);border-color:var(--ok)}
+/* 5 al día */
+.fv5{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:0 0 18px;padding:12px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.fvd{display:flex;gap:5px}.fvd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ok)}.fvd i.m{background:var(--ok)}.fvd i.x{background:color-mix(in srgb,var(--ok) 55%,transparent)}
+.fv5 b{display:block;font-size:15px}.fv5 span{font-size:13px;color:var(--mute)}
+.fvb{display:flex;gap:6px}.fvb button{min-width:40px;height:36px;border-radius:999px;border:1.5px solid var(--ok);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:600px){.fv5{grid-template-columns:minmax(0,1fr) auto}.fvd{grid-column:1/-1}}
 
 </style>
 </head>
@@ -988,7 +999,7 @@ lechuga:["Ensalada en bolsa","Fruta y verdura","g",17,1.3,3,.2,"","v"],pepino:["
 aguacate:["Aguacate","Fruta y verdura","g",160,2,9,15,"","v"],maiz:["Maíz dulce","Conservas","g",80,2.5,15,1.2,"","v"],cilantro:["Cilantro o perejil fresco","Fruta y verdura","g",23,2,4,.5,"","v"],
 lima:["Lima","Fruta y verdura","g",30,.7,10,.2,"","v"],limon:["Limón","Fruta y verdura","g",29,1.1,9,.3,"","v"],platano:["Plátano / banana","Fruta y verdura","g",89,1.1,23,.3,"","v"],
 manzana:["Manzana","Fruta y verdura","g",52,.3,14,.2,"","v"],f_rojos:["Frutos rojos congelados","Congelados","g",45,1,10,.3,"","v"],
-leche:["Leche semidesnatada","Lácteos","ml",46,3.2,4.7,1.6,"lactosa","a"],beb_avena:["Bebida de avena","Lácteos","ml",45,1,7,1.5,"gluten","v"],yogur:["Yogur griego","Lácteos","g",97,9,4,5,"lactosa","a"],
+leche:["Leche semidesnatada","Lácteos","ml",46,3.2,4.7,1.6,"lactosa","a"],beb_avena:["Bebida de avena","Lácteos","ml",45,1,7,1.5,"gluten","v"],yogur:["Yogur griego natural","Lácteos","g",125,4,4.2,10,"lactosa","a"],
 q_batido:["Queso fresco batido","Lácteos","g",46,8,3.5,.2,"lactosa","a"],q_rallado:["Queso rallado","Lácteos","g",400,28,0,32,"lactosa","a"],feta:["Queso feta","Lácteos","g",260,14,4,21,"lactosa","a"],
 mozza:["Mozzarella fresca","Lácteos","g",250,18,2,19,"lactosa","a"],
 aceite:["Aceite de oliva virgen extra","Aceites y salsas","ml",884,0,0,100,"","v"],soja:["Salsa de soja","Aceites y salsas","ml",60,6,6,0,"soja gluten","v"],
@@ -1345,7 +1356,7 @@ const RAW=[
 /* ================= AMPLIACIÓN: PESCADO, CARNE Y CHULETÓN ================= */
 Object.assign(ING,{
 salmon_c:["Lomos de salmón congelados","Congelados","g",200,20,0,13,"pescado","f"],pavo_f:["Filetes de pechuga de pavo","Carne","g",105,23,0,1.2,"","m"],
-solomillo:["Solomillo de cerdo","Carne","g",130,22,0,4.5,"","m"],ternera_f:["Filetes de ternera","Carne","g",140,22,0,5.5,"","m"],chuleton:["Chuletón de vaca","Carne","g",250,20,0,19,"","m"],
+solomillo:["Solomillo de cerdo","Carne","g",130,22,0,4.5,"","m"],ternera_f:["Filetes de ternera","Carne","g",140,22,0,5.5,"","m"],chuleton:["Chuletón de vaca (con hueso)","Carne","g",200,16,0,15,"","m"],
 bacalao:["Lomos de bacalao desalado","Congelados","g",80,18,0,.7,"pescado","f"],dorada:["Dorada limpia","Pescado","g",120,20,0,4.5,"pescado","f"],calamar:["Calamar o sepia limpia","Congelados","g",85,16,2,1.2,"marisco","f"],
 mejillon:["Mejillones frescos (con concha)","Pescado","g",35,5,1.5,1,"marisco","f"],caballa:["Caballa en aceite (lata)","Conservas","g",220,20,0,15,"pescado","f"],pim_padron:["Pimientos de Padrón","Fruta y verdura","g",28,1.5,4.5,.3,"","v"]});
 Object.assign(EST,{salmon_c:[250,5.95],pavo_f:[580,4.78],solomillo:[500,4.5],ternera_f:[400,5.6],chuleton:[1000,24],bacalao:[400,5.9],dorada:[400,4.2],calamar:[400,4.5],mejillon:[1000,2.9],caballa:[120,1.6],pim_padron:[250,1.9]});
@@ -1742,7 +1753,7 @@ RAW.push(
 "mezclar|lent_bote,pan_ral,comino,pim_ahum,sal|4|Escurre bien las lentejas, aplástalas con un tenedor y mezcla con la cebolla, el pan rallado y las especias. Forma 2 hamburguesas por ración.",
 "plancha|lent_bote|8|Dóralas con el resto del aceite 4 min por lado, sin moverlas hasta que hagan costra.",
 "emplatar|lechuga|1|Con el boniato y lechuga. También van en pan de hamburguesa."],"Si la masa queda blanda, 10 min en la nevera y más pan rallado: así no se rompen."],
-["Espaguetis con boloñesa de soja texturizada","cn","it",0,["fuego"],"vege eco pro",1,"plate",{soja_tex:40,espaguetis:90,tom_trit:150,cebolla:50,zanahoria:50,ajo:2,oregano:.3,aceite:10,caldo:120,sal:1},[
+["Espaguetis con boloñesa de soja texturizada","cn","it",0,["fuego"],"vege eco pro",1,"sauce:#b8462c",{soja_tex:40,espaguetis:90,tom_trit:150,cebolla:50,zanahoria:50,ajo:2,oregano:.3,aceite:10,caldo:120,sal:1},[
 "hervir|soja_tex,caldo|10|Hidrata la soja en el caldo caliente 10 min.",
 "cortar|cebolla,zanahoria,ajo|4|Pica muy fino la cebolla, la zanahoria y el ajo.",
 "sofreir|cebolla,zanahoria,ajo|8|Sofríe la verdura 8 min.",
@@ -1779,7 +1790,7 @@ RAW.push(
 "mezclar|huevo|1|Bate los huevos y mezcla con la verdura escurrida.",
 "plancha|huevo|5|Cuaja 2-3 min por lado, dándole la vuelta con un plato.",
 "emplatar|pan_int|1|Con pan integral."],"Escurre bien el calabacín o la tortilla quedará aguada."],
-["Pasta con garbanzos y tomate","cn","it",0,["fuego"],"vege eco",1,"plate",{pasta:70,garbanzos:120,tom_trit:120,ajo:2,oregano:.3,aceite:12,cayena:.1,sal:1},[
+["Pasta con garbanzos y tomate","cn","it",0,["fuego"],"vege eco",1,"sauce:#c8442a",{pasta:70,garbanzos:120,tom_trit:120,ajo:2,oregano:.3,aceite:12,cayena:.1,sal:1},[
 "hervir|pasta,sal|10|Cuece la pasta el tiempo del paquete y guarda un vaso del agua.",
 "sofreir|ajo,cayena|2|Dora el ajo laminado y la cayena en el aceite.",
 "hervir|tom_trit,garbanzos,oregano|8|Añade el tomate y los garbanzos escurridos. Aplasta unos pocos para espesar. 8 min.",
@@ -1922,6 +1933,121 @@ RAW.push(
 "plancha|huevo|5|Cuaja la tortilla 2–3 min por cada lado."],"Si ya tienes patatas cocidas, córtalas en dados y ahorras el pochado."]
 );
 
+/* ================= MÁS SABOR: retoques de recetas (dic 2026) =================
+   Cada entrada cambia o añade ingredientes (cantidad por ración) y, si se da, sustituye los pasos. */
+(function(){
+const P={
+"Pasta con atún, tomate y orégano":{ing:{aceite:12,aceitunas:15,cayena:.1,azucar:.5},steps:[
+"hervir|pasta|10|Cuece la pasta en agua con bastante sal (que sepa a mar) 1 min menos de lo que pone el paquete. Guarda un vaso del agua.",
+"sofreir|cebolla,sal|8|Pocha la cebolla picada con el aceite y una pizca de sal 8 min, hasta que esté dorada y dulce: es la base del sabor.",
+"sofreir|ajo,cayena|1|Añade el ajo y la cayena 1 min, sin que se queme.",
+"hervir|tom_trit,oregano,azucar|10|Echa el tomate, el orégano y la pizca de azúcar (le quita la acidez) y deja 10 min hasta que espese y brille el aceite.",
+"mezclar|pasta,atun,aceitunas|2|Mezcla la pasta con la salsa, el atún escurrido, las aceitunas en rodajas y un chorrito del agua de cocción, a fuego fuerte 1 min para que ligue.",
+"emplatar|q_rallado|1|Termina con el queso, un hilo de aceite crudo y más orégano."]},
+"Pasta con garbanzos y tomate":{ing:{cebolla:40,pim_dulce:.5,q_rallado:10,cilantro:3,aceite:14},steps:[
+"hervir|pasta|10|Cuece la pasta en agua con bastante sal y guarda un vaso del agua.",
+"sofreir|garbanzos|5|Seca bien los garbanzos y dóralos en la sartén con la mitad del aceite 5 min, hasta que estén algo crujientes. Sácalos.",
+"sofreir|cebolla,ajo,cayena,sal|6|En la misma sartén, la cebolla picada 5 min y luego el ajo laminado y la cayena 1 min.",
+"hervir|pim_dulce,tom_trit,oregano|10|Fuera del fuego, el pimentón; vuelve al fuego con el tomate y el orégano 10 min.",
+"mezclar|pasta,garbanzos|2|Aplasta un puñado de garbanzos en la salsa para espesarla y mezcla con la pasta, el resto de garbanzos y un chorrito del agua de cocción.",
+"emplatar|q_rallado,cilantro|1|Queso rallado, perejil picado y un hilo de aceite crudo."]},
+"Espaguetis con boloñesa de soja texturizada":{ing:{tom_conc:10,soja:8,laurel:.2,q_rallado:10,pimienta:.1},steps:[
+"hervir|soja_tex,caldo|10|Hidrata la soja en el caldo caliente 10 min y escúrrela apretando bien.",
+"cortar|cebolla,zanahoria,ajo|5|Pica muy fino la cebolla, la zanahoria y el ajo.",
+"sofreir|cebolla,zanahoria,ajo,sal|10|Sofríe la verdura 10 min a fuego medio, hasta que esté dorada.",
+"sofreir|soja_tex|5|Sube el fuego y dora la soja 5 min sin removerla mucho: tiene que tostarse como la carne.",
+"sofreir|tom_conc,soja|1|Añade el tomate concentrado y la salsa de soja y tuéstalos 1 min: dan el sabor «a carne».",
+"hervir|tom_trit,oregano,laurel|20|Tomate, orégano y laurel, 20 min a fuego suave con un chorrito de agua si se seca.",
+"hervir|espaguetis|10|Mientras, cuece los espaguetis en agua con bastante sal y mézclalos con la salsa y un poco de su agua.",
+"emplatar|q_rallado,pimienta|1|Queso rallado y pimienta recién molida."]},
+"Pollo en salsa de tomate con arroz blanco":{ing:{pim_dulce:.5,laurel:.2,azucar:.5,sal:1,pimienta:.1},steps:[
+"cortar|pollo_mus,cebolla,pimiento,ajo|5|Trocea el pollo, sécalo con papel y salpiméntalo. Pica la cebolla, el pimiento y el ajo.",
+"sofreir|pollo_mus|6|Dora el pollo a fuego fuerte 6 min, sin moverlo mucho, hasta que esté bien tostado. Sácalo.",
+"sofreir|cebolla,pimiento,ajo|8|En la misma sartén, con lo que ha soltado el pollo, sofríe la verdura 8 min rascando el fondo.",
+"hervir|pim_dulce,tom_trit,oregano,laurel,azucar,pollo_mus|20|Fuera del fuego el pimentón; luego el tomate, el orégano, el laurel, la pizca de azúcar y el pollo. 20 min tapado a fuego suave.",
+"hervir|arroz|15|Mientras, cuece el arroz en agua con sal.",
+"emplatar|aceite|1|Prueba de sal y sirve la salsa sobre el arroz."]},
+"Arroz meloso de setas y pollo":{ing:{tomillo:.3,pimienta:.2,cilantro:3,sal:1.2},steps:[
+"cortar|setas,pollo_pech,cebolla,ajo|5|Setas en trozos, pollo en dados (salpiméntalo), cebolla y ajo picados.",
+"sofreir|pollo_pech|4|Dora el pollo a fuego fuerte 4 min y sácalo.",
+"saltear|setas|5|En la misma cazuela, las setas a fuego fuerte sin remover los primeros 2 min: así se doran en vez de cocerse.",
+"sofreir|cebolla,ajo,tomillo|5|Añade la cebolla, el ajo y el tomillo y sigue 5 min.",
+"hervir|arroz,caldo|17|Echa el arroz, remueve 1 min y añade el caldo caliente poco a poco. 17 min a fuego medio, removiendo de vez en cuando. Vuelve el pollo a los 10 min.",
+"mezclar|q_rallado,aceite,pimienta|2|Fuera del fuego, el queso y un hilo de aceite, removiendo con energía: queda cremoso.",
+"emplatar|cilantro|1|Perejil picado y pimienta por encima."]},
+"Sopa de pollo con fideos":{ing:{ajo:2,laurel:.2,pimienta:.2,limon:5,cilantro:3},steps:[
+"cortar|zanahoria,puerro,ajo,pollo_coc|4|Zanahoria en rodajas finas, puerro en aros, ajo laminado y el pollo desmenuzado.",
+"sofreir|puerro,zanahoria,ajo|5|Rehoga la verdura con el aceite 5 min, hasta que empiece a dorarse.",
+"hervir|caldo,laurel|8|Añade el caldo y el laurel y cuece 8 min.",
+"hervir|fideos,pollo_coc,sal|5|Echa los fideos y el pollo y cuece el tiempo del paquete.",
+"emplatar|limon,cilantro,pimienta|1|Fuera del fuego, unas gotas de limón, perejil picado y pimienta: la sopa cambia por completo."]},
+"Croquetas de pollo asado":{ing:{jamon:15,pimienta:.2},steps:[
+"cortar|cebolla,pollo_coc,jamon|5|Pica la cebolla muy fina y el pollo y el jamón a cuchillo, bien menudos.",
+"sofreir|cebolla,jamon|5|Pocha la cebolla con 1 cucharada de aceite y añade el jamón 1 min.",
+"sofreir|harina|3|Añade la harina y tuéstala 3 min removiendo, que no sepa a crudo.",
+"hervir|leche,pollo_coc,sal,pimienta|10|Echa la leche templada poco a poco sin dejar de remover hasta tener una bechamel espesa. Añade el pollo, sal y pimienta y prueba: tiene que saber bien sola.",
+"reposar|leche|120r|Extiéndela en una fuente, tapa con film pegado y a la nevera al menos 2 horas.",
+"mezclar|huevo,pan_ral|10|Forma las croquetas y pásalas por huevo batido y pan rallado.",
+"freir|pan_ral|6|Fríelas en el resto del aceite muy caliente, pocas a la vez, hasta que estén doradas."]},
+"Frittata de verduras de la nevera":{ing:{ajo:2,oregano:.3,pimienta:.1,sal:.8},steps:[
+"cortar|calabacin,pimiento,cebolla,ajo|5|Corta en dados pequeños la verdura que tengas y pica el ajo.",
+"sofreir|calabacin,pimiento,cebolla,sal|10|Sofríela con el aceite y la sal 10 min, hasta que se dore: si suelta agua, sube el fuego.",
+"sofreir|ajo,oregano,espinacas|2|Añade el ajo, el orégano y las espinacas 2 min.",
+"mezclar|huevo,q_rallado,pimienta|2|Bate los huevos con el queso y la pimienta y échalos sobre la verdura.",
+"horno|huevo|10|Tápala y cuaja 8–10 min a fuego bajo, o 12 min al horno a 190 °C, sin darle la vuelta."]},
+"Revuelto de trigueros y gambas":{ing:{cayena:.1,cilantro:3},steps:null},
+"Ensalada de fresas, espinacas y pollo":{ing:{mostaza:3,cebolla:15,pim_dulce:.3,pimienta:.1},steps:[
+"plancha|pollo_pech,pim_dulce,sal|8|Pollo con sal y pimentón a la plancha bien caliente, 4 min por lado. Déjalo reposar 3 min y córtalo en tiras.",
+"cortar|fresa,cebolla|3|Fresas en cuartos y la cebolla en plumas muy finas.",
+"mezclar|aceite,vinagre,miel,mostaza,sal,pimienta|1|Bate el aceite, el vinagre, la miel, la mostaza, sal y pimienta: la mostaza hace que la vinagreta no se separe.",
+"emplatar|espinacas,feta,nueces|1|Espinacas, fresas, cebolla, feta desmenuzado, nueces y el pollo. Aliña al servir."]},
+"Ensalada de espinacas, granada y pollo":{ing:{mostaza:3,cebolla:15,comino:.3,pimienta:.1},steps:[
+"plancha|pollo_pech,comino,sal|8|Pollo con sal y comino a la plancha bien caliente, 4 min por lado. Reposa 3 min y córtalo en tiras.",
+"cortar|granada,cebolla|5|Desgrana la granada golpeando la piel con una cuchara sobre un cuenco. Cebolla en plumas finas.",
+"mezclar|aceite,vinagre,miel,mostaza,pimienta|1|Bate el aceite, el vinagre, la miel, la mostaza y la pimienta.",
+"emplatar|espinacas,feta,nueces|1|Espinacas, granada, cebolla, feta, nueces y pollo. Aliña justo al servir."]},
+"Salmón con trigueros a la plancha":{ing:{ajo:2,cilantro:3,pimienta:.1},steps:[
+"micro|patata|6|Patata en rodajas, tapada en el microondas 6 min con un poco de agua y sal.",
+"plancha|esparrago,sal|6|Espárragos a la plancha con un poco de aceite y sal 5-6 min, dándoles la vuelta.",
+"plancha|salmon,sal|7|Seca el salmón, sálalo y ponlo con la piel abajo 4 min sin tocarlo (la piel queda crujiente) y 2-3 min por el otro lado.",
+"mezclar|ajo,cilantro,aceite,limon|2|Majado rápido: ajo y perejil muy picados con el resto del aceite y el zumo de limón.",
+"emplatar|pimienta|1|Todo junto, el majado por encima y pimienta."]},
+"Pisto manchego con huevo":{ing:{ajo:3,pimienta:.1},steps:null},
+"Crema de puerros con huevo":{ing:{ajo:2,jamon:15},steps:[
+"cortar|puerro,patata,ajo|5|Lava bien el puerro y córtalo en rodajas. Patata en trozos y ajo laminado.",
+"sofreir|puerro,ajo,sal|8|Pocha el puerro y el ajo con el aceite y una pizca de sal 8 min a fuego suave, sin que cojan color: así salen dulces.",
+"hervir|patata,caldo|18|Añade la patata y el caldo y cuece 18 min. Mete el huevo en la olla los últimos 10 min.",
+"triturar|leche|3|Saca el huevo, añade la leche y tritura hasta que quede muy fina. Prueba de sal.",
+"sofreir|jamon|3|Dora el jamón en tiras en una sartén sin aceite hasta que cruja.",
+"emplatar|huevo,pimienta|1|Sirve con el huevo picado, el jamón crujiente, pimienta y un hilo de aceite."]},
+"Acelgas con patata y huevo":{ing:{vinagre:3},steps:[
+"cortar|acelga,patata,ajo|5|Separa las pencas de las hojas y córtalo todo. Patata en dados y ajo laminado.",
+"hervir|patata,acelga,huevo,sal|12|Cuece la patata y las pencas en agua con sal 6 min, añade las hojas y el huevo y 6 min más. Escurre muy bien.",
+"sofreir|ajo,pim_dulce,vinagre|2|Dora el ajo en el aceite; fuera del fuego, el pimentón y el chorrito de vinagre.",
+"emplatar|huevo|1|Riega las acelgas con el refrito caliente y pon el huevo en cuartos."]},
+"Pastel de patata y pollo asado":{ing:{ajo:2,pim_dulce:.5,oregano:.3,pimienta:.1,sal:.8},steps:[
+"hervir|patata|20|Cuece las patatas peladas en trozos 20 min en agua con sal.",
+"sofreir|cebolla,ajo|7|Sofríe la cebolla y el ajo picados 7 min, hasta que se doren.",
+"sofreir|pim_dulce,tomate,oregano,pollo_coc|6|Pimentón fuera del fuego, luego el tomate picado y el orégano 4 min y el pollo desmenuzado 2 min.",
+"triturar|patata,leche,pimienta|3|Haz un puré con las patatas, la leche caliente, un chorrito de aceite, sal y pimienta. Pruébalo.",
+"horno|q_rallado|12|En una fuente, el pollo abajo y el puré encima. Queso y 12 min de gratinado a 220 °C."]},
+"Calabacines rellenos de pollo asado con bechamel":{ing:{ajo:2,oregano:.3,pimienta:.1},steps:null},
+"Pimientos rellenos de arroz, champiñones y queso":{ing:{ajo:2,oregano:.3,comino:.2},steps:null},
+"Macarrones gratinados con pollo asado":{ing:{ajo:2,pim_dulce:.3,sal:.8,pimienta:.1},steps:[
+"hervir|pasta|10|Cuece la pasta en agua con bastante sal 2 min menos de lo que pone el paquete.",
+"sofreir|cebolla,ajo|6|Sofríe la cebolla y el ajo picados 6 min, hasta que se doren.",
+"sofreir|pim_dulce,tom_frito,oregano,pollo_coc|4|El pimentón fuera del fuego, luego el tomate, el orégano y el pollo desmenuzado 4 min.",
+"horno|q_rallado|10|Mezcla con la pasta en una fuente, queso por encima y gratina 10 min a 220 °C, hasta que se tueste."]},
+"Lentejas estofadas con verduras":{ing:{vinagre:3},steps:null},
+"Huevos rotos con jamón":{ing:{pim_dulce:.2,ajo:2},steps:null},
+"Bolitas de arroz con mozzarella":{ing:{oregano:.3,pimienta:.1},steps:null},
+"Ensaladilla rusa":{ing:{aceitunas:10,pimienta:.1},steps:null}
+};
+const EXTRA_TIP={"Revuelto de trigueros y gambas":"Termina con perejil picado y una pizca de cayena: le da la chispa que le falta.","Pisto manchego con huevo":"Sofríe 3 dientes de ajo con la cebolla y deja el pisto a fuego muy suave más tiempo si puedes: cuanto más despacio, más sabroso.","Calabacines rellenos de pollo asado con bechamel":"Pon ajo picado y orégano en el sofrito del relleno y pimienta en la bechamel.","Pimientos rellenos de arroz, champiñones y queso":"Añade ajo, orégano y una pizca de comino al sofrito de champiñones.","Lentejas estofadas con verduras":"Al final, un chorrito de vinagre despierta las lentejas: pruébalo.","Huevos rotos con jamón":"Saltea las patatas un minuto con un ajo laminado y espolvorea pimentón al servir.","Bolitas de arroz con mozzarella":"Pon orégano y pimienta en la mezcla del arroz.","Ensaladilla rusa":"Aceitunas en rodajas y pimienta: cambian mucho la ensaladilla."};
+window.flavorRow=function(row){const p=P[row[0]];if(!p||row.__fl)return row;row.__fl=1;row[8]=Object.assign({},row[8],p.ing||{});if(p.steps)row[9]=p.steps.slice();if(EXTRA_TIP[row[0]])row[10]=(row[10]?row[10]+" ":"")+EXTRA_TIP[row[0]];return row};
+RAW.forEach(flavorRow);
+})();
+
 /* ================= RECETAS PROCESADAS ================= */
 let EXTRA=[],GEN=[];
 const EQ_IDS=["fuego","horno","airfryer","micro","batidora"],LAYOUTS=["plate","stew","curry","soup","sauce","noodle","sectors","tacos","wrap","pita","skillet","toast","bowlb","gratin","fish","mussels","ramen","paella","glass","dip","wedge","omelette","scramble","pancakes"];
@@ -1943,7 +2069,7 @@ function mkR(x,i){const[n,m,c,heat,eq,tags,keep,L,ing,steps,tip,src]=x;
 const ACT_IDS=["cortar","mezclar","marinar","sofreir","freir","saltear","hervir","plancha","horno","airfryer","micro","triturar","tostar","reposar","emplatar"];
 let R=[];
 function buildR(){const names=plan?plan.map(s=>s.r!=null&&R[s.r]?R[s.r].n:s.rn||null):null;const seen=new Set();
- R=[...RAW,...EXTRA.map(toRaw),...GEN.map(toRaw)].filter(x=>{if(seen.has(x[0]))return false;seen.add(x[0]);return true}).map(mkR);
+ R=[...RAW,...EXTRA.map(toRaw).map(flavorRow),...GEN.map(toRaw)].filter(x=>{if(seen.has(x[0]))return false;seen.add(x[0]);return true}).map(mkR);
  if(plan&&names)plan.forEach((s,i)=>{const k=names[i]?R.findIndex(r=>r.n===names[i]):-1;s.r=k>=0?k:null;s.rn=names[i]})}
 const byName=n=>R.find(r=>r.n===n)||null,byNameP=n=>byName(n)||R[0];
 const MONTH=new Date().getMonth(),INV=[10,11,0,1,2].includes(MONTH),VER=[5,6,7,8].includes(MONTH);
@@ -2038,12 +2164,24 @@ function TG(){const p=S.pf,bmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==="h"?5:-161),gf
 function shake(d){const u=S.su;if(!u.pdays||u.pdays==="no")return null;if(u.pdays==="gym"&&!S.days[d].gym)return null;
  const g=u.protG;let k=g*4,p=g*.8,c=g*.08,fa=g*.06;if(u.milk){k+=115;p+=8;c+=11.8;fa+=4}return{k,p,c,fa}}
 function dayT(d){const t=TG();return S.days[d].gym?t.gym:t.rest}
-function sTgt(s){const d=S.days[s.d],sh=shake(s.d),rem=dayT(s.d)-(sh?sh.k:0);const F=S.cover?d.m.split("").reduce((a,m)=>a+SH[m],0):1;return rem*SH[s.m]/F}
+function mealT(s){const d=S.days[s.d],sh=shake(s.d),rem=dayT(s.d)-(sh?sh.k:0);const F=S.cover?d.m.split("").reduce((a,m)=>a+SH[m],0):1;return rem*SH[s.m]/F}
+let GENPL=null;
+function grpOf(s){const P=GENPL||plan||[];return P.filter(x=>x.d===s.d&&x.m===s.m&&x.r!=null&&!x.out&&R[x.r])}
+function shareOf(s){if(s.r==null||!R[s.r])return 1;const g=grpOf(s);if(g.length<2||!g.includes(s))return 1;return R[s.r].k/g.reduce((a,x)=>a+R[x.r].k,0)}
+function sTgt(s){return mealT(s)*shareOf(s)}
+/* primer plato (más hidratos: legumbre, arroz, pasta, crema, ensalada) y segundo (más proteína) */
+function course(r){const pr=r.p*4/Math.max(r.k,1),L=(r.L||"").split(":")[0];
+ if(/ramen|bowl|burrito|wrap|bocadillo|tacos|quesadilla|hamburguesa|pizza|lasaña|paella|curry|tikka|shawarma|kebab|fajitas|sándwich|sandwich|poke|bibimbap|cocido|fabada|marmitako|wok|pad thai|noodles|cuscús con/i.test(r.n))return"unico";
+ if(r.pt==="legumbre"&&pr<.3)return"primero";if(L==="soup"&&pr<.3)return"primero";
+ if(/^(crema|sopa|ensalada|gazpacho|salmorejo|porra|menestra|pisto|arroz|pasta|espagueti|macarr|fideu|lentejas|garbanzos|alubias|potaje|patatas|judías|acelgas|espinacas|verduras|parrillada de verduras|alcachofas|habas|coliflor|brócoli|calabacín|berenjena|crema)/i.test(r.n)&&pr<.3)return"primero";
+ if(pr>=.27&&["ave","ternera","cerdo","azul","blanco","marisco","huevo","veg"].includes(r.pt))return"segundo";
+ if(pr<.2)return"primero";return"unico"}
 function PP(){S.pp=Array.isArray(S.pp)?S.pp:[];while(S.pp.length<S.ppl-1)S.pp.push({name:"",sex:S.pp.length%2?"h":"m",age:30,kg:65,cm:165,act:"sent",goal:"mant"});return S.pp.slice(0,Math.max(0,S.ppl-1))}
 function pTG(p){const a=+p.age||30;if(a<14)return a<4?1000:a<9?1400:p.sex==="h"?1900:1700;const bmr=10*(+p.kg||65)+6.25*(+p.cm||165)-5*a+(p.sex==="h"?5:-161);return Math.max(p.sex==="h"?1500:1200,Math.round(bmr*ACTF[p.act||"sent"][0]*GOAL[p.goal||"mant"][0]/10)*10)}
-function otherX(s){if(S.ppl<=1||!R[s.r])return 0;const r=R[s.r];return PP().reduce((a,p)=>a+Math.min(2.5,Math.max(.5,Math.round(pTG(p)*SH[s.m]/r.k*10)/10)),0)}
+function otherX(s){if(S.ppl<=1||!R[s.r])return 0;const r=R[s.r],sh=shareOf(s);return PP().reduce((a,p)=>a+Math.min(FACMAX,Math.max(.5,Math.round(pTG(p)*SH[s.m]*sh/r.k*10)/10)),0)}
 function xTot(s){return fac(s)+otherX(s)}
-function fac(s){if(s.r==null)return 1;return Math.min(3,Math.max(.6,Math.round(sTgt(s)/R[s.r].k*10)/10))}
+const FACMAX=1.25;function facRaw(s){return s.r==null?1:sTgt(s)/R[s.r].k}
+function fac(s){if(s.r==null)return 1;return Math.min(FACMAX,Math.max(.6,Math.round(facRaw(s)*10)/10))}
 function dayTot(d){let k=0,p=0,c=0,fa=0;for(const s of plan)if(s.d===d&&s.r!=null&&!s.out){const x=fac(s),r=R[s.r];k+=r.k*x;p+=r.p*x;c+=r.cb*x;fa+=r.fa*x}const sh=shake(d);if(sh){k+=sh.k;p+=sh.p;c+=sh.c;fa+=sh.fa}return{k,p,c,fa}}
 
 /* ================= CONGELADOR Y STOCK ================= */
@@ -2076,7 +2214,7 @@ const cheap=()=>S.bmode==="ajustado"||S.sty==="eco";
 const effBud=()=>Math.max(10,S.bud-(S.tkSpent||0));
 function score(r,s,pl,nsl,noCost){let sc=0;if(S.lim&&S.lim.length)sc-=2.2*S.lim.filter(i=>disHas(r,i)).length;if(S.lowsalt)sc-=1.2*SALTY.filter(i=>i in r.ing).length;const pr=r.p*4/Math.max(r.k,1);
  if(S.sty==="med")sc+=r.tags.includes("med")||r.c==="med"||r.c==="gr"?3:0;if(S.sty==="pro")sc+=pr*12;if(S.sty==="lig")sc+=-r.k/120+(r.tags.includes("lig")?1.5:0);if(cheap())sc+=r.tags.includes("eco")?2:0;if(S.sty==="eq")sc+=Math.min(pr,.3)*5;
- sc+=pr*(S.days[s.d].gym?7:4);sc-=Math.abs(Math.log(sTgt(s)/r.k/1.6))*2.2;
+ sc+=pr*(S.days[s.d].gym?7:4);sc-=Math.abs(Math.log(sTgt(s)/r.k/1.1))*2.2;
  sc+=FOREIGN(r.c)?[-6,-.5,1.5,3][S.world]:[1.5,.5,0,-1][S.world];
  if(r.heat>S.heat)sc-=2;if(S.heat===2&&r.heat>0)sc+=.6;if(S.fav.includes(r.n))sc+=3.5;if(r.season==="inv")sc+=INV?1.2:-3;if(typeof SEASSET!=="undefined"){let k=0;for(const i in r.ing)if(SEASSET.has(i))k++;sc+=Math.min(k,3)*.5;if(r.src==="De temporada")sc+=1.5}
  if(s.batch)sc+=r.keep?2:-6;if(s.cookDay<5&&r.t>+S.tmax)sc-=4;if(s.cookDay<5&&r.tt>120)sc-=3;if(s.m==="c"||s.m==="n"){const ids=new Set(pl.filter(x=>x.r!=null&&!x.fz&&x.cookDay===s.cookDay&&(x.m==="c"||x.m==="n")).map(x=>x.r));if(!ids.has(r.id)){let tm=0;ids.forEach(k=>tm+=R[k].t);const ov=tm+r.t-(S.cmax||75);if(ov>0)sc-=6+ov/5}}
@@ -2099,7 +2237,8 @@ function generate(keep){try{ev("menu_generado")}catch(e){}refreshStock();const s
  for(const f of FZ.filter(f=>f.k.startsWith("d:")&&f.n>0)){const r=byName(f.k.slice(2));if(!r)continue;let left=f.n-pl.filter(x=>x.fz&&x.r===r.id).length;
   for(const s of [...pl].sort((a,b)=>b.batch-a.batch)){if(left<=0)break;if(s.r!=null||!(s.m==="c"||s.m==="n")||!r.m.includes(s.m))continue;if(pl.some(x=>x.d===s.d&&(x.fz||x.r===r.id)))continue;if(pl.filter(x=>x.r===r.id).length>=2)continue;s.r=r.id;s.fz=true;left--}}
  for(const s of pl)if(s.r==null){const c=R.filter(r=>okRecipe(r,s.m));let b=null,bs=-1e9;const others=pl.filter(x=>x!==s&&x.r!=null);for(const r of c){const v=score(r,s,others,sl.length);if(v>bs){bs=v;b=r.id}}s.r=b}
- const ok2=(s,r,pl)=>r.id!==s.r&&okRecipe(r,s.m)&&!pl.some(x=>x!==s&&x.d===s.d&&x.r===r.id)&&(!s.batch||r.keep)&&pl.filter(x=>x!==s&&x.r===r.id).length<2;
+ addCourses(pl);
+ const ok2=(s,r,pl)=>r.id!==s.r&&crsOk(s,r)&&okRecipe(r,s.m)&&!pl.some(x=>x!==s&&x.d===s.d&&x.r===r.id)&&(!s.batch||r.keep)&&pl.filter(x=>x!==s&&x.r===r.id).length<2;
  for(let it=0;it<30;it++){const cur=costOf(needs(pl)).t;if(cur<=effBud())break;let bg=-1e9,bi=-1,br=null;
   for(let i=0;i<pl.length;i++){const s=pl[i];if(s.lock||s.fz||s.r==null)continue;const k=s.r,others=pl.filter(x=>x!==s);let q0=null;for(const r of R){if(!ok2(s,r,pl))continue;s.r=r.id;const g=cur-costOf(needs(pl)).t;s.r=k;if(g<=.05)continue;if(q0===null)q0=score(R[k],s,others,0,true);const v=g-Math.max(0,q0-score(r,s,others,0,true))*.45;if(v>bg+.01){bg=v;bi=i;br=r.id}}}
   if(bi<0)break;pl[bi].r=br}
@@ -2108,8 +2247,24 @@ function generate(keep){try{ev("menu_generado")}catch(e){}refreshStock();const s
    for(const r of R){if(!ok2(s,r,pl))continue;s.r=r.id;const nc=costOf(needs(pl)).t;s.r=k;if(nc>B||nc<=cur+.3)continue;if(q0===null)q0=score(R[k],s,others,0,true);
     const v=score(r,s,others,0,true)-q0+(nc-cur)*w;if(v>best){best=v;bi=i;br=r.id}}}
   if(bi<0)break;pl[bi].r=br}
- plan=pl;done={};curDay=null;persist()}
-function swap(i){refreshStock();LASTSW={i,r:plan[i].r,fz:plan[i].fz};const s=plan[i],o=plan.filter(x=>x!==s);const c=R.filter(r=>okRecipe(r,s.m)&&r.id!==s.r&&!o.some(x=>x.d===s.d&&x.r===r.id)&&(!s.batch||r.keep));if(!c.length)return;
+ addCourses(pl);pruneCourses(pl);GENPL=null;plan=pl;done={};curDay=null;persist()}
+const crsOk=(s,r)=>!s.crs||s.crs==="base"||s.crs==="extra"||course(r)===s.crs||(s.crs==="primero"&&course(r)!=="segundo"&&false);
+function addCourses(pl){GENPL=pl;
+ const fw=n=>n.toLowerCase().split(" ")[0],Lk=r=>(r.L||"").split(":")[0];
+ const pick=(s,others,T,kBase,filt)=>{const sib=pl.filter(x=>x.d===s.d&&x.m===s.m&&x.r!=null).map(x=>R[x.r]);let b=null,bs=-1e9;for(const r2 of R){if(!filt(r2))continue;if(sib.some(q=>fw(q.n)===fw(r2.n)||(Lk(q)===Lk(r2)&&Lk(q)!=="plate")))continue;if(s.batch&&!r2.keep&&(s.m==="c"||s.m==="n"))continue;if(pl.some(x=>x.d===s.d&&x.r===r2.id))continue;if(pl.filter(x=>x.r===r2.id).length>=2)continue;
+  const tmp=Object.assign({},s,{r:null});const v=score(r2,tmp,others,pl.length,true)+Math.abs(Math.log(mealT(s)/(r2.k*1.1)))*2.2-Math.abs(Math.log(T/(kBase+r2.k)/1.05))*7;if(v>bs){bs=v;b=r2}}return b};
+ for(let i=0;i<pl.length;i++){const s=pl[i];if(s.r==null||s.fz||s.crs)continue;const r=R[s.r],T=mealT(s);if(T<=r.k*FACMAX*1.03)continue;
+  const cn=s.m==="c"||s.m==="n",cm=course(r),need=cn?(cm==="primero"?"segundo":"primero"):"extra",others=pl.filter(x=>x!==s&&x.r!=null);let kBase=r.k,b=null;
+  if(cn){b=pick(s,others,T,kBase,r2=>r2.id!==r.id&&okRecipe(r2,s.m)&&course(r2)===need&&!(need==="segundo"&&r2.pt===r.pt&&r.pt!=="otro")&&!(cm==="unico"&&!(r2.k<=420||/^(ensalada|crema|sopa|gazpacho|salmorejo|verduras|menestra|pisto)/i.test(r2.n))));
+   if(!b)b=pick(s,others,T,kBase,r2=>r2.id!==r.id&&okRecipe(r2,s.m)&&course(r2)!==cm&&r2.k<=700)}
+  else b=pick(s,others,T,kBase,r2=>r2.id!==r.id&&(okRecipe(r2,s.m)||okRecipe(r2,"s"))&&r2.k<=400&&r2.pt!==r.pt);
+  let added=0;if(b){const add={d:s.d,m:s.m,cookDay:s.cookDay,batch:s.batch,r:b.id,lock:false,fz:false,crs:cn?need:"extra"};s.crs=cn?(need==="primero"?"segundo":"primero"):"base";if(add.crs==="primero"){pl.splice(i,0,add);i++}else{pl.splice(i+1,0,add)}added=1;kBase+=b.k}
+  // si con dos platos aún no llega (pocas comidas al día), un complemento: fruta, yogur, frutos secos…
+  if(cn&&T>kBase*FACMAX*1.03){const e=pick(s,others,T,kBase,r2=>(okRecipe(r2,"s")||okRecipe(r2,"d"))&&r2.k<=450);if(e){if(!s.crs)s.crs="base";pl.splice(i+1+added,0,{d:s.d,m:s.m,cookDay:s.cookDay,batch:s.batch,r:e.id,lock:false,fz:false,crs:"extra"});added++}}
+  i+=added}}
+function pruneCourses(pl){for(let i=pl.length-1;i>=0;i--){const s=pl[i];if(!s.crs||s.r==null||s.lock)continue;const g=pl.filter(x=>x.d===s.d&&x.m===s.m&&x.r!=null);if(g.length<2)continue;const main=g.find(x=>x.crs==="segundo"||x.crs==="base")||g.find(x=>x.crs!=="extra")||g[0];if(s===main)continue;
+  const rest=g.filter(x=>x!==s).reduce((a,x)=>a+R[x.r].k,0);if(mealT(main)<=rest*FACMAX*1.03){pl.splice(i,1);if(g.length===2)main.crs=undefined}}}
+function swap(i){refreshStock();LASTSW={i,r:plan[i].r,fz:plan[i].fz};const s=plan[i],o=plan.filter(x=>x!==s);const c=R.filter(r=>crsOk(s,r)&&okRecipe(r,s.m)&&r.id!==s.r&&!o.some(x=>x.d===s.d&&x.r===r.id)&&(!s.batch||r.keep));if(!c.length)return;
  const sc=c.map(r=>[score(r,s,o,plan.length),r.id]).sort((a,b)=>b[0]-a[0]).slice(0,5);s.r=sc[Math.floor(rnd()*sc.length)][1];s.fz=false;persist();renderRes();toast("Receta cambiada","Deshacer","undoSw")}
 /* ================= GUARDADO (navegador + base de datos de la página) ================= */
 function persist(){if(plan)plan.forEach(s=>s.rn=s.r!=null&&R[s.r]?R[s.r].n:null);const t=Date.now();store.set("cfg",S);store.set("plan",plan);store.set("done",done);store.set("ov",OV);store.set("fz",FZ);store.set("hist",HIST);store.set("t",t);}
@@ -2152,7 +2307,8 @@ const STEPS=[
  ${seg2(i,"act",[["sent","Sentado"],["pie","Se mueve"],["act","Muy activo"]],p.act)}${seg2(i,"goal",[["perder","Perder"],["mant","Mantener"],["ganar","Ganar"]],p.goal)}<small class="lsub">≈ ${nf(pTG(p))} kcal al día${+p.age<14?" (cálculo para niños, orientativo)":""}</small></div>`).join("")}`},
 {t:"Tu semana",s:"Marca los días, las comidas y cuándo cocinas.",p:"Tortilla de patatas con ensalada",v:()=>`<div class="seg" style="margin-bottom:14px"><button data-pre="all">Toda la semana</button><button data-pre="lab">Solo laborables</button><button data-pre="cn">Solo comida y cena</button><button data-pre="dcns">Las 4 comidas</button></div>
  <div class="days">${S.days.map((d,i)=>`<div class="dy${d.on?"":" off"}"><button class="dn" data-don="${i}" aria-pressed="${d.on}"><i>${d.on?"✓":""}</i>${DAYS[i]}</button><div class="ms">${"dcns".split("").map(m=>`<button class="chip" data-dm="${i}${m}" aria-pressed="${d.on&&d.m.includes(m)}" ${d.on?"":"disabled"}>${MEALS[m][0]}</button>`).join("")}<span class="sep"></span><button class="chip ck" data-cook="${i}" aria-pressed="${d.cook}" ${d.on?"":"disabled"}>${d.cook?"Cocino":"Táper"}</button>${S.train==="no"?"":`<button class="chip gy" data-gym="${i}" aria-pressed="${d.gym}" ${d.on?"":"disabled"}>${d.gym?"Entreno":"Descanso"}</button>`}</div></div>`).join("")}</div>
- <label class="tgl"><input type="checkbox" id="cover" ${S.cover?"checked":""}> Las comidas del menú cubren todas mis calorías del día <small>(desmárcalo si lo que no está en el menú lo comes por tu cuenta)</small></label>`},
+ <label class="tgl"><input type="checkbox" id="cover" ${S.cover?"checked":""}> Las comidas del menú cubren todas mis calorías del día <small>(desmárcalo si lo que no está en el menú lo comes por tu cuenta)</small></label>
+ <label class="tgl"><input type="checkbox" id="fv5t" ${S.fv5!==false?"checked":""}> Recordarme las 5 raciones de fruta y verdura al día</label>`},
 {t:"Deporte y suplementos",s:"Los días que entrenas comes algo más. Si no haces deporte ni tomas nada, pulsa «Siguiente».",p:"Batido de plátano, avena y cacahuete",art:DUMB,v:()=>`<div class="lab">¿Haces ejercicio?</div>${seg("train",[["si","Sí"],["no","No"]],S.train||"no")}
  ${S.train==="si"?`<div class="lab">¿Qué días?</div><div class="seg gdays">${S.days.map((d,i)=>`<button class="chip gy" data-gym="${i}" aria-pressed="${d.gym}" ${d.on?"":"disabled title='Ese día no está en tu menú'"}>${DAYS[i].slice(0,3)}</button>`).join("")}</div><p class="note">${(()=>{const n=S.days.filter(d=>d.gym).length,t=TG();return n?`${n} ${n===1?"día":"días"} de entreno: esos días el menú sube a unas ${nf(t.gym)} kcal (en descanso, ${nf(t.rest)}).`:"Marca al menos un día."})()}</p><div class="lab">¿Qué haces sobre todo?</div>${seg("pf.gt",Object.entries(MET).map(([k,v])=>[k,v[1]]),MET[S.pf.gt]?S.pf.gt:"fuerza")}<div class="lab">¿Cuánto dura cada sesión?</div>${seg("pf.gmin",[[30,"30 min"],[45,"45 min"],[60,"1 hora"],[90,"1 h 30"],[120,"2 horas"]],S.pf.gmin)}`:""}
  <div class="lab">¿Tomas suplementos?</div><div class="supg"><div class="supc"><div class="si">${SCOOP}</div><div><b>Creatina</b>${seg("su.creaG",[[0,"No tomo"],[3,"3 g al día"],[5,"5 g al día"]],S.su.crea?S.su.creaG:0)}<small>Solo sale como recordatorio diario: no aporta calorías.</small></div></div>
@@ -2184,7 +2340,7 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function bindStep(){const bud=$("#bud");if(bud)bud.oninput=e=>{S.bud=+e.target.value;$("#budV").textContent=eur(S.bud);save()};
  document.querySelectorAll("[data-pf]").forEach(inp=>inp.oninput=e=>{const k=e.target.dataset.pf,v=e.target.value;S.pf[k]=k==="man"?(v&&+v>=1000?+v:null):(+v||S.pf[k]);save();$("#tgb").innerHTML=tgBox();const ib=$("#imcBox");if(ib&&!ib.hidden)ib.innerHTML=imcHTML()});
  const cm=$("#cmaxR");if(cm)cm.oninput=e=>{S.cmax=+e.target.value;$("#cmaxV").textContent=fmtMin(S.cmax);save()};
- const cv=$("#cover");if(cv)cv.onchange=e=>{S.cover=e.target.checked;save()};
+ const cv=$("#cover");if(cv)cv.onchange=e=>{S.cover=e.target.checked;save()};const fvt=$("#fv5t");if(fvt)fvt.onchange=e=>{S.fv5=e.target.checked;save()};
  for(const[q,r,key]of[["#disQ","#disR","dis"],["#limQ","#limR","lim"]]){const qi=$(q);if(!qi)continue;qi.oninput=()=>{const v=norm(qi.value.trim());const out=$(r);if(v.length<2){out.innerHTML="";return}const ks=[...new Set([...Object.keys(DISG),...Object.keys(ING)])].filter(k=>(k==="queso"||ING[k])&&!["sal","aceite","pimienta","azucar"].includes(k)&&norm(disName(k)).includes(v)&&!S[key].includes(k)).slice(0,8);out.innerHTML=ks.length?ks.map(k=>`<button class="chip${key==="dis"?" bad":""}" data-tog="${key}" data-v="${k}" aria-pressed="false">+ ${esc(disName(k))}</button>`).join(""):'<small class="lsub">No lo encuentro en nuestras recetas.</small>'}}
  document.querySelectorAll("[data-pp]").forEach(inp=>inp.oninput=()=>{const[i,f]=inp.dataset.pp.split(".");PP();S.pp[+i][f]=f==="name"?inp.value.slice(0,20):+inp.value;save()});
  const ls=$("#lowsalt");if(ls)ls.onchange=e=>{S.lowsalt=e.target.checked;save()};
@@ -2211,16 +2367,30 @@ function renderKpi(){const c=costOf(needs(plan));const ra=plan.filter(s=>s.r!=nu
  const k=tot.reduce((a,x)=>a+x.k,0)/Math.max(1,ds.length),kt=tg.reduce((a,x)=>a+x,0)/Math.max(1,ds.length),p=tot.reduce((a,x)=>a+x.p,0)/Math.max(1,ds.length);
  $("#kKcal").textContent=nf(k);$("#kKcal2").textContent=`de ${nf(kt)} de objetivo medio`;$("#kProt").textContent=Math.round(p)+" g";$("#kProt2").textContent=`de ${t.prot} g al día`}
 function rcost(r,x=1){return Object.entries(r.ing).reduce((a,[id,q])=>a+(S.pan.includes(id)?0:q*x/pk(id).pack*pk(id).price),0)}
-function suppCards(d){let h="";if(S.su.crea)h+=`<div class="spc"><div class="si">${SCOOP}</div><div><small>TODOS LOS DÍAS</small><b>Creatina ${S.su.creaG} g</b><span>Con agua o en el batido. 0 kcal.</span></div></div>`;
- const sh=shake(d);if(sh)h+=`<div class="spc"><div class="si">${SHAKER}</div><div><small>${S.days[d].gym?"DESPUÉS DE ENTRENAR":"CUANDO QUIERAS"}</small><b>Batido de proteína ${S.su.protG} g</b><span class="num">${nf(sh.k)} kcal · ${Math.round(sh.p)} g prot · ${S.su.milk?"con leche":"con agua"}</span></div></div>`;return h}
+/* creatina y batido: interruptor «tomado» por día (el batido tomado se apunta en el Diario) */
+function supOn(d,k){const iso=addDays(S.week,d),L=(typeof LOG!=="undefined"&&LOG[iso])||[];return L.some(e=>e.sup===k)}
+function supToggle(d,k){const iso=addDays(S.week,d);LOG[iso]=(LOG[iso]||[]).filter(e=>e.sup!==k);if(!supOn(d,k)){}
+ const was=(store.get("supd",{})[iso]||{})[k];const SD=store.get("supd",{});SD[iso]=SD[iso]||{};SD[iso][k]=!was;store.set("supd",SD);
+ if(!was){if(k==="bat"){const sh=shake(d)||{k:S.su.protG*4,p:S.su.protG*.8,c:0,fa:0};LOG[iso].push({id:Date.now().toString(36),sup:"bat",meal:"s",name:"Batido de proteína",k:sh.k,p:sh.p,c:sh.c,fa:sh.fa})}else LOG[iso].push({id:Date.now().toString(36),sup:"crea",meal:"s",name:"Creatina",k:0,p:0,c:0,fa:0})}
+ saveLog()}
+function supDone(d,k){const iso=addDays(S.week,d);return!!(store.get("supd",{})[iso]||{})[k]}
+function suppCards(d){let h="";const tk=(k,lab)=>`<span class="spt${supDone(d,k)?" on":""}" aria-hidden="true">${supDone(d,k)?"✓":""}</span>`;
+ if(S.su.crea)h+=`<button class="spc tg" data-sup="crea" data-supday="${d}" aria-pressed="${supDone(d,"crea")}"><div class="si">${SCOOP}</div><div><small>TODOS LOS DÍAS</small><b>Creatina ${S.su.creaG} g</b><span>${supDone(d,"crea")?"Tomada ✓":"Toca cuando la tomes"} · 0 kcal</span></div>${tk("crea")}</button>`;
+ const sh=shake(d);if(sh)h+=`<button class="spc tg" data-sup="bat" data-supday="${d}" aria-pressed="${supDone(d,"bat")}"><div class="si">${SHAKER}</div><div><small>${S.days[d].gym?"DESPUÉS DE ENTRENAR":"CUANDO QUIERAS"}</small><b>Batido de proteína ${S.su.protG} g</b><span class="num">${supDone(d,"bat")?"Tomado ✓ · apuntado en el Diario":`${nf(sh.k)} kcal · ${Math.round(sh.p)} g prot · ${S.su.milk?"con leche":"con agua"}`}</span></div>${tk("bat")}</button>`;return h}
+/* 5 al día: raciones de fruta y verdura del menú (80 g = 1 ración) */
+const FV_NO=["ajo","jengibre","cilantro","limon","lima","patata","boniato"];
+function fvDay(d){let g=0;for(const s of plan)if(s.d===d&&s.r!=null&&!s.out&&R[s.r]){const x=fac(s);for(const[id,q]of Object.entries(R[s.r].ing)){const I=ING[id];if(I&&I[1]==="Fruta y verdura"&&!FV_NO.includes(id))g+=q*x}}
+ const ex=((store.get("fv",{}))[addDays(S.week,d)]||0);return{menu:Math.min(5,Math.floor(g/80)),ex}}
+function fvBox(d){if(S.fv5===false)return"";const f=fvDay(d),tot=Math.min(5,f.menu+f.ex),miss=5-tot;
+ return`<div class="fv5"><div class="fvd" aria-label="${tot} de 5 raciones">${[0,1,2,3,4].map(i=>`<i class="${i<f.menu?"m":i<tot?"x":""}"></i>`).join("")}</div><div><b>${tot>=5?"¡5 al día conseguidas!":`${tot} de 5 raciones de fruta y verdura`}</b><span>${f.menu} vienen del menú${f.ex?`, ${f.ex} añadidas por ti`:""}.${miss>0?` Te ${miss>1?`faltan ${miss}`:"falta 1"}: una pieza de fruta en el desayuno o de postre, o un puñado de verdura cruda, cuentan como una.`:""}</span></div><div class="fvb"><button data-fv="1" data-fvday="${d}" aria-label="He comido una ración más">+1</button>${f.ex?`<button data-fv="-1" data-fvday="${d}" aria-label="Quitar una ración">−</button>`:""}</div></div>`}
 function renderPlan(){const el=$("#p-plan");if(!plan.length){el.innerHTML='<p class="warn">No hay días ni comidas marcados. Pulsa «Cambiar preferencias».</p>';return}
  const ds=[...new Set(plan.map(s=>s.d))];if(curDay==null||!ds.includes(curDay))curDay=ds[0];
  const miss=plan.filter(s=>s.r==null).length,T=dayTot(curDay),tg=dayT(curDay),t=TG(),gym=S.days[curDay].gym;
  const nwk=todayISO()>=addDays(S.week,7);el.innerHTML=bkNag()+(nwk?`<div class="nwb"><div><b>Ha empezado una semana nueva</b><span>Guarda esta en el historial y crea el menú de la semana del ${fdate(addDays(S.week,7))}.</span></div><button class="btn pri" id="newWeek2">Empezar la semana nueva</button></div>`:"")+`<div class="dpills" role="tablist">${ds.map(d=>`<button class="dp${S.days[d].gym?" g":""}" data-day="${d}" aria-selected="${d===curDay}"><b>${DAYS[d].slice(0,3)}</b><small class="num">${nf(dayTot(d).k)} kcal</small><em>${S.days[d].gym?"Entreno":"Descanso"}</em></button>`).join("")}</div>
- <div class="dhd"><div><h2>${DAYS[curDay]}</h2><p>${(()=>{const sh=T.k<tg*.85&&!S.cover?`<b class="lowk">Este día se queda en ${nf(T.k)} de ${nf(tg)} kcal: añade algo (fruta, frutos secos, un yogur) o cambia alguna receta.</b> `:"";const pr=T.p<t.prot*.8?`<b class="lowk">Poca proteína para tu objetivo (${Math.round(T.p)} de ${t.prot} g).</b> `:"";return sh+pr})()}${t.manLow?`<b class="lowk">Has puesto ${nf(+S.pf.man)} kcal: está por debajo de lo recomendable para ti (unas ${nf(t.floor)}). Coméntalo con un profesional antes de seguir así.</b> `:""}${gym?`Día de entreno (${MET[S.pf.gt][1].toLowerCase()}, ${S.pf.gmin} min): más energía y más hidratos.`:"Día de descanso: misma proteína, algo menos de energía."}${S.days[curDay].cook?" Hoy cocinas.":""}</p></div>
+ <div class="dhd"><div><h2>${DAYS[curDay]}</h2><p>${(()=>{const cap=plan.some(s=>s.d===curDay&&s.r!=null&&!s.out&&!s.fz&&facRaw(s)>FACMAX),sh=T.k<tg*.85&&(cap||!S.cover)?`<b class="lowk">${cap?"Las raciones tienen un tope razonable (×1,25) y no llegan solas a tus calorías. ":""}Este día se queda en ${nf(T.k)} de ${nf(tg)} kcal: añade algo (fruta, frutos secos, un yogur) o cambia alguna receta.</b> `:"";const pr=T.p<t.prot*.8?`<b class="lowk">Poca proteína para tu objetivo (${Math.round(T.p)} de ${t.prot} g).</b> `:"";return sh+pr})()}${t.manLow?`<b class="lowk">Has puesto ${nf(+S.pf.man)} kcal: está por debajo de lo recomendable para ti (unas ${nf(t.floor)}). Coméntalo con un profesional antes de seguir así.</b> `:""}${gym?`Día de entreno (${MET[S.pf.gt][1].toLowerCase()}, ${S.pf.gmin} min): más energía y más hidratos.`:"Día de descanso: misma proteína, algo menos de energía."}${S.days[curDay].cook?" Hoy cocinas.":""}</p></div>
   <div class="dm"><div><small>Energía</small><b class="num">${nf(T.k)} <span>/ ${nf(tg)} kcal</span></b><div class="bar"><i style="width:${Math.min(100,T.k/tg*100)}%"></i></div></div><div><small>Proteína</small><b class="num">${Math.round(T.p)} <span>/ ${t.prot} g</span></b><div class="bar"><i style="width:${Math.min(100,T.p/t.prot*100)}%;background:#d23f29"></i></div></div></div></div>
- <div class="mgrid">${plan.map((s,i)=>[s,i]).filter(([s])=>s.d===curDay).map(([s,i])=>{if(s.r==null)return`<div class="mc"><div class="ph" style="display:grid;place-items:center;color:#fff;padding:20px">Ninguna receta cumple tus filtros para ${MEALS[s.m][0].toLowerCase()}.</div></div>`;
-  const r=R[s.r],x=fac(s);return`<article class="mc${s.lock?" lk":""}${s.out?" isout":""}"><button class="ph" data-open="${r.id}" data-x="${x}" aria-label="Ver receta ${esc(r.n)}">${pic(r,400,410)}${s.out?`<span class="outb">Comiste fuera</span>`:""}<span class="tp">${s.fz?"Del congelador":s.batch?`Táper del ${DAYS[s.cookDay].toLowerCase()}`:CUIS[r.c]}</span>${S.fav.includes(r.n)?'<span class="fv">♥</span>':""}<span class="ov"><small>${MEALS[s.m][1]}</small><b>${esc(r.n)}</b></span></button>
+ ${fvBox(curDay)}<div class="mgrid">${plan.map((s,i)=>[s,i]).filter(([s])=>s.d===curDay).map(([s,i])=>{if(s.r==null)return`<div class="mc"><div class="ph" style="display:grid;place-items:center;color:#fff;padding:20px">Ninguna receta cumple tus filtros para ${MEALS[s.m][0].toLowerCase()}.</div></div>`;
+  const r=R[s.r],x=fac(s);return`<article class="mc${s.lock?" lk":""}${s.out?" isout":""}"><button class="ph" data-open="${r.id}" data-x="${x}" aria-label="Ver receta ${esc(r.n)}">${pic(r,400,410)}${s.out?`<span class="outb">Comiste fuera</span>`:""}<span class="tp">${s.fz?"Del congelador":s.batch?`Táper del ${DAYS[s.cookDay].toLowerCase()}`:CUIS[r.c]}</span>${S.fav.includes(r.n)?'<span class="fv">♥</span>':""}<span class="ov"><small>${s.crs==="primero"?MEALS[s.m][0].toUpperCase()+" · PRIMER PLATO":s.crs==="segundo"?MEALS[s.m][0].toUpperCase()+" · SEGUNDO PLATO":s.crs==="extra"?MEALS[s.m][0].toUpperCase()+" · Y ADEMÁS":MEALS[s.m][1]}</small><b>${esc(r.n)}</b></span></button>
   <div class="ft"><span class="mt num">${nf(r.k*x)} kcal · ${Math.round(r.p*x)} g prot · ${r.t} min<br>Ración ×${x.toLocaleString("es-ES")} · ${s.fz?"ya hecho":eur(rcost(r,x))}</span>${s.out?`<button data-unout="${i}">Deshacer</button><button data-lgopen="${s.m}" data-lgday="${s.d}">Apuntar qué comí</button>`:`<button data-swap="${i}" aria-label="Cambiar receta">Cambiar</button><button data-lock="${i}" aria-pressed="${s.lock}">${s.lock?"Fijada":"Fijar"}</button><button data-out="${i}" title="Se recalcula la compra y no se desperdicia nada">Comí fuera</button>`}</div></article>`}).join("")}${suppCards(curDay)}</div>
  <div class="sec-h" style="margin-top:34px"><h2 style="font-size:26px">La semana de un vistazo</h2></div>
  <div class="wkstrip">${ds.map(d=>`<button class="wkd" data-day="${d}"><small>${DAYS[d].slice(0,3)}${S.days[d].gym?" · entreno":""}</small><div class="th">${plan.filter(s=>s.d===d&&s.r!=null).map(s=>`<div>${dish(R[s.r],400,400)}</div>`).join("")}</div></button>`).join("")}</div>
@@ -2533,6 +2703,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(d.t)tab(d.t)
  else if(d.day!=null){curDay=+d.day;renderPlan();if(t.classList.contains("wkd"))scrollTo({top:0,behavior:"smooth"})}
  else if(d.open!=null)openR(+d.open,+d.x||1)
+ else if(d.sup){supToggle(+d.supday,d.sup);renderPlan()}
+ else if(d.fv){const iso=addDays(S.week,+d.fvday),F=store.get("fv",{});F[iso]=Math.max(0,Math.min(5,(F[iso]||0)+(+d.fv)));store.set("fv",F);renderPlan()}
  else if(d.swap!=null)swap(+d.swap)
  else if(d.lock!=null){plan[+d.lock].lock=!plan[+d.lock].lock;persist();renderPlan()}
  else if(d.tm){startTimer(+d.tm,d.lbl);t.textContent="⏱ En marcha"}
