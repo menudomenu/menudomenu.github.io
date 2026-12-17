@@ -124,7 +124,7 @@ export function nuevoRegalo({ forma = 'cubo', color = '#e85d75', lazo: colorLazo
 }
 
 // ---------- Los regalos de los Reyes ----------
-const oroM = () => new THREE.MeshStandardMaterial({ color: '#d6b064', metalness: 0.6, roughness: 0.3 });
+const oroM = () => new THREE.MeshStandardMaterial({ color: '#e2b552', metalness: 0.3, roughness: 0.42 });
 
 export function regaloOro() {
   // Cofre de madera con monedas de oro

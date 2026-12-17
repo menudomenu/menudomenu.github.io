@@ -21,9 +21,9 @@ svg .relleno { fill: currentColor; stroke: none; }
 
 /* cielo: el fondo claro se difumina hacia arriba en azul malva */
 #cielo { position: fixed; inset: 0; background:
-  radial-gradient(ellipse 70% 45% at 50% 0%, rgba(173, 170, 214, .55), transparent 70%),
-  linear-gradient(180deg, #c9c9e3 0%, #d9d6ea 22%, #e9e5ea 46%, var(--fondo) 68%); }
-#cielo i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .7; animation: titila 4s ease-in-out infinite; }
+  radial-gradient(ellipse 80% 40% at 50% 0%, rgba(96, 92, 150, .45), transparent 75%),
+  linear-gradient(180deg, #8e8dbb 0%, #aeaed2 13%, #d5d6e6 30%, #e8e5ea 46%, #f4f1ec 64%); }
+#cielo i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .85; animation: titila 4s ease-in-out infinite; }
 @keyframes titila { 50% { opacity: .15; } }
 #mundo { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; outline: none; }
 #mundo:active { cursor: grabbing; }
