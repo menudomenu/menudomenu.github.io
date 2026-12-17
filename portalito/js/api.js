@@ -49,6 +49,8 @@ function proximoReyes(t) {
   const este = new Date(y, 0, 6).getTime();
   return new Date(t < este ? este : new Date(y + 1, 0, 6).getTime()).toISOString();
 }
+export const normaliza = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const formatea = k => { const n = normaliza(k); return n.length === 8 ? n.slice(0, 4) + '-' + n.slice(4) : n; };
 function codigoAzar(n = 7) {
   const L = 'abcdefghjkmnpqrstuvwxyz23456789'; let c = '';
   const a = crypto.getRandomValues(new Uint8Array(n));
@@ -60,7 +62,7 @@ const demo = {
     await espera(400);
     nombre = (nombre || '').trim().replace(/\s+/g, ' ');
     if (!nombre || nombre.length > 40) throw new Error('El nombre debe tener entre 1 y 40 letras');
-    const db = lee(), codigo = codigoAzar(), clave = codigoAzar(24);
+    const db = lee(), codigo = codigoAzar(), k = codigoAzar(8).toUpperCase(), clave = k.slice(0, 4) + '-' + k.slice(4);
     db.portales[codigo] = { codigo, nombre, clave, abre: proximoReyes(ahora()), creado: new Date(ahora()).toISOString(), regalos: [] };
     guarda(db);
     return { codigo, clave, nombre, abre: db.portales[codigo].abre };
@@ -71,7 +73,7 @@ const demo = {
     if (!p) return null;
     return {
       codigo: p.codigo, nombre: p.nombre, abre: p.abre, creado: p.creado, ahora: new Date(ahora()).toISOString(),
-      dueno: !!clave && clave === p.clave,
+      dueno: !!clave && normaliza(clave) === normaliza(p.clave),
       regalos: p.regalos.map(({ id, de, tipo, forma, color, lazo, estampado, creado }) => ({ id, de, tipo, forma, color, lazo, estampado, creado }))
     };
   },
@@ -88,13 +90,13 @@ const demo = {
   async abrirRegalos(codigo, clave) {
     await espera(300);
     const p = lee().portales[codigo];
-    if (!p || p.clave !== clave) throw new Error('Solo quien abrió el portal puede abrir sus regalos');
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede abrir sus regalos');
     if (ahora() < Date.parse(p.abre)) throw new Error('Todavía no: los regalos se abren el 6 de enero');
     return p.regalos.map(({ id, texto, imagen }) => ({ id, texto, imagen }));
   },
   async quitarRegalo(codigo, clave, id) {
     const db = lee(), p = db.portales[codigo];
-    if (!p || p.clave !== clave) throw new Error('Solo quien abrió el portal puede quitar regalos');
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede quitar regalos');
     p.regalos = p.regalos.filter(r => r.id !== id); guarda(db); return true;
   }
 };

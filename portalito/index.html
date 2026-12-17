@@ -3,152 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portalito · Deja un regalo en mi portal de Belén</title>
-<meta name="description" content="Abre tu portal de Belén, comparte el enlace y deja que tus amigos te dejen regalos (cartas, dibujos o fotos). Se abren todos el 6 de enero, Día de Reyes.">
-<meta name="theme-color" content="#1a1640">
+<title>Portalito · Un portal de Belén lleno de regalos</title>
+<meta name="description" content="Abre tu portal de Belén y comparte el enlace: tus amigos te dejan cartas, dibujos o fotos envueltas junto al pesebre. Se abren el 6 de enero, Día de Reyes.">
+<meta name="theme-color" content="#f1eee8">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Portalito ⭐ Déjame un regalo en mi portal">
+<meta property="og:title" content="Portalito · Déjame un regalo en mi portal">
 <meta property="og:description" content="Deja una carta, un dibujo o una foto junto al pesebre. Se abrirá el 6 de enero, Día de Reyes.">
 <meta property="og:image" content="https://menudomenu.eu/portalito/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
 <script src="config.js"></script>
 </head>
 <body>
-<canvas id="mundo" aria-label="Escena en 3D de un portal de Belén entre dunas, bajo una estrella"></canvas>
-<div id="cargando"><div class="estrellita">⭐</div><p>Siguiendo la estrella…</p></div>
+<div id="cielo" aria-hidden="true"></div>
+<canvas id="mundo" aria-label="Una isla de arena con un portal de Belén, bajo una estrella dorada"></canvas>
+<div id="cargando"><p>Siguiendo la estrella…</p></div>
 
 <header class="barra">
-  <a class="logo" href="./" data-ir="inicio"><span class="logo-est">⭐</span> Portalito</a>
+  <a class="logo" href="./">Portalito</a>
   <div class="barra-der">
-    <span id="modo-prueba" class="pildora prueba" hidden title="Modo prueba: todo se guarda solo en este navegador">Modo prueba</span>
-    <button class="btn-icono" id="b-info" aria-label="Cómo funciona">?</button>
+    <span id="modo-prueba" class="prueba" hidden title="Todo se guarda solo en este navegador">Modo prueba</span>
+    <button class="icono" id="b-info" aria-label="Cómo funciona">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.6"/><circle cx="12" cy="16.9" r=".6" class="relleno"/></svg>
+    </button>
   </div>
 </header>
 
 <!-- Portada -->
 <main id="inicio" class="pantalla" hidden>
-  <div class="tarjeta portada">
-    <p class="antetitulo">Hasta el 6 de enero</p>
-    <h1>Abre tu portal<br>de Belén</h1>
-    <p class="texto">Comparte tu enlace y deja que tu gente te deje regalos junto al pesebre: una carta, un dibujo, un poema o una foto. Nadie los puede ver… hasta la mañana de Reyes.</p>
-    <form id="f-crear" class="fila-form" autocomplete="off">
-      <label class="prefijo" for="i-nombre">Portal de</label>
-      <input id="i-nombre" maxlength="40" placeholder="tu nombre" required>
-      <button class="btn principal" type="submit">Abrir mi portal</button>
-    </form>
-    <p class="error" id="e-crear" hidden></p>
-    <div id="mis-portales" hidden>
-      <p class="mini-titulo">Tus portales</p>
-      <ul id="lista-mios" class="lista-mios"></ul>
-    </div>
-    <details class="codigo">
-      <summary>¿Te han pasado un código?</summary>
-      <form id="f-codigo" class="fila-form">
-        <input id="i-codigo" maxlength="12" placeholder="p. ej. k7mq2ab" autocapitalize="off">
-        <button class="btn" type="submit">Ir</button>
-      </form>
-    </details>
+  <div class="titular">
+    <h1>Un portal de Belén<br>lleno de regalos.</h1>
+    <p>Tus amigos te dejan una carta, un dibujo o una foto junto al pesebre. Los abres el 6 de enero.</p>
   </div>
-  <footer class="pie"><span>Hecho con cariño, sin anuncios</span><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Invítame a un café</a></footer>
+  <div class="abajo">
+    <button class="btn" id="b-crear">Abrir mi portal</button>
+    <button class="pastilla" id="b-entrar">
+      <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14.5 8.5l1.5 1.5"/></svg>
+      ¿Ya tienes un portal? <b>Entra con tu código</b>
+    </button>
+    <div id="mis-portales" class="mios" hidden></div>
+    <a class="cafe" data-kofi target="_blank" rel="noopener" hidden>
+      <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      ¿Te gusta Portalito? <span>Invítame a un café</span>
+    </a>
+  </div>
 </main>
 
 <!-- Vista de un portal -->
 <section id="portal" class="pantalla" hidden>
-  <div class="cabecera-portal">
+  <div class="titular">
     <h1 id="p-titulo">Portal de …</h1>
-    <div class="chips">
-      <span class="chip" id="p-cuenta">🗓️ …</span>
-      <span class="chip" id="p-num">🎁 0 regalos</span>
-    </div>
+    <p id="p-info"></p>
   </div>
-  <div class="pie-portal">
+  <div class="abajo">
     <p class="pista" id="p-pista"></p>
-    <div class="acciones">
-      <button class="btn secundario" id="b-invitar" hidden>📤 Invitar</button>
-      <button class="btn principal grande" id="b-regalar">🎁 Dejar un regalo</button>
+    <div class="botones">
+      <button class="btn claro" id="b-invitar" hidden>Invitar</button>
+      <button class="btn" id="b-regalar">Dejar un regalo</button>
     </div>
+    <a class="cafe" data-kofi target="_blank" rel="noopener" hidden>
+      <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      ¿Te gusta Portalito? <span>Invítame a un café</span>
+    </a>
   </div>
 </section>
 
 <section id="noexiste" class="pantalla" hidden>
-  <div class="tarjeta portada">
-    <h1>Este portal no aparece 🐪</h1>
+  <div class="titular">
+    <h1>Este portal no aparece.</h1>
     <p class="texto">Puede que el enlace esté incompleto. Pide que te lo vuelvan a mandar, o abre tu propio portal.</p>
-    <a class="btn principal" href="./">Abrir mi portal</a>
   </div>
+  <div class="abajo"><a class="btn" href="./">Abrir mi portal</a></div>
 </section>
 
 <!-- Ventanas -->
+<dialog id="m-crear" class="ventana hoja">
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Abre tu portal</h2>
+  <p class="sub">Así lo verán quienes te dejen un regalo.</p>
+  <form id="f-crear" autocomplete="off">
+    <label class="campo"><span>Tu nombre</span><input id="i-nombre" maxlength="40" placeholder="Lucía" required></label>
+    <p class="vista-nombre">Se llamará <em id="v-nombre">Portal de Lucía</em></p>
+    <p class="error" id="e-crear" hidden></p>
+    <button class="btn ancho" type="submit">Abrir mi portal</button>
+    <p class="nota">Gratis y sin crear cuenta.</p>
+  </form>
+</dialog>
+
+<dialog id="m-entrar" class="ventana">
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Entrar a tu portal</h2>
+  <p class="sub">Pega el enlace de tu portal o escribe sus dos códigos.</p>
+  <form id="f-entrar" autocomplete="off">
+    <label class="campo"><span>Código del portal</span><input id="i-codigo" maxlength="200" placeholder="k7mq2ab" autocapitalize="off" required></label>
+    <p class="ayuda">Son las letras del final del enlace: <code>…/portalito/?p=<b>k7mq2ab</b></code></p>
+    <label class="campo"><span>Código de acceso <i>Solo si es tuyo</i></span><input id="i-acceso" maxlength="12" placeholder="ABCD-EFGH" autocapitalize="characters"></label>
+    <p class="ayuda">Con él abres tus regalos el 6 de enero. Sin él entras como visitante.</p>
+    <button class="btn ancho" type="submit">Ver el portal</button>
+  </form>
+</dialog>
 
 <dialog id="m-compartir" class="ventana">
-  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-  <h2>¡Tu portal está listo! ⭐</h2>
-  <p>Manda este enlace a quien quieras. Podrán dejarte regalos hasta el <b class="f-abre">6 de enero</b>, y ese día los abrirás todos.</p>
-  <div class="enlace"><input id="c-enlace" readonly><button class="btn" id="b-copiar">Copiar</button></div>
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="c-titulo">Tu portal está listo</h2>
+  <p class="sub">Manda este enlace a quien quieras. Podrán dejarte regalos hasta el <span class="f-abre">6 de enero</span>, y ese día los abrirás todos.</p>
+  <div class="enlace"><input id="c-enlace" readonly aria-label="Enlace del portal"><button class="btn peq" id="b-copiar">Copiar</button></div>
   <div class="botonera">
-    <a class="btn whatsapp" id="b-wa" target="_blank" rel="noopener">WhatsApp</a>
-    <button class="btn" id="b-compartir">Compartir…</button>
+    <a class="btn claro" id="b-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button class="btn claro" id="b-compartir">Compartir</button>
   </div>
-  <details class="secreto">
-    <summary>🔑 Tu enlace secreto (para abrirlo desde otro móvil)</summary>
-    <p>Este enlace te identifica como dueño del portal: con él puedes abrir los regalos desde cualquier dispositivo. <b>No lo compartas.</b> Guárdalo en tus notas por si borras el navegador.</p>
-    <div class="enlace"><input id="c-secreto" readonly><button class="btn" id="b-copiar2">Copiar</button></div>
-  </details>
+  <div class="acceso" id="c-acceso-caja">
+    <p class="mini-titulo">Tu código de acceso</p>
+    <div class="codigo-acceso"><span id="c-acceso">ABCD-EFGH</span><button class="btn peq claro" id="b-copiar2">Copiar</button></div>
+    <p class="ayuda">Guárdalo. Con él entras como dueño desde cualquier móvil y abres tus regalos el 6 de enero. No lo compartas.</p>
+  </div>
 </dialog>
 
 <dialog id="m-regalo" class="ventana ancha">
-  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-  <div class="pasos"><span class="paso activo">1. Qué</span><span class="paso">2. Envoltorio</span><span class="paso">3. De parte de</span></div>
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="paso-n" id="r-paso">Paso 1 de 3</p>
 
   <div class="fase" data-fase="1">
-    <h2>¿Qué le vas a dejar?</h2>
-    <div class="pestanas" role="tablist">
-      <button class="pestana activa" data-tipo="texto">✍️ Carta</button>
-      <button class="pestana" data-tipo="dibujo">🎨 Dibujo</button>
-      <button class="pestana" data-tipo="foto">📷 Foto</button>
+    <h2>¿Qué vas a dejar?</h2>
+    <div class="segmentos" role="tablist">
+      <button class="seg activo" data-tipo="texto">Carta</button>
+      <button class="seg" data-tipo="dibujo">Dibujo</button>
+      <button class="seg" data-tipo="foto">Foto</button>
     </div>
     <div class="tipo" data-tipo="texto">
-      <textarea id="r-texto" class="papel" maxlength="300" placeholder="Escribe aquí tu carta, un poema, un recuerdo bonito…"></textarea>
-      <div class="contador"><span id="r-cont">0</span>/300</div>
+      <textarea id="r-texto" class="papel" maxlength="300" placeholder="Escribe una carta, un poema, un recuerdo bonito…"></textarea>
+      <div class="contador"><span id="r-cont">0</span> / 300</div>
     </div>
     <div class="tipo" data-tipo="dibujo" hidden>
       <canvas id="r-lienzo" width="520" height="520" class="lienzo"></canvas>
       <div class="herramientas">
-        <div class="pinturas" id="r-pinturas"></div>
+        <div class="muestras" id="r-pinturas"></div>
         <div class="grosores">
-          <button data-g="4" aria-label="Fino"><i style="width:6px;height:6px"></i></button>
-          <button data-g="9" class="activo" aria-label="Medio"><i style="width:11px;height:11px"></i></button>
-          <button data-g="20" aria-label="Gordo"><i style="width:18px;height:18px"></i></button>
-          <button id="r-deshacer" aria-label="Deshacer">↶</button>
-          <button id="r-borrar" aria-label="Borrar todo">🗑️</button>
+          <button data-g="4" aria-label="Fino"><i style="width:4px;height:4px"></i></button>
+          <button data-g="9" class="activo" aria-label="Medio"><i style="width:8px;height:8px"></i></button>
+          <button data-g="20" aria-label="Grueso"><i style="width:14px;height:14px"></i></button>
+          <button id="r-deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
+          <button id="r-borrar" aria-label="Borrar todo"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
         </div>
       </div>
     </div>
     <div class="tipo" data-tipo="foto" hidden>
-      <label class="subir" id="r-subir">
+      <label class="subir">
         <input type="file" id="r-foto" accept="image/*" hidden>
         <img id="r-foto-ver" alt="" hidden>
-        <span id="r-foto-txt">📷 Elige una foto o imagen</span>
+        <span id="r-foto-txt">Elige una foto o una imagen</span>
       </label>
     </div>
     <div class="nota-img" hidden>
-      <input id="r-nota" maxlength="300" placeholder="Añade unas palabras (opcional)">
+      <input id="r-nota" maxlength="300" placeholder="Unas palabras para acompañarlo (opcional)">
     </div>
     <p class="error" id="e-fase1" hidden></p>
-    <div class="pie-ventana"><button class="btn principal" data-sig>Siguiente →</button></div>
+    <div class="pie-ventana"><span></span><button class="btn" data-sig>Siguiente</button></div>
   </div>
 
   <div class="fase" data-fase="2" hidden>
-    <h2>Envuélvelo con cariño</h2>
+    <h2>Envuélvelo</h2>
     <div class="envoltorio">
       <canvas id="r-vista" class="vista3d"></canvas>
       <div class="opciones">
-        <p class="mini-titulo">Forma</p>
+        <p class="mini-titulo">Forma <span id="r-forma-n">Caja</span></p>
         <div class="formas" id="r-formas"></div>
         <p class="mini-titulo">Papel</p>
         <div class="muestras" id="r-colores"></div>
@@ -157,35 +179,35 @@
         <div class="muestras" id="r-lazos"></div>
       </div>
     </div>
-    <div class="pie-ventana"><button class="btn" data-ant>← Atrás</button><button class="btn principal" data-sig>Siguiente →</button></div>
+    <div class="pie-ventana"><button class="btn claro" data-ant>Atrás</button><button class="btn" data-sig>Siguiente</button></div>
   </div>
 
   <div class="fase" data-fase="3" hidden>
     <h2>¿De parte de quién?</h2>
-    <p>Aparecerá en la etiqueta del regalo.</p>
-    <input id="r-de" class="grande" maxlength="40" placeholder="Tu nombre o un mote" autocomplete="nickname">
-    <p class="aviso">🔒 Solo <b class="r-para">el dueño</b> podrá abrirlo, y no antes del <b class="f-abre">6 de enero</b>.</p>
+    <p class="sub">Aparecerá en la etiqueta del regalo.</p>
+    <label class="campo"><span>Tu nombre</span><input id="r-de" maxlength="40" placeholder="Tu nombre o un mote" autocomplete="nickname"></label>
+    <p class="ayuda">Solo <span class="r-para">el dueño</span> podrá abrirlo, y no antes del <span class="f-abre">6 de enero</span>.</p>
     <p class="error" id="e-fase3" hidden></p>
-    <div class="pie-ventana"><button class="btn" data-ant>← Atrás</button><button class="btn principal" id="r-enviar">Dejarlo en el portal 🐪</button></div>
+    <div class="pie-ventana"><button class="btn claro" data-ant>Atrás</button><button class="btn" id="r-enviar">Dejarlo en el portal</button></div>
   </div>
 </dialog>
 
 <dialog id="m-ver" class="ventana">
-  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="v-cuerpo"></div>
 </dialog>
 
 <dialog id="m-info" class="ventana">
-  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-  <h2>¿Cómo funciona?</h2>
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Cómo funciona</h2>
   <ol class="como">
-    <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace.</li>
-    <li><b>Compártelo</b> con tu familia y amigos.</li>
-    <li>Ellos te <b>dejan regalos</b> junto al pesebre: una carta, un poema, un dibujo o una foto, envueltos como quieran.</li>
-    <li>Nadie puede ver lo que hay dentro. Ni tú. <b>El 6 de enero</b> se abren todos.</li>
-    <li>Y fíjate bien en las dunas estos días… dicen que hay unos camellos siguiendo la estrella. 🐪🐪🐪</li>
+    <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace y un código de acceso.</li>
+    <li><b>Compártelo</b> con tu familia y tus amigos.</li>
+    <li>Te <b>dejan regalos</b> junto al pesebre: una carta, un poema, un dibujo o una foto, envueltos a su gusto.</li>
+    <li>Nadie puede ver lo que hay dentro, ni siquiera tú. <b>El 6 de enero</b> se abren todos.</li>
+    <li>Y fíjate en la arena estos días: dicen que hay unos camellos siguiendo la estrella.</li>
   </ol>
-  <p class="mini">Sin registro ni anuncios. Las imágenes se reducen para que ocupen poco. El dueño de un portal puede retirar regalos que no le gusten.</p>
+  <p class="nota">Sin registro ni anuncios. Las imágenes se reducen para que ocupen poco. Quien abre un portal puede retirar los regalos que no le gusten.</p>
 </dialog>
 
 <div id="globo" class="globo" hidden></div>

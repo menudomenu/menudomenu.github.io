@@ -7,7 +7,7 @@
 --  * Nadie puede leer las tablas directamente: solo se usan las funciones pt_*.
 --  * El contenido de los regalos (texto / imagen) NO sale de la base de datos
 --    hasta el 6 de enero (hora de Madrid), y solo para el dueño del portal.
---  * El dueño se identifica con una clave larga que solo guarda su navegador
+--  * El dueño se identifica con un código de acceso (ABCD-EFGH) que solo él conoce
 --    (aquí solo se guarda su huella sha256).
 
 create extension if not exists pgcrypto with schema extensions;
@@ -47,7 +47,7 @@ revoke all on public.pt_regalos from anon, authenticated;
 -- Huella de la clave del dueño
 create or replace function public.pt_huella(clave text)
 returns text language sql immutable set search_path = public, extensions as $$
-  select encode(extensions.digest(coalesce(clave,''), 'sha256'), 'hex');
+  select encode(extensions.digest(upper(regexp_replace(coalesce(clave,''), '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex');
 $$;
 revoke all on function public.pt_huella(text) from public, anon, authenticated;
 
@@ -56,7 +56,8 @@ create or replace function public.pt_crear_portal(nombre text)
 returns json language plpgsql volatile security definer set search_path = public, extensions as $$
 declare
   n text := btrim(regexp_replace(coalesce(nombre,''), '\s+', ' ', 'g'));
-  k text := encode(extensions.gen_random_bytes(18), 'hex');
+  k text := '';
+  mayus text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   letras text := 'abcdefghjkmnpqrstuvwxyz23456789';
   c text;
   hoy date := (now() at time zone 'Europe/Madrid')::date;
@@ -71,6 +72,10 @@ begin
   if (select count(*) from pt_portales where creado > now() - interval '1 minute') > 40 then
     raise exception 'Hay muchísima gente abriendo portales. Prueba en un minuto';
   end if;
+  for i in 1..8 loop
+    k := k || substr(mayus, 1 + floor(random() * length(mayus))::int, 1);
+  end loop;
+  k := substr(k, 1, 4) || '-' || substr(k, 5, 4);
   dia := case when hoy < make_date(y, 1, 6) then make_date(y, 1, 6) else make_date(y + 1, 1, 6) end;
   a := dia::timestamp at time zone 'Europe/Madrid';
   loop

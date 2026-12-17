@@ -2,15 +2,12 @@
 import * as THREE from '../vendor/three.js';
 
 export const FORMAS = {
-  cubo:     { nombre: 'Caja',      icono: '🎁' },
-  alargado: { nombre: 'Alargado',  icono: '📏' },
-  achatado: { nombre: 'Achatado',  icono: '📦' },
-  pelota:   { nombre: 'Pelota',    icono: '⚽' },
-  disco:    { nombre: 'Disco',     icono: '💿' },
-  cono:     { nombre: 'Cucurucho', icono: '🍦' }
+  cubo: { nombre: 'Caja' }, alargado: { nombre: 'Alargado' }, achatado: { nombre: 'Achatado' },
+  pelota: { nombre: 'Esfera' }, disco: { nombre: 'Disco' }, cono: { nombre: 'Cono' }
 };
-export const COLORES = ['#e85d75', '#f29e4c', '#f6d55c', '#7bc67e', '#4fb3bf', '#5b8def', '#9b7be0', '#f4a6c6', '#fdf6ec', '#3d4a7a'];
-export const LAZOS = ['#ffd166', '#ffffff', '#e63946', '#2a9d8f', '#c77dff', '#1d3557'];
+// colores tranquilos, como de papel de regalo bueno
+export const COLORES = ['#e9dfcc', '#c8a27c', '#d8b6ab', '#a9b59f', '#8f9db5', '#b5735f', '#d1b065', '#6f7c69', '#7d6b88', '#3f4656'];
+export const LAZOS = ['#c9a45c', '#f4eee3', '#9e4b45', '#8aa08a', '#d6a9a0', '#2f3545'];
 export const ESTAMPADOS = { liso: 'Liso', lunares: 'Lunares', rayas: 'Rayas', estrellas: 'Estrellas' };
 
 const texCache = new Map();
@@ -22,7 +19,7 @@ function texturaPapel(color, estampado) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const x = c.getContext('2d');
   x.fillStyle = color; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = claro(color) ? 'rgba(120,80,60,.28)' : 'rgba(255,255,255,.55)';
+  x.fillStyle = claro(color) ? 'rgba(110,80,60,.16)' : 'rgba(255,255,255,.3)';
   if (estampado === 'lunares') {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
       x.beginPath(); x.arc(32 + i * 64 + (j % 2) * 32, 32 + j * 64, 11, 0, 7); x.fill();
@@ -46,20 +43,22 @@ function texturaPapel(color, estampado) {
 }
 
 function lazo(colorLazo, y) {
-  // Lazo de dos lazadas con nudo
+  // lazo de dos lazadas finas, con sus colitas
   const g = new THREE.Group();
-  const m = new THREE.MeshStandardMaterial({ color: colorLazo, roughness: 0.35, metalness: 0.05 });
-  const geo = new THREE.TorusGeometry(0.1, 0.035, 10, 20);
+  const m = new THREE.MeshStandardMaterial({ color: colorLazo, roughness: 0.4, metalness: 0.1 });
+  const geo = new THREE.TorusGeometry(0.085, 0.022, 12, 28);
   for (const s of [-1, 1]) {
     const l = new THREE.Mesh(geo, m);
-    l.scale.set(1, 0.75, 1.6);
-    l.position.set(s * 0.09, 0.06, 0);
-    l.rotation.set(0, Math.PI / 2, s * 0.6);
+    l.scale.set(1, 0.7, 1.9);
+    l.position.set(s * 0.085, 0.05, 0);
+    l.rotation.set(0, Math.PI / 2, s * 0.55);
     l.castShadow = true;
     g.add(l);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.16), m);
+    c.position.set(s * 0.05, 0.008, 0.06); c.rotation.y = s * 0.5; g.add(c);
   }
-  const n = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), m);
-  n.position.y = 0.03; g.add(n);
+  const n = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), m);
+  n.scale.set(1, 0.8, 1.2); n.position.y = 0.03; g.add(n);
   g.position.y = y;
   return g;
 }
@@ -71,14 +70,14 @@ export function nuevoRegalo({ forma = 'cubo', color = '#e85d75', lazo: colorLazo
   const g = new THREE.Group();
   const cintas = new THREE.Group();
   const map = texturaPapel(color, estampado);
-  const papel = new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : color, map, roughness: 0.6 });
-  const mc = new THREE.MeshStandardMaterial({ color: colorLazo, roughness: 0.35, metalness: 0.05 });
+  const papel = new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : color, map, roughness: 0.62 });
+  const mc = new THREE.MeshStandardMaterial({ color: colorLazo, roughness: 0.4, metalness: 0.1 });
   let cuerpo, alto;
   const caja = (w, h, d) => {
-    cuerpo = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.12), papel);
+    cuerpo = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 5, Math.min(w, h, d) * 0.16), papel);
     cuerpo.position.y = h / 2; alto = h;
-    const a = cinta(w + 0.02, h + 0.02, 0.1, mc); a.position.y = h / 2;
-    const b = cinta(0.1, h + 0.02, d + 0.02, mc); b.position.y = h / 2;
+    const a = cinta(w + 0.012, h + 0.012, 0.07, mc); a.position.y = h / 2;
+    const b = cinta(0.07, h + 0.012, d + 0.012, mc); b.position.y = h / 2;
     cintas.add(a, b, lazo(colorLazo, h));
   };
   switch (forma) {
@@ -88,7 +87,7 @@ export function nuevoRegalo({ forma = 'cubo', color = '#e85d75', lazo: colorLazo
       const r = 0.36;
       cuerpo = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), papel);
       cuerpo.position.y = r; alto = r * 2;
-      const tg = new THREE.TorusGeometry(r + 0.005, 0.035, 10, 48);
+      const tg = new THREE.TorusGeometry(r + 0.004, 0.024, 10, 64);
       const t1 = new THREE.Mesh(tg, mc); t1.position.y = r;
       const t2 = new THREE.Mesh(tg, mc); t2.position.y = r; t2.rotation.y = Math.PI / 2;
       cintas.add(t1, t2, lazo(colorLazo, r * 2 - 0.01));
@@ -96,20 +95,20 @@ export function nuevoRegalo({ forma = 'cubo', color = '#e85d75', lazo: colorLazo
     }
     case 'disco': {
       const r = 0.46, h = 0.22;
-      cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), papel);
+      cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48), papel);
       cuerpo.position.y = h / 2; alto = h;
-      const a = cinta(2 * r + 0.02, h + 0.02, 0.1, mc); a.position.y = h / 2;
-      const b = cinta(0.1, h + 0.02, 2 * r + 0.02, mc); b.position.y = h / 2;
+      const a = cinta(2 * r + 0.012, h + 0.012, 0.07, mc); a.position.y = h / 2;
+      const b = cinta(0.07, h + 0.012, 2 * r + 0.012, mc); b.position.y = h / 2;
       cintas.add(a, b, lazo(colorLazo, h));
       break;
     }
     case 'cono': {
       const r = 0.34, h = 0.85;
-      cuerpo = new THREE.Mesh(new THREE.ConeGeometry(r, h, 32), papel);
+      cuerpo = new THREE.Mesh(new THREE.LatheGeometry([[0,0],[r*0.97,0],[r,0.035],[0.035,h*0.965],[0,h]].map(p => new THREE.Vector2(p[0], p[1])), 48), papel);
       cuerpo.position.y = h / 2; alto = h;
       for (const f of [0.22, 0.5]) {
         const rr = r * (1 - f) + 0.01;
-        const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.03, 8, 40), mc);
+        const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.02, 8, 48), mc);
         t.rotation.x = Math.PI / 2; t.position.y = h * f; cintas.add(t);
       }
       const bola = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 12), mc);
@@ -125,12 +124,12 @@ export function nuevoRegalo({ forma = 'cubo', color = '#e85d75', lazo: colorLazo
 }
 
 // ---------- Los regalos de los Reyes ----------
-const oroM = () => new THREE.MeshStandardMaterial({ color: '#f5c542', metalness: 0.85, roughness: 0.25, emissive: '#5a3a00', emissiveIntensity: 0.35 });
+const oroM = () => new THREE.MeshStandardMaterial({ color: '#d6b064', metalness: 0.6, roughness: 0.3 });
 
 export function regaloOro() {
   // Cofre de madera con monedas de oro
   const g = new THREE.Group();
-  const madera = new THREE.MeshStandardMaterial({ color: '#9a5b34', roughness: 0.8 });
+  const madera = new THREE.MeshStandardMaterial({ color: '#8c6448', roughness: 0.7 });
   const oro = oroM();
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.36, 0.46), madera); base.position.y = 0.18; base.castShadow = true; g.add(base);
   const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.7, 24, 1, false, 0, Math.PI), madera);
@@ -167,7 +166,7 @@ export function regaloIncienso() {
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), oro); pom.position.y = 0.62; g.add(pom);
   for (let i = 0; i < 5; i++) {
     const a = i / 5 * Math.PI * 2;
-    const j = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.3, emissive: '#400' }));
+    const j = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshStandardMaterial({ color: '#9e4b45', roughness: 0.3 }));
     j.position.set(Math.cos(a) * 0.255, 0.3, Math.sin(a) * 0.255); g.add(j);
   }
   g.userData = { alto: 0.65, rey: 'gaspar', humo: new THREE.Vector3(0, 0.68, 0) };
@@ -177,13 +176,13 @@ export function regaloIncienso() {
 export function regaloMirra() {
   // Ánfora de mirra con banda dorada y tapón
   const g = new THREE.Group();
-  const barro = new THREE.MeshStandardMaterial({ color: '#7b3f73', roughness: 0.45, metalness: 0.1 });
+  const barro = new THREE.MeshStandardMaterial({ color: '#8a6478', roughness: 0.5, metalness: 0.05 });
   const oro = oroM();
   const pts = [[0, 0], [0.12, 0], [0.2, 0.08], [0.25, 0.25], [0.22, 0.45], [0.1, 0.58], [0.08, 0.68], [0.11, 0.72], [0, 0.72]].map(p => new THREE.Vector2(p[0], p[1]));
   const anf = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), barro); anf.castShadow = true; g.add(anf);
   const banda = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.02, 8, 36), oro); banda.rotation.x = Math.PI / 2; banda.position.y = 0.3; g.add(banda);
   const banda2 = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.015, 8, 24), oro); banda2.rotation.x = Math.PI / 2; banda2.position.y = 0.66; g.add(banda2);
-  const tapon = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.08, 14), new THREE.MeshStandardMaterial({ color: '#c99a6b', roughness: 1 }));
+  const tapon = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.08, 14), new THREE.MeshStandardMaterial({ color: '#c9a37b', roughness: 1 }));
   tapon.position.y = 0.76; g.add(tapon);
   for (const s of [-1, 1]) {
     const asa = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 8, 16, Math.PI), oro);

@@ -1,6 +1,6 @@
 // Portalito · lienzo para dibujar y utilidades de imagen
 const FONDO = '#fffaf0';
-export const PINTURAS = ['#2b2d42', '#e63946', '#f4a261', '#f6d55c', '#2a9d8f', '#5b8def', '#9b7be0', '#f4a6c6', '#8d6e63', '#ffffff'];
+export const PINTURAS = ['#2f2d38', '#8a3b3b', '#c0794f', '#d2ac5a', '#6f8a6a', '#5a7393', '#7d6b92', '#d6a4a0', '#7a5c48', '#fffaf0'];
 
 export function lienzo(canvas) {
   const x = canvas.getContext('2d');
