@@ -256,6 +256,10 @@ export function crearEscena(canvas) {
   const PASTOR = [-1.55, 4.55];
   const pastor = recortable('pastorcillo', 1.3, { mira: -1 });
   pastor.position.set(PASTOR[0], altura(...PASTOR), PASTOR[1]); mundo.add(pastor);
+  // y la pastorcilla, que lleva pan y huevos al portal
+  const PASTORA = [3.15, 4.25];
+  const pastora = recortable('pastorcilla', 1.22, { mira: -1 });
+  pastora.position.set(PASTORA[0], altura(...PASTORA), PASTORA[1]); mundo.add(pastora);
 
   // ---------- los Reyes y su camino ----------
   const camino = new THREE.CatmullRomCurve3([
@@ -330,6 +334,7 @@ export function crearEscena(canvas) {
       if (x > 2.6 && z < 0.9 && z > -1.0) continue;                // Baltasar
       if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 1.1) continue;  // el buzón
       if (Math.hypot(x - PASTOR[0], z - PASTOR[1]) < 0.9) continue; // el pastorcillo
+      if (Math.hypot(x - PASTORA[0], z - PASTORA[1]) < 0.9) continue; // la pastorcilla
       if (enZonaOveja(x, z)) continue;
       const h0 = altura(x, z);                                      // que no caiga en el borde de una cartulina
       if ([[0.38, 0], [-0.38, 0], [0, 0.38], [0, -0.38]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) continue;
@@ -456,6 +461,7 @@ export function crearEscena(canvas) {
     const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
     if (/^oveja/.test(u.n) && u.paseo) u.brinco = tAhora;
     if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
+    else if (u.n === 'nino') destellos(mundoPos(o).add(V3(0, 0.45, 0)), 16);
     else destellos(mundoPos(o).add(V3(0, (u.alto || 1) * 0.9, 0)), 6);
   }
   function objetoEn(ev) {

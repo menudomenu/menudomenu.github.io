@@ -12,7 +12,7 @@ Sorpresas que nadie sabe hasta que pasan:
 - Los **Reyes Magos** viajan en camello por las dunas siguiendo la estrella: cada día están más cerca y van dejando huellas.
 - **3 de enero**: aparece junto al pesebre un cofre de **oro** de Melchor. **4 de enero**: el **incienso** de Gaspar (echa humito).
   **5 de enero**: la **mirra** de Baltasar. Cada uno trae un dibujo y un texto para el dueño.
-- Por la isla de cartulinas pasean unas ovejas y un pastorcillo, y sobre el portal brilla la estrella.
+- Por la isla de cartulinas pasean unas ovejas, un pastorcillo con su cordero y una pastorcilla con pan y huevos, y sobre el portal brilla la estrella.
 - El cielo sigue la **hora de Madrid**: de día sale el sol, al atardecer se pone rosa y de noche hay luna y estrellas.
 - Cada figura se puede tocar: recibe un **empujoncito** de papel y dice algo (las ovejas dan un brinco, la estrella echa chispas).
 - **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña
@@ -67,7 +67,7 @@ en la portada y en cada portal. Para otro usuario, cámbialo ahí; vacío (`""`)
 - `js/cofres.js` → los cofres, dibujados al momento con los colores que elige cada uno (cerrados y abiertos),
   el buzón real y los sobres de las cartas, y el oro, el incienso y la mirra de los Reyes.
 - `modelos/papel/` → cómo se dibujaron los recortables (Python): `capas.py` es el motor de papel por capas,
-  `mano.py` las figuras, `pastor.py` el pastorcillo, `portal.py` el portal y la estrella, `noche.py` los cielos, el sol y la luna y `exporta.py` lo genera todo en `img/papel/`.
+  `mano.py` las figuras, `pastor.py` el pastorcillo y la pastorcilla, `portal.py` el portal y la estrella, `noche.py` los cielos, el sol y la luna y `exporta.py` lo genera todo en `img/papel/`.
   Las figuras se calcan de la hoja de referencia con los dibujos originales (no está en el repo: ver `referencia.py`).
 - `js/reyes.js` → fechas de aparición, textos y dibujos de Melchor, Gaspar y Baltasar.
 - `js/app.js` → pantallas y flujo; `js/api.js` → Supabase y modo prueba; `js/dibujo.js` → el lienzo y la firma.

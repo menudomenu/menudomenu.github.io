@@ -18,7 +18,7 @@ FIG = {'maria': (mano.maria, 560), 'jose': (mano.jose, 560), 'nino': (mano.nino,
        'melchor': (mano.melchor, 560), 'gaspar': (mano.gaspar, 560), 'baltasar': (mano.baltasar, 560),
        'camello-melchor': (mano.camello_melchor, 560), 'camello-gaspar': (mano.camello_gaspar, 560), 'camello-baltasar': (mano.camello_baltasar, 460),
        'camello-baltasar-pie': (lambda a: mano.camello('baltasar', a), 560),
-       'oveja': (mano.oveja, 420), 'oveja-tumbada': (mano.oveja_tumbada, 330), 'pastorcillo': (pastor.pastorcillo, 520)}
+       'oveja': (mano.oveja, 420), 'oveja-tumbada': (mano.oveja_tumbada, 330), 'pastorcillo': (pastor.pastorcillo, 520), 'pastorcilla': (pastor.pastorcilla, 500)}
 for n, (f, alto) in FIG.items():
     if solo and n not in solo: continue
     t = time.time(); guarda(n, f(alto).imagen(11))
@@ -31,7 +31,8 @@ if not solo or 'portal' in solo:
     Dg, luces = portal.guirnalda(); guarda('portal-guirnalda', Dg.imagen(0, pad=PAD))
     W, H = med['portal-frente']
     med['_luces'] = [[round((x * 1000 + PAD) / W, 4), round((y * 880 + PAD) / H, 4)] for x, y in luces]
-    guarda('portal-fondo', portal.fondo().imagen(0))
+    # la pared del fondo lleva su reborde blanco como las demás piezas, menos por abajo, que va apoyada en el suelo
+    img = portal.fondo().imagen(9); guarda('portal-fondo', img.crop((0, 0, img.width, img.height - 15)))
     De, c = portal.estrella(); img = De.imagen(12, recorta=False, pad=16); guarda('estrella', img)
     med['_estrella'] = [round((c[0] * 760 + 16) / img.width, 4), round((c[1] * 420 + 16) / img.height, 4)]
 json.dump(med, open(SAL + '_medidas.json', 'w'))

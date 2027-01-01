@@ -461,24 +461,44 @@ async function tocaBuzon() {
 }
 
 // ---------- tocar las figuritas ----------
+// lo que dice cada figura al tocarla: es el Portal de Belén la noche en que nace el Niño
 const FRASES = {
-  buey: ['Muuu', 'Aquí se está calentito'], mula: ['Hiii-aaa', '¿Tienes una zanahoria?'],
-  oveja: ['Beee', 'Beee, beee'], 'oveja-tumbada': ['Beee… zzz', 'Cinco minutitos más'],
-  maria: ['Shhh, que se duerme', 'Gracias por venir'], jose: ['Bienvenido al portal', 'Pasa, pasa'],
-  nino: ['Ajó', '¡Gu-gu!'], estrella: ['Sigue la estrella', '✦'], pastorcillo: ['¿Has visto mi oveja?', 'Voy a Belén'],
-  melchor: ['Traigo oro', 'Ya casi llegamos'], gaspar: ['Traigo incienso', 'Seguimos la estrella'], baltasar: ['Traigo mirra', '¡Qué frío hace de noche!'],
-  camello: ['Grrrumf', '¿Queda mucho?']
+  maria: ['Shhh… se acaba de dormir', 'Gracias por venir a verle', 'Ha nacido esta noche'],
+  jose: ['Pasad, pasad a verle', 'En la posada no había sitio, pero aquí cabemos todos', 'Despacito, que duerme'],
+  nino: ['Zzz…', '(sonríe en sueños)'],
+  buey: ['Muuu… le doy calor con mi aliento', 'Muuu (bajito, que duerme)'],
+  mula: ['Hiii-aaa… (bajito)', 'Yo también le doy calorcito'],
+  oveja: ['Beee', '¡Beee! ¡Ha nacido!', 'Beee… ¿esto es Belén?'],
+  'oveja-tumbada': ['Beee… zzz', 'Esta noche no ha dormido nadie'],
+  pastorcillo: ['Un ángel nos ha dicho que ha nacido', 'Le traigo un corderito', '¡Gloria a Dios en las alturas!'],
+  pastorcilla: ['Le llevo pan y huevos frescos', 'Pastores, venid, pastores, llegad…', 'Dicen que en el portal ha nacido un Niño'],
+  estrella: ['Aquí es: ¡en Belén!', 'Me he parado justo encima del portal', '✦'],
+  // los Reyes dicen una cosa mientras viajan y otra cuando ya han llegado
+  melchor: { camino: ['Venimos de Oriente siguiendo la estrella', 'Ya se ve Belén a lo lejos'], portal: ['Traigo oro, porque es Rey', 'Hemos llegado a tiempo'] },
+  gaspar: { camino: ['Hemos visto su estrella y venimos a adorarle', 'No la perdáis de vista'], portal: ['Traigo incienso, porque es Dios', 'Por fin: aquí está'] },
+  baltasar: { camino: ['¿Dónde está el Rey que ha nacido?', '¡Qué frío hace en el desierto de noche!'], portal: ['Traigo mirra, porque es hombre', 'Ha merecido la pena el viaje'] },
+  camello: { camino: ['Grrrumf… ¿queda mucho para Belén?', 'Cuántas dunas…'], portal: ['Grrrumf… por fin a descansar', '(rumia tranquilo)'] }
 };
+const vecesDicho = {};
 function bocadillo(n, e) {
   if (!e) return;
-  const clave = /^camello/.test(n) ? 'camello' : n, f = FRASES[clave];
+  const clave = /^camello/.test(n) ? 'camello' : n;
+  let f = FRASES[clave];
   if (!f) return;
+  if (!Array.isArray(f)) f = est.portal && ahora() >= Date.parse(est.portal.abre) ? f.portal : f.camino;
+  const i = vecesDicho[clave] = ((vecesDicho[clave] ?? Math.floor(Math.random() * f.length) - 1) + 1) % f.length;   // cada toque, la siguiente
+  const texto = f[i], dura = Math.min(4200, 1500 + texto.length * 45);
   const d = document.createElement('div');
   d.className = 'bocadillo';
-  d.textContent = f[Math.floor(Math.random() * f.length)];
-  d.style.left = e.clientX + 'px'; d.style.top = (e.clientY - 18) + 'px';
+  d.textContent = texto;
+  d.style.animationDuration = dura + 'ms';
+  d.style.left = Math.min(innerWidth - 20, Math.max(20, e.clientX)) + 'px'; d.style.top = (e.clientY - 18) + 'px';
   $('#bocadillos').appendChild(d);
-  setTimeout(() => d.remove(), 1800);
+  // que no se salga por los lados
+  const r = d.getBoundingClientRect();
+  if (r.left < 8) d.style.left = (parseFloat(d.style.left) + 8 - r.left) + 'px';
+  else if (r.right > innerWidth - 8) d.style.left = (parseFloat(d.style.left) - (r.right - innerWidth + 8)) + 'px';
+  setTimeout(() => d.remove(), dura + 100);
 }
 
 function marcaAbierto(id) {

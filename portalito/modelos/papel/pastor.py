@@ -88,6 +88,91 @@ def pastorcillo(alto=520):
     mejillas(D, [(234, 178), (286, 178)], 8, 5)
     return D
 
+def pastorcilla(alto=520):
+    """niña con trenzas y pañuelo, delantal y una cesta con pan y huevos para el Niño"""
+    D = Dib(150, 56, 372, 476, alto, semilla=83)
+    SAY, SAY_O, SAY_C = '#c27860', '#a8604b', '#d4907a'
+    COR, COR_O = '#4c5a80', '#3c4868'
+    CAM, CAM_O = '#f5ede0', '#e4d8c4'
+    DEL, DEL_O, RAYA = '#f1e6cf', '#ddcfb2', '#6f8a6a'
+    PANO, PANO_O, PUNTO = '#e9c66f', '#d2ac52', '#fff4d6'
+    PELO, PELO_O = '#74442a', '#5e3520'
+    MIM, MIM_O, MIM_C = '#c8955a', '#a8773f', '#ddb276'
+    # zapatitos asomando
+    for x in (240, 282):
+        D.pieza(D.elip(x, 458, 17, 8), '#6e4a33', alto=0.5)
+    # saya larga
+    say = D.pieza(D.blob([(230, 206), (290, 206), (306, 232), (314, 300), (330, 380), (346, 448), (296, 456), (224, 456), (174, 448),
+                          (190, 380), (206, 300), (214, 232)]), SAY, alto=0.9)
+    for pts in ([(214, 380), (196, 450)], [(306, 380), (324, 450)]):
+        D.pieza(clip(D.linea(pts, 5), say), SAY_O, alto=0.2, volumen=0)
+    D.pieza(clip(D.poli([(160, 436), (360, 436), (360, 460), (160, 460)]), say), SAY_C, alto=0.3)
+    # delantal con una franja verde
+    dl = D.pieza(D.blob([(222, 300), (298, 300), (310, 360), (318, 428), (260, 434), (202, 428), (210, 360)]), DEL, alto=0.75)
+    D.pieza(clip(D.poli([(190, 408), (330, 408), (330, 418), (190, 418)]), dl), RAYA, alto=0.15, volumen=0)
+    for pts in ([(240, 330), (234, 426)], [(282, 330), (288, 426)]):
+        D.pieza(clip(D.linea(pts, 3), dl), DEL_O, alto=0.08, volumen=0, grad=0)
+    # blusa y corpiño con cordones
+    D.pieza(D.blob([(226, 206), (294, 206), (300, 236), (296, 304), (224, 304), (220, 236)]), CAM, alto=0.5)
+    cor = D.pieza(D.blob([(230, 236), (290, 236), (296, 304), (224, 304)]), COR, alto=0.8)
+    for y in (252, 270, 288):
+        D.pieza(D.linea([(252, y), (268, y + 8)], 2.4, curva=False), CAM, alto=0.1, volumen=0, grad=0, sil=False)
+        D.pieza(D.linea([(268, y), (252, y + 8)], 2.4, curva=False), CAM, alto=0.1, volumen=0, grad=0, sil=False)
+    D.pieza(D.linea([(226, 302), (294, 302)], 7, curva=False), DEL_O, alto=0.3, volumen=0)      # cintas del delantal
+    # brazos: manguitas abullonadas y antebrazos hacia la cesta
+    for s_ in (-1, 1):
+        D.pieza(D.elip(260 + s_ * 40, 222, 20, 18), CAM, alto=0.85)
+        D.pieza(D.arco(260 + s_ * 40, 222, 12, 20, 160, 2), CAM_O, alto=0.05, volumen=0, grad=0, sil=False)
+        D.pieza(D.linea([(260 + s_ * 46, 236), (260 + s_ * 58, 284), (260 + s_ * 50, 322)], 17), '#f0c9a8', alto=0.8)
+    # trenzas por delante del corpiño, con lazo rojo
+    for s_ in (-1, 1):
+        x0 = 260 + s_ * 29
+        for i, y in enumerate(range(196, 262, 12)):
+            D.pieza(D.elip(x0 + s_ * (1.5 if i % 2 else -1.5), y, 8.5, 7.5), PELO if i % 2 else PELO_O, alto=0.55)
+        D.pieza(D.blob([(x0 - 11, 266), (x0, 261), (x0 + 11, 266), (x0 + 9, 274), (x0, 270), (x0 - 9, 274)]), '#b4463d', alto=0.4)
+        D.pieza(D.linea_var([(x0, 272), (x0 + s_ * 2, 286)], 7, 2), PELO, alto=0.3)
+    # la cesta de mimbre, con un paño de cuadros, un pan redondo y huevos
+    D.pieza(D.linea([(206, 340), (214, 290), (260, 272), (306, 290), (314, 340)], 7), MIM_O, alto=0.4)
+    D.pieza(D.blob([(214, 320), (262, 314), (306, 320), (310, 330), (210, 330)]), '#eddcc0', alto=0.5)                       # paño
+    for x in range(222, 306, 14):
+        D.pieza(D.linea([(x, 318), (x + 4, 330)], 4, curva=False), '#c2544a', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(244, 312, 26, 16), '#c98a45', alto=0.7)                                                                   # pan
+    D.pieza(D.linea([(228, 306), (238, 312), (250, 306), (260, 312)], 3), '#e8b870', alto=0.05, volumen=0, grad=0, sil=False)
+    for cx, cy in ((276, 316), (292, 314)):
+        D.pieza(D.elip(cx, cy, 9, 11), '#fbf3e3', alto=0.6)
+    cesta = D.pieza(D.blob([(200, 326), (320, 326), (314, 352), (298, 366), (222, 366), (206, 352)]), MIM, alto=0.9)
+    for y in (336, 348, 360):
+        D.pieza(clip(D.linea([(200, y), (320, y)], 2.6, curva=False), cesta), MIM_O, alto=0.06, volumen=0, grad=0)
+    for x in range(212, 316, 12):
+        D.pieza(clip(D.linea([(x, 328), (x - 2, 366)], 2, curva=False), cesta), MIM_C, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.linea([(200, 328), (320, 328)], 6, curva=False), MIM_O, alto=0.3, volumen=0)
+    # manos sobre el borde de la cesta
+    for x in (212, 308):
+        D.pieza(D.elip(x, 330, 11, 10), PIEL, alto=0.95)
+    # cuello y cabeza, con el pelo asomando por los lados hacia las trenzas
+    D.pieza(D.blob([(214, 132), (232, 126), (240, 170), (236, 200), (222, 204), (212, 170)]), PELO_O, alto=0.5)
+    D.pieza(D.blob([(306, 132), (288, 126), (280, 170), (284, 200), (298, 204), (308, 170)]), PELO_O, alto=0.5)
+    D.pieza(D.poli([(246, 188), (274, 188), (274, 210), (246, 210)]), PIEL_S, alto=0.3)
+    D.pieza(D.blob([(220, 150), (224, 122), (246, 108), (274, 108), (296, 122), (300, 150), (296, 178), (282, 196), (260, 202), (238, 196), (224, 178)]), PIEL, alto=0.9)
+    # flequillo
+    D.pieza(D.blob([(226, 132), (240, 112), (262, 106), (284, 112), (296, 132), (282, 126), (268, 132), (256, 124), (242, 132)]), PELO, alto=0.5)
+    # pañuelo amarillo de lunares, anudado a un lado
+    pano = D.blob([(210, 142), (214, 106), (236, 84), (262, 78), (288, 84), (308, 106), (312, 142), (300, 136), (294, 118), (274, 108),
+                   (246, 108), (228, 118), (222, 136)])
+    D.pieza(pano, PANO, alto=0.8)
+    for cx, cy in ((236, 98), (258, 90), (282, 94), (302, 116), (222, 122), (270, 104)):
+        D.pieza(clip(D.elip(cx, cy, 3.4, 3.4), pano), PUNTO, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.linea([(212, 130), (236, 114), (262, 110), (288, 114), (310, 130)], 4), PANO_O, alto=0.2, volumen=0)
+    D.pieza(D.blob([(302, 132), (318, 124), (330, 132), (322, 144), (308, 144)]), PANO_O, alto=0.6)
+    D.pieza(D.blob([(318, 140), (334, 146), (340, 168), (328, 166), (318, 152)]), PANO, alto=0.5)
+    D.pieza(D.blob([(310, 142), (318, 148), (316, 172), (306, 168)]), PANO, alto=0.5)
+    # cara
+    ojos_cerrados(D, 260, 156, 19, 7, anc=2.6)
+    nariz(D, 260, 170, 4.2)
+    sonrisa(D, 260, 178, 8, 2.4)
+    mejillas(D, [(235, 174), (285, 174)], 8, 5)
+    return D
+
 if __name__ == '__main__':
-    D = pastorcillo()
-    D.imagen(11).save(sys.argv[1] if len(sys.argv) > 1 else '/tmp/claude-0/s/017467961328/scratchpad/pastor.png')
+    D = pastorcilla() if 'pastorcilla' in sys.argv else pastorcillo()
+    D.imagen(11).save(sys.argv[-1] if len(sys.argv) > 1 and sys.argv[-1].endswith('.png') else '/tmp/claude-0/s/017467961328/scratchpad/pastor.png')
