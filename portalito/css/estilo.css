@@ -19,12 +19,8 @@ button, input, textarea { font: inherit; color: inherit; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 svg .relleno { fill: currentColor; stroke: none; }
 
-/* cielo: el fondo claro se difumina hacia arriba en azul malva */
-#cielo { position: fixed; inset: 0; background:
-  radial-gradient(ellipse 80% 40% at 50% 0%, rgba(96, 92, 150, .45), transparent 75%),
-  linear-gradient(180deg, #8e8dbb 0%, #aeaed2 13%, #d5d6e6 30%, #e8e5ea 46%, #f4f1ec 64%); }
-#cielo i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .85; animation: titila 4s ease-in-out infinite; }
-@keyframes titila { 50% { opacity: .15; } }
+/* cielo: franjas de papel recortado colgadas desde arriba, nubes y estrellitas (img/papel/cielo.webp) */
+#cielo { position: fixed; inset: 0; background: #f4f1ec url(../img/papel/cielo.webp) center top / cover no-repeat; }
 #mundo { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; outline: none; }
 #mundo:active { cursor: grabbing; }
 

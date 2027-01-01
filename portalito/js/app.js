@@ -1,8 +1,7 @@
 // Portalito · la app
-import * as THREE from '../vendor/three.js';
 import { api, DEMO, ahora, misPortales, guardaMio, claveDe, normaliza, formatea } from './api.js';
 import { crearEscena } from './escena.js';
-import { FORMAS, COLORES, LAZOS, ESTAMPADOS, nuevoRegalo } from './regalos3d.js';
+import { FORMAS, COLORES, LAZOS, ESTAMPADOS, dibujoCofre } from './cofres.js';
 import { REYES, reyesVisibles, viaje, textoRey, DIBUJOS } from './reyes.js';
 import { lienzo, PINTURAS, leeFoto } from './dibujo.js';
 
@@ -18,14 +17,14 @@ const ls = {
 };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
-// iconos de línea para las formas
+// iconos de línea para las formas de cofre
 const ICONOS = {
-  cubo: '<svg viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="11" rx="2"/><path d="M5 13h14M12 9v11M12 9c-1.5-3-5-3.5-5-1.5S10.5 9 12 9c1.5 0 5 .5 5-1.5S13.5 6 12 9"/></svg>',
-  alargado: '<svg viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="15" rx="2"/><path d="M12 6v15M8 10h8M12 6c-1-2-3.5-2.5-3.5-1S11 6 12 6c1 0 3.5 0 3.5-1S13 4 12 6"/></svg>',
-  achatado: '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="8" rx="2"/><path d="M12 12v8M3 15.5h18M12 12c-1.5-2.5-5-3-5-1.2S10.5 12 12 12c1.5 0 5 .6 5-1.2S13.5 9.5 12 12"/></svg>',
-  pelota: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M5 13.5h14M12 6.5v14"/></svg>',
-  disco: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="8" ry="3"/><path d="M4 11v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4M12 14v4"/></svg>',
-  cono: '<svg viewBox="0 0 24 24"><path d="M12 3.5L6 20h12z"/><path d="M8.3 14h7.4M9.7 10h4.6"/></svg>'
+  cubo: '<svg viewBox="0 0 24 24"><path d="M4 12V9.5C4 5.5 20 5.5 20 9.5V12"/><rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M4 12.5h16M10.5 11h3v3.5h-3z"/></svg>',
+  alargado: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="5" rx="2.5"/><rect x="3" y="12" width="18" height="7.5" rx="1.5"/><path d="M7 8v11.5M17 8v11.5"/></svg>',
+  achatado: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="4" rx="2"/><rect x="5" y="14.5" width="14" height="5" rx="1.5"/><path d="M12 7.5l1.6 2-1.6 1.5-1.6-1.5zM6.5 21h1M16.5 21h1"/></svg>',
+  pelota: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="9.5" rx="7.5" ry="2.2"/><path d="M4.5 9.5v2c0 1.2 3.4 2.2 7.5 2.2s7.5-1 7.5-2.2v-2M5.5 12.5v5.3c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2v-5.3M12 7.3V5.5"/></svg>',
+  disco: '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A3.9 3.9 0 0 1 12 7.6 3.9 3.9 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M5 11.5h14"/></svg>',
+  cono: '<svg viewBox="0 0 24 24"><path d="M4 12.5v-1.8L12 5l8 5.7v1.8"/><rect x="5" y="12" width="14" height="8" rx="1"/><path d="M10 20v-3a2 2 0 0 1 4 0v3M12 3.2v1.2"/></svg>'
 };
 
 const est = { portal: null, clave: null, contenidos: null, abiertos: new Set(), reyesVistos: new Set() };
@@ -71,7 +70,6 @@ const misRegalos = () => new Set(ls.get('portalito-enviados', []));
 
 // ---------- arranque ----------
 async function inicio() {
-  estrellitas();
   try { escena = crearEscena($('#mundo')); } catch (e) {
     console.error(e);
     $('#cargando').innerHTML = '<p>Tu navegador no puede mostrar la escena en 3D.<br>Prueba con otro navegador o actualízalo.</p>';
@@ -96,18 +94,6 @@ async function inicio() {
   else portada();
   setTimeout(() => $('#cargando').classList.add('fuera'), 250);
   setInterval(tictac, 30000);
-}
-
-function estrellitas() {
-  const c = $('#cielo');
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement('i');
-    s.style.left = (Math.random() * 100).toFixed(1) + '%';
-    s.style.top = (Math.random() * 30).toFixed(1) + '%';
-    s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-    if (Math.random() < 0.3) s.style.width = s.style.height = '3px';
-    c.appendChild(s);
-  }
 }
 
 function proximoReyes() {
@@ -407,8 +393,8 @@ function preparaRegalo() {
   });
 
   $('#r-formas').innerHTML = Object.entries(FORMAS).map(([k, f]) => `<button data-f="${k}" class="${k === borrador.forma ? 'activo' : ''}">${ICONOS[k] || ''}<span>${f.nombre}</span></button>`).join('');
-  $('#r-colores').innerHTML = COLORES.map(c => `<button style="background:${c}" data-c="${c}" class="${c === borrador.color ? 'activo' : ''}" aria-label="Papel ${c}"></button>`).join('');
-  $('#r-lazos').innerHTML = LAZOS.map(c => `<button style="background:${c}" data-c="${c}" class="${c === borrador.lazo ? 'activo' : ''}" aria-label="Lazo ${c}"></button>`).join('');
+  $('#r-colores').innerHTML = COLORES.map(c => `<button style="background:${c}" data-c="${c}" class="${c === borrador.color ? 'activo' : ''}" aria-label="Color ${c}"></button>`).join('');
+  $('#r-lazos').innerHTML = LAZOS.map(c => `<button style="background:${c}" data-c="${c}" class="${c === borrador.lazo ? 'activo' : ''}" aria-label="Herrajes ${c}"></button>`).join('');
   $('#r-estampados').innerHTML = Object.entries(ESTAMPADOS).map(([k, n]) => `<button data-e="${k}" class="${k === borrador.estampado ? 'activo' : ''}">${n}</button>`).join('');
   const elige = (sel, attr, campo) => $(sel).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -494,42 +480,30 @@ async function enviaRegalo() {
   b.disabled = false; b.textContent = 'Dejarlo en el portal';
 }
 
-// mini escena para ver el regalo mientras se envuelve
+// el cofre tal como quedará, mientras se elige
 function vistaPrevia(canvas) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
-  r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.shadowMap.enabled = true;
-  const s = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(r);
-  s.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  s.environmentIntensity = 0.6;
-  const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  c.position.set(0, 1.7, 4.3); c.lookAt(0, 0.45, 0);
-  s.add(new THREE.HemisphereLight('#ecebff', '#e6cfa3', 0.8));
-  const d = new THREE.DirectionalLight('#fff2e0', 1.8);
-  d.position.set(2, 4, 3); d.castShadow = true; s.add(d);
-  const suelo = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 64), new THREE.MeshStandardMaterial({ color: '#e8d4ab', roughness: 0.95 }));
-  suelo.position.y = -0.03; suelo.receiveShadow = true; s.add(suelo);
-  let g = null, vivo = false;
+  const x = canvas.getContext('2d');
+  let img = null, vivo = false;
   const t0 = performance.now();
   function frame() {
     if (!vivo) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight || w;
-    if (w && canvas.width !== Math.round(w * r.getPixelRatio())) { r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); }
-    if (g) g.rotation.y = (performance.now() - t0) / 1800;
-    r.render(s, c);
+    const dpr = Math.min(devicePixelRatio, 2), w = canvas.clientWidth, h = canvas.clientHeight || w;
+    if (w && canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    const W = canvas.width, H = canvas.height, t = (performance.now() - t0) / 1000;
+    x.clearRect(0, 0, W, H);
+    if (img) {
+      const k = Math.min(W * 0.86 / img.width, H * 0.72 / img.height), iw = img.width * k, ih = img.height * k;
+      const sube = Math.abs(Math.sin(t * 1.6)) * H * 0.025, suelo = H * 0.88;
+      const sg = x.createRadialGradient(W / 2, suelo, 0, W / 2, suelo, iw * 0.5);
+      sg.addColorStop(0, `rgba(90,64,40,${0.28 - sube / H * 3})`); sg.addColorStop(1, 'rgba(90,64,40,0)');
+      x.save(); x.translate(W / 2, suelo); x.scale(1, 0.18); x.translate(-W / 2, -suelo); x.fillStyle = sg; x.fillRect(0, suelo - iw, W, iw * 2); x.restore();
+      x.save(); x.translate(W / 2, suelo - sube); x.rotate(Math.sin(t * 1.1) * 0.025);
+      x.drawImage(img, -iw / 2, -ih * 0.97, iw, ih); x.restore();
+    }
     requestAnimationFrame(frame);
   }
   return {
-    pon(b) {
-      if (g) s.remove(g);
-      g = nuevoRegalo(b);
-      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      const k = 0.9 / Math.max(0.7, g.userData.alto || 0.7);
-      g.scale.setScalar(Math.min(1.25, k));
-      s.add(g);
-    },
+    pon(b) { img = dibujoCofre(b); },
     sigue() { if (!vivo) { vivo = true; frame(); } },
     para() { vivo = false; }
   };

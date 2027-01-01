@@ -1,36 +1,14 @@
-// Portalito · la escena 3D: un cuenco de arena flotante con el portal, la estrella fugaz, los Reyes y los regalos.
-// Estilo belén de papel: figuras dibujadas en plano, recortadas con reborde blanco, de pie sobre la arena.
+// Portalito · la escena 3D: una isla flotante de cartulinas apiladas con el portal, la estrella, los Reyes y los cofres.
+// Estilo belén de papel: todo son recortables dibujados en plano, con reborde blanco, de pie sobre el papel.
 import * as THREE from '../vendor/three.js';
-import { nuevoRegalo, regaloOro, regaloIncienso, regaloMirra } from './regalos3d.js';
-import { MEDIDAS, LUCES } from './papel.js';
+import { nuevoRegalo, regaloOro, regaloIncienso, regaloMirra } from './cofres.js';
+import { MEDIDAS, LUCES, CENTRO_ESTRELLA } from './papel.js';
+import { cartaPapel } from './papel3d.js';
 
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const reduceMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const V2 = (x, y) => new THREE.Vector2(x, y);
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// ---------- paleta (arcilla mate, cálida) ----------
-const C = {
-  arena: '#e4cfaf', arenaLado: '#d9c29d', piedra: '#a9a6a1', piedra2: '#c3beb6',
-  madera: '#8f5c37', maderaOsc: '#6f4528', paja: '#dcb767', pajaOsc: '#c49748', pajaClara: '#ecd28e',
-  piel: '#f3c6a0', pielOsc: '#7b4d33', mejillas: '#ec9c90', ojos: '#3b2a22',
-  crema: '#f4ead7', azul: '#6b90c6', beis: '#ead8b7', teja: '#b5533e', pelo: '#74472b',
-  oro: '#e2b552', buey: '#93603c', hocicoBuey: '#eac2a3', burro: '#928c88', hocicoBurro: '#e6ded6',
-  lana: '#fbf6ee', caraOveja: '#f5dcc6', pataOveja: '#6c4a36', pezuna: '#4a3326'
-};
-const mats = new Map();
-function M(color, o = {}) {
-  const k = color + JSON.stringify(o);
-  if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.86, metalness: 0, ...o }));
-  return mats.get(k);
-}
-function malla(geo, m, sombra = true) { const x = new THREE.Mesh(geo, m); x.castShadow = sombra; x.receiveShadow = true; return x; }
-const esferaGeo = new Map();
-function bola(r, m, sx = 1, sy = 1, sz = 1) {
-  const seg = r > 0.15 ? 36 : 22;
-  if (!esferaGeo.has(seg)) esferaGeo.set(seg, new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)));
-  const b = malla(esferaGeo.get(seg), m); b.scale.set(r * sx, r * sy, r * sz); return b;
-}
 function canvasTex(w, h, dibuja) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   dibuja(c.getContext('2d'), w, h);
@@ -46,84 +24,96 @@ const brilloTex = (r = 255, g = 236, b = 200) => canvasTex(128, 128, (x, w) => {
 let semilla = 7;
 const azar = () => { semilla = (semilla * 16807) % 2147483647; return (semilla - 1) / 2147483646; };
 
-// ---------- el cuenco de arena ----------
+// ---------- la isla: cartulinas apiladas, como una maqueta topográfica de papel ----------
 const R0 = 7.4;
 export const PORTAL = V3(0, 0, -1.9);
 const BLANCO_Y = 1.0; // la cámara mira algo por encima del suelo: deja sitio al título
 const HONDO = 5.1;
+const E = 0.2;        // grosor de cada cartulina del relieve
 function radioBorde(t) { return R0 * (1 + 0.024 * Math.sin(3 * t + 0.5) + 0.016 * Math.sin(7 * t + 1.3) + 0.009 * Math.sin(13 * t + 2)); }
+// capas del relieve: [cx, cz, rx, rz, nivel, exponente (más alto = más cuadrada), semilla]
+const RELIEVE = [
+  [0.35, -2.2, 5.6, 3.7, 1, 2.2, 1], [-0.4, -2.55, 4.85, 3.0, 2, 2.4, 2], [0.3, -2.3, 4.2, 2.65, 3, 2.6, 3],
+  [-0.15, -2.25, 3.75, 2.35, 4, 2.8, 4], [0.0, -2.15, 3.3, 2.05, 5, 3.0, 5],
+  [-3.9, 2.5, 2.0, 1.4, 1, 2, 6], [-3.75, 2.4, 1.2, 0.85, 2, 2, 7],
+  [4.1, 3.0, 1.8, 1.25, 1, 2, 8], [4.2, 2.95, 0.95, 0.7, 2, 2, 9],
+  [4.9, -3.6, 1.4, 1.0, 1, 2, 10], [-5.0, -3.7, 1.3, 0.95, 1, 2, 11], [0.6, 5.0, 1.5, 0.9, 1, 2, 12]
+];
+function radioCapa(c, t) {
+  const [, , rx, rz, , n, s] = c, ct = Math.abs(Math.cos(t)), st = Math.abs(Math.sin(t));
+  const r = Math.pow(Math.pow(ct / rx, n) + Math.pow(st / rz, n), -1 / n);
+  const k = c[4] === 5 ? 0.5 : 1;
+  return r * (1 + k * (0.05 * Math.sin(2 * t + s * 1.7) + 0.03 * Math.sin(5 * t + s * 2.9) + 0.014 * Math.sin(9 * t + s)));
+}
 export function altura(x, z) {
-  const r = Math.hypot(x, z), t = Math.atan2(z, x), Rt = radioBorde(t);
-  const borde = suave(Rt, Rt - 1.4, r);
-  const dx = x / 4.6, dz = (z - PORTAL.z) / 3.2, d2 = dx * dx + dz * dz;
-  const colina = 1 - suave(0.5, 1.8, d2);
-  const b = (cx, cz, s) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (s * s));
-  const dunas = 0.46 * b(-3.9, 2.5, 2.2) + 0.32 * b(4.1, 3.0, 2.0) + 0.26 * b(4.8, -3.4, 1.8) + 0.22 * b(-5.0, -3.6, 1.7) + 0.16 * b(0.6, 5.0, 1.6);
-  const ondas = 0.06 * Math.sin(x * 1.25 + z * 0.55) + 0.04 * Math.sin(z * 1.7 - x * 0.45) + 0.02 * Math.sin(x * 2.9 - z * 2.1);
-  return 0.2 + (1.0 * colina + (dunas + ondas) * (1 - colina)) * borde + 0.05 * (1 - borde);
+  let h = 0;
+  for (const c of RELIEVE) {
+    const dx = x - c[0], dz = z - c[1], r = Math.hypot(dx, dz);
+    if (r > Math.max(c[2], c[3]) * 1.12) continue;
+    const q = r / radioCapa(c, Math.atan2(dz, dx));
+    if (q < 1) h = Math.max(h, c[4] - 1 + suave(1, 0.965, q));
+  }
+  return 0.2 + E * h;
 }
-const ALTO_PORTAL = 0.2 + 1.0;
-function normal(x, z) {
-  const e = 0.12;
-  return V3(altura(x - e, z) - altura(x + e, z), 2 * e, altura(x, z - e) - altura(x, z + e)).normalize();
-}
-function texArena() {
-  const t = canvasTex(256, 256, (x, w) => {
+const ALTO_PORTAL = 0.2 + 5 * E;
+function normal() { return V3(0, 1, 0); }
+/** textura de papel: fibras finas y un moteado muy suave (se multiplica por el color) */
+function texFibra(rep = 0.32) {
+  const t = canvasTex(512, 512, (x, w) => {
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, w);
-    for (let i = 0; i < 2400; i++) {
-      const v = Math.random();
-      x.fillStyle = v < 0.5 ? `rgba(140,100,55,${0.04 + Math.random() * 0.06})` : `rgba(255,255,255,${0.18 + Math.random() * 0.25})`;
-      x.fillRect(Math.random() * w, Math.random() * w, 1 + Math.random() * 1.3, 1 + Math.random() * 1.3);
+    for (let i = 0; i < 90; i++) {
+      const r = 20 + Math.random() * 60, px = Math.random() * w, py = Math.random() * w;
+      const g = x.createRadialGradient(px, py, 0, px, py, r), c = Math.random() < 0.5 ? '120,90,60' : '255,255,255';
+      g.addColorStop(0, `rgba(${c},${0.025 + Math.random() * 0.03})`); g.addColorStop(1, `rgba(${c},0)`);
+      x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+    }
+    x.lineCap = 'round';
+    for (let i = 0; i < 1400; i++) {
+      const px = Math.random() * w, py = Math.random() * w, a = Math.random() * 6.28, l = 3 + Math.random() * 9;
+      x.strokeStyle = Math.random() < 0.55 ? `rgba(110,80,50,${0.05 + Math.random() * 0.07})` : `rgba(255,255,255,${0.25 + Math.random() * 0.3})`;
+      x.lineWidth = 0.6 + Math.random() * 0.7;
+      x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a + 0.6) * l * 0.5, py + Math.sin(a + 0.6) * l * 0.5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
     }
   });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); t.anisotropy = 4;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
   return t;
 }
+/** una cartulina recortada: forma (x, z) por ángulo, de y0 a y0+grosor, con el filo un poco redondeado */
+function losa(cx, cz, radio, y0, grosor, tapa, canto, n = 180) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < n; i++) {
+    const t = i / n * Math.PI * 2, r = radio(t), x = cx + Math.cos(t) * r, z = cz + Math.sin(t) * r;
+    i ? s.lineTo(x, -z) : s.moveTo(x, -z);
+  }
+  s.closePath();
+  const b = Math.min(0.03, grosor * 0.2);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: grosor - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 1 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, y0 + b, 0);
+  const m = new THREE.Mesh(geo, [tapa, canto]); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const mezclaHex = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+const papelMat = (color, map) => new THREE.MeshLambertMaterial({ color, map });
 function isla() {
-  const g = new THREE.Group();
-  const tex = texArena();
-  const NR = 70, NS = 220, pos = [], uv = [], idx = [];
-  pos.push(0, altura(0, 0), 0); uv.push(0.5, 0.5);
-  for (let i = 1; i <= NR; i++) {
-    const f = i / NR;
-    for (let j = 0; j < NS; j++) {
-      const t = j / NS * Math.PI * 2, r = radioBorde(t) * f, x = Math.cos(t) * r, z = Math.sin(t) * r;
-      pos.push(x, altura(x, z), z); uv.push(x / 16 + 0.5, z / 16 + 0.5);
-    }
+  const g = new THREE.Group(), fibra = texFibra();
+  // el suelo y, debajo, cartulinas cada vez más pequeñas (una isla flotante de papel)
+  const N = 14, tonos = ['#e3cba3', '#d9bf96', '#d2b68c', '#cbad83', '#c4a47a', '#bd9b72', '#b5936b', '#ad8a64', '#a5825e', '#9d7a58', '#957353', '#8d6c4e', '#866649', '#7f6045'];
+  g.add(losa(0, 0, radioBorde, 0.2 - 0.3, 0.3, papelMat('#e6cfa8', fibra), papelMat('#dcc39b', fibra)));
+  for (let i = 1; i < N; i++) {
+    const a = (i / N) * Math.PI / 2 * 0.94, f = Math.pow(Math.cos(a), 0.62), gr = (HONDO - 0.3) / (N - 1);
+    const rad = t => radioBorde(t) * f * (1 + 0.02 * Math.sin(4 * t + i * 1.3) + 0.012 * Math.sin(9 * t - i));
+    const c = i % 2 ? tonos[i] : mezclaHex(tonos[i], '#ffffff', 0.06);
+    g.add(losa(0, 0, rad, 0.2 - 0.3 - i * gr, gr, papelMat(c, fibra), papelMat(c, fibra)));
   }
-  const P = (i, j) => i === 0 ? 0 : 1 + (i - 1) * NS + (j % NS);
-  for (let j = 0; j < NS; j++) idx.push(0, P(1, j + 1), P(1, j));
-  for (let i = 1; i < NR; i++) for (let j = 0; j < NS; j++) idx.push(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i, j), P(i + 1, j + 1), P(i + 1, j));
-  const tg = new THREE.BufferGeometry();
-  tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  tg.setIndex(idx); tg.computeVertexNormals();
-  g.add(malla(tg, new THREE.MeshStandardMaterial({ color: C.arena, map: tex, roughness: 0.97 }), false));
-  // semiesfera de abajo, con un borde un poco irregular y suaves ondulaciones
-  const NB = 48, bp = [], bu = [], bi = [];
-  const yBorde = t => { const Rt = radioBorde(t); return altura(Math.cos(t) * Rt, Math.sin(t) * Rt); };
-  for (let k = 0; k <= NB; k++) {
-    const s = k / NB, a = s * Math.PI / 2;
-    for (let j = 0; j < NS; j++) {
-      const t = j / NS * Math.PI * 2, Rt = radioBorde(t);
-      const ond = 1 + (0.018 * Math.sin(5 * t + s * 4) + 0.011 * Math.sin(11 * t - s * 9) + 0.006 * Math.sin(23 * t + s * 13)) * Math.sin(s * Math.PI * 0.9 + 0.2);
-      const r = Rt * Math.pow(Math.cos(a), 0.6) * ond * (1 + 0.025 * Math.sin(s * Math.PI));
-      const y = yBorde(t) * (1 - s) + 0.2 - HONDO * Math.pow(Math.sin(a), 1.15) - 0.2 * s;
-      bp.push(Math.cos(t) * r, y, Math.sin(t) * r); bu.push(j / NS * 6, s * 2.2);
-    }
-  }
-  const B = (k, j) => k * NS + (j % NS);
-  for (let k = 0; k < NB; k++) for (let j = 0; j < NS; j++) bi.push(B(k, j), B(k + 1, j + 1), B(k + 1, j), B(k, j), B(k, j + 1), B(k + 1, j + 1));
-  const bg = new THREE.BufferGeometry();
-  bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
-  bg.setAttribute('uv', new THREE.Float32BufferAttribute(bu, 2));
-  bg.setIndex(bi); bg.computeVertexNormals();
-  g.add(malla(bg, new THREE.MeshStandardMaterial({ color: C.arenaLado, map: tex, roughness: 0.97 }), false));
-  // piedrecitas lisas
+  // relieve: capas de cartulina arena, un poco más claras cuanto más arriba
+  const tapas = ['#e6cfa8', '#ead5b0', '#eddab8', '#f0dfc0', '#f2e4c8', '#f4e8cf'].map(c => papelMat(c, fibra));
+  const cantos = ['#dcc39b', '#dfc8a1', '#e2cca7', '#e5d1ae', '#e8d6b5', '#ebdabb'].map(c => papelMat(c, fibra));
+  for (const c of RELIEVE) g.add(losa(c[0], c[1], t => radioCapa(c, t), 0.2 + (c[4] - 1) * E, E, tapas[c[4]], cantos[c[4]], 150));
+  // piedrecitas de papel gris
+  const gris = [papelMat('#b3aea6', fibra), papelMat('#c9c3b9', fibra)];
   for (const [x, z, s, c] of [[-6.1, 0.6, 0.2, 0], [-5.75, 1.05, 0.12, 1], [5.9, 1.1, 0.17, 0], [2.4, 5.9, 0.15, 1], [-2.8, 5.95, 0.13, 0], [-2.45, 6.2, 0.08, 1],
     [6.2, -2.0, 0.14, 1], [-1.0, -6.3, 0.16, 0], [4.6, 4.7, 0.1, 0], [-6.4, -1.3, 0.1, 1]]) {
-    const p = bola(s, M(c ? C.piedra2 : C.piedra, { roughness: 0.8 }), 1.35, 0.62, 1.05);
-    p.position.set(x, altura(x, z) + s * 0.15, z); p.rotation.y = x; g.add(p);
+    g.add(losa(x, z, t => s * 1.3 * (1 + 0.12 * Math.sin(2 * t + x) + 0.06 * Math.sin(3 * t + z)), altura(x, z), 0.06, gris[c], gris[c], 24));
   }
   // sombra de contacto muy difusa
   const sombra = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshBasicMaterial({
@@ -151,67 +141,59 @@ function texPapel(n) {
   return texturas.get(n);
 }
 const papeles = [];
-let texSombra = null;
-const sombraTex = () => texSombra || (texSombra = canvasTex(128, 128, (x, w) => {
-  const gr = x.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = gr; x.fillRect(0, 0, w, w);
-}));
 /** recortable de pie: origen en la base, mirando a +z. mira = 1 si el dibujo mira a la derecha */
 function recortable(n, alto, { mira = 1, sombra = true, gira = 0.5 } = {}) {
-  const [w, h] = MEDIDAS[n], ancho = alto * w / h, map = texPapel(n);
-  const geo = new THREE.PlaneGeometry(ancho, alto); geo.translate(0, alto / 2, 0);
-  const cara = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, alphaTest: 0.5 }));
-  cara.castShadow = sombra; cara.receiveShadow = true;
-  cara.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
-  const canto = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, color: '#b9ad9c', side: THREE.DoubleSide }));
-  canto.position.z = -0.014;
-  const dm = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, color: '#f4efe6' });
-  dm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= texture2D( map, vMapUv ).a;'); };
-  dm.customProgramCacheKey = () => 'dorsoPapel';
-  const dorso = new THREE.Mesh(geo, dm); dorso.rotation.y = Math.PI; dorso.position.z = -0.028;
-  const carta = new THREE.Group(); carta.add(cara, canto, dorso);
-  const g = new THREE.Group(); g.add(carta);
-  if (sombra) {  // sombra de contacto en la arena
-    const sg = new THREE.PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2);
-    const so = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: sombraTex(), color: '#6b5236', transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-    so.scale.set(ancho * 0.92, 1, Math.min(0.75, 0.28 + ancho * 0.12)); so.position.set(-0.06, 0.025, -0.1); so.renderOrder = -1;
-    g.add(so);
-  }
-  g.userData = { carta, mira, ancho, alto, gira, lado: 1, n };
-  papeles.push(g);
-  return g;
+  const [w, h] = MEDIDAS[n], ancho = alto * w / h;
+  const c = cartaPapel(texPapel(n), ancho, alto, { sombra, suelo: sombra });
+  c.g.userData = { carta: c.carta, mira, ancho, alto, gira, lado: 1, n };
+  papeles.push(c.g);
+  return c.g;
 }
 function bomb() {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilloTex(255, 222, 150), color: '#ffd68a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }));
   return s;
 }
-/** la cabaña con la Sagrada Familia, el buey y la mula delante (capas de papel) */
+/** el portal: pared del fondo, la Sagrada Familia con el buey y la mula, y la fachada con el tejado de paja delante */
 function portal() {
   const g = new THREE.Group();
-  const cab = recortable('cabana', 4.75, { gira: 0.22 }); cab.position.set(0, 0, -0.95); g.add(cab);
+  const fondo = recortable('portal-fondo', 3.1, { gira: 0.12, sombra: false }); fondo.position.set(0, 0, -1.25); g.add(fondo);
+  fondo.userData.carta.children[0].castShadow = false;
+  const pon = (n, alto, x, z, o = {}) => { const f = recortable(n, alto, o); f.position.set(x, 0, z); g.add(f); return f; };
+  pon('buey', 1.18, -0.95, -0.72, { mira: -1 });
+  pon('mula', 1.18, 0.98, -0.78, { mira: 1 });
+  pon('maria', 1.32, -1.2, -0.05);
+  pon('jose', 1.78, 1.3, -0.12);
+  pon('nino', 0.86, 0.02, 0.12);
+  const frente = recortable('portal-frente', 5.6, { gira: 0.12, sombra: true }); frente.position.set(0, -0.06, 0.55); g.add(frente);
+  const gu = recortable('portal-guirnalda', 5.6, { gira: 0.12, sombra: false }); gu.position.set(0, -0.06, 0.62); g.add(gu);
   const luces = [];
   for (const [u, v] of LUCES) {
-    const s = bomb(); s.position.set((u - 0.5) * cab.userData.ancho, (1 - v) * cab.userData.alto, 0.05);
-    s.userData.fase = azar() * 6.28; s.scale.setScalar(0.34); cab.userData.carta.add(s); luces.push(s);
+    const s = bomb(); s.position.set((u - 0.5) * gu.userData.ancho, (1 - v) * gu.userData.alto, 0.04);
+    s.userData.fase = azar() * 6.28; s.scale.setScalar(0.3); gu.userData.carta.add(s); luces.push(s);
   }
-  const pon = (n, alto, x, z, o = {}) => { const f = recortable(n, alto, o); f.position.set(x, 0, z); g.add(f); return f; };
-  pon('buey', 1.12, -0.78, -0.48, { mira: -1 });
-  pon('mula', 1.12, 0.82, -0.55, { mira: 1 });
-  pon('maria', 1.28, -1.32, 0.08);
-  pon('jose', 1.72, 1.36, 0.02);
-  pon('nino', 0.78, 0.02, 0.3);
-  const luz = new THREE.PointLight('#ffcf8a', 2.2, 7, 1.8); luz.position.set(0, 2.3, 0.6); g.add(luz);
+  const luz = new THREE.PointLight('#ffcf8a', 2.4, 6, 1.8); luz.position.set(0.9, 1.2, -0.3); g.add(luz);
   g.userData = { luz, luces };
   return g;
 }
 function estrella() {
   const g = new THREE.Group();
-  const e = recortable('estrella', 1.2, { gira: 0.85, sombra: false }); const a = e.userData.ancho;
-  e.position.set(-(0.27 - 0.5) * a, -0.6, 0); g.add(e);
+  const e = recortable('estrella', 1.2, { gira: 0.85, sombra: false }); const a = e.userData.ancho, h = e.userData.alto;
+  e.position.set(-(CENTRO_ESTRELLA[0] - 0.5) * a, -(1 - CENTRO_ESTRELLA[1]) * h, 0); g.add(e);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilloTex(255, 226, 160), transparent: true, depthWrite: false, opacity: 0.7 }));
   halo.scale.set(2.6, 2.6, 1); halo.position.z = -0.1; g.add(halo);
   g.userData = { e, halo };
+  return g;
+}
+/** un Rey montado: el camello delante y el Rey detrás, asomando por encima de la silla (como en un teatrillo) */
+function jinete(rey) {
+  const g = new THREE.Group(), carta = new THREE.Group(); g.add(carta);
+  const cam = recortable('camello-' + rey + (rey === 'baltasar' ? '-pie' : ''), 2.05);
+  const r = recortable(rey, 1.42);
+  for (const o of [cam, r]) { papeles.splice(papeles.indexOf(o), 1); carta.add(o); }
+  r.position.set(-0.12 * cam.userData.ancho, 1.2, -0.05);
+  r.children.filter(c => !c.userData.carta && c !== r.userData.carta).forEach(c => { c.visible = false; });
+  g.userData = { carta, mira: 1, gira: 0.5, lado: 1, n: 'jinete-' + rey, ancho: cam.userData.ancho, alto: 2.6 };
+  papeles.push(g);
   return g;
 }
 
@@ -247,23 +229,23 @@ export function crearEscena(canvas) {
 
   scene.add(new THREE.HemisphereLight('#f4f1ff', '#d9c3a0', 1.25));
   const sol = new THREE.DirectionalLight('#fff3e2', 1.55);
-  sol.position.set(7, 13, 9); sol.castShadow = true;
+  sol.position.set(-8, 13, 9); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
   sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03;
   scene.add(sol);
-  const relleno = new THREE.DirectionalLight('#dcdcff', 0.5); relleno.position.set(-9, 6, -7); scene.add(relleno);
+  const relleno = new THREE.DirectionalLight('#dcdcff', 0.5); relleno.position.set(9, 6, -7); scene.add(relleno);
 
   const mundo = new THREE.Group(); scene.add(mundo);
   mundo.add(isla());
   const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); mundo.add(port);
-  const ALTO_ESTRELLA = ALTO_PORTAL + 5.3;
-  const est = estrella(); est.position.set(0, ALTO_ESTRELLA, PORTAL.z - 1.05); mundo.add(est);
+  const ALTO_ESTRELLA = ALTO_PORTAL + 5.95;
+  const est = estrella(); est.position.set(0, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
-  const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja-pie', 1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja-atras', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', 1]];
+  const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja', -1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', -1]];
   const ovejas = ZONAS_OVEJA.map(([cx, cz, r, v, f, n, mira]) => {
-    const o = recortable(n, n === 'oveja-tumbada' ? 0.62 : 0.86, { mira });
+    const o = recortable(n, n === 'oveja-tumbada' ? 0.6 : 0.82, { mira });
     o.userData.paseo = { c: [cx, cz], r, v, f }; o.position.set(cx, altura(cx, cz), cz); mundo.add(o); return o;
   });
 
@@ -277,9 +259,9 @@ export function crearEscena(canvas) {
   const huellas = new THREE.InstancedMesh(huellaGeo, new THREE.MeshBasicMaterial({ map: texHuella(), color: '#a98652', transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), maxHuellas);
   huellas.count = 0; mundo.add(huellas);
   const NOMBRES = ['melchor', 'gaspar', 'baltasar'];
-  const caravana = NOMBRES.map(r => { const k = recortable('jinete-' + r, 2.25, { mira: r === 'baltasar' ? -1 : 1 }); mundo.add(k); return k; });
-  const camellosPie = [recortable('camello-melchor', 1.85), recortable('camello-gaspar', 1.85)];
-  const tumbado = recortable('camello-baltasar', 1.3, { mira: -1 });
+  const caravana = NOMBRES.map(r => { const k = jinete(r); mundo.add(k); return k; });
+  const camellosPie = [recortable('camello-melchor', 1.9), recortable('camello-gaspar', 1.9)];
+  const tumbado = recortable('camello-baltasar', 1.35, { mira: -1 });
   const reyesDePie = NOMBRES.map(r => recortable(r, 1.7));
   for (const o of [...camellosPie, tumbado, ...reyesDePie]) { o.visible = false; mundo.add(o); }
 
@@ -325,15 +307,17 @@ export function crearEscena(canvas) {
   const enZonaOveja = (x, z) => ZONAS_OVEJA.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + 0.65);
   // sitios posibles: espiral de girasol, primero los de delante del portal
   const sitios = (() => {
-    const l = [], N = 420, oro = Math.PI * (3 - Math.sqrt(5));
+    const l = [], N = 900, oro = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) {
       const r = 6.3 * Math.sqrt((i + 0.5) / N), a = i * oro, x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (Math.abs(x) < 3.0 && z < 0.15 && z > -4.6) continue;   // el portal
       if (x < -3.4 && z < 0.9 && z > -5.8) continue;               // los camellos
       if (x > 2.6 && z < 0.9 && z > -1.0) continue;                // Baltasar
       if (enZonaOveja(x, z)) continue;
+      const h0 = altura(x, z);                                      // que no caiga en el borde de una cartulina
+      if ([[0.38, 0], [-0.38, 0], [0, 0.38], [0, -0.38]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) continue;
       if (Math.hypot(x, z) > radioBorde(Math.atan2(z, x)) - 0.8) continue;
-      if (l.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 0.62 * 0.62)) continue;
+      if (l.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 1.02 * 1.02)) continue;
       l.push([x, z]);
     }
     l.sort((a, b) => Math.hypot(a[0], a[1] - 2.6) - Math.hypot(b[0], b[1] - 2.6));
@@ -343,14 +327,13 @@ export function crearEscena(canvas) {
   function coloca(o, i, id) {
     const [x, z] = sitios[i % sitios.length], piso = Math.floor(i / sitios.length);
     const jx = (hash(id + 1) - 0.5) * 0.12, jz = (hash(id + 7) - 0.5) * 0.12;
-    o.position.set(x + jx, altura(x + jx, z + jz) + piso * 0.62, z + jz);
-    o.rotation.y = (hash(id + 3) - 0.5) * 1.6;
+    o.position.set(x + jx, altura(x + jx, z + jz) + piso * 1.0, z + jz);
+    o.rotation.y = (hash(id + 3) - 0.5) * 0.5;
     o.userData.base = o.position.y;
   }
   function marcaAbierto(o, abierto) {
     o.userData.abierto = abierto;
-    if (o.userData.cintas) o.userData.cintas.visible = !abierto;
-    if (o.userData.cuerpo) { const m = o.userData.cuerpo.material; m.transparent = abierto; m.opacity = abierto ? 0.5 : 1; }
+    o.userData.abrir?.(abierto);
   }
   function setRegalos(lista, abiertos = new Set()) {
     for (const o of porId.values()) grupoRegalos.remove(o);
@@ -370,7 +353,7 @@ export function crearEscena(canvas) {
   const reyesObjs = {}, humo = [];
   const humoTex = brilloTex(255, 255, 255);
   function setReyes(visibles, abiertos = new Set(), anim = new Set()) {
-    const sitiosR = { melchor: [-0.62, 0.62, 0.35], gaspar: [0.02, 0.85, 0], baltasar: [0.64, 0.6, -0.35] };
+    const sitiosR = { melchor: [-1.05, 1.1, 0.12], gaspar: [0.05, 1.35, 0], baltasar: [1.08, 1.1, -0.12] };
     const fab = { melchor: regaloOro, gaspar: regaloIncienso, baltasar: regaloMirra };
     let orden = 0;
     for (const id of ['melchor', 'gaspar', 'baltasar']) {
@@ -378,8 +361,8 @@ export function crearEscena(canvas) {
       if (!visibles.has(id)) { if (ya) { port.remove(ya); delete reyesObjs[id]; } continue; }
       if (!ya) {
         const o = fab[id](); const [x, z, r] = sitiosR[id];
-        o.position.set(x, 0.02, z); o.rotation.y = r; o.scale.setScalar(0.8);
-        o.userData.regalo = { id, rey: true }; o.userData.escala = 0.8; o.userData.base = 0.02;
+        o.position.set(x, 0.02, z); o.rotation.y = r; o.scale.setScalar(1.35);
+        o.userData.regalo = { id, rey: true }; o.userData.escala = 1.35; o.userData.base = 0.02;
         port.add(o); reyesObjs[id] = o;
         if (anim.has(id)) { animando.push({ o, t0: tAhora + 0.4 + orden++ * 0.45, y: 0.02, tipo: 'aparece' }); o.scale.setScalar(0.001); }
       }
@@ -493,8 +476,8 @@ export function crearEscena(canvas) {
     }
     // los recortables se orientan un poco hacia la cámara y se dan la vuelta (como una carta) al cambiar de sentido
     const az = controls.getAzimuthalAngle(), der = V3(Math.cos(az), 0, -Math.sin(az));
-    for (const o of papeles) {
-      const u = o.userData;
+    for (const o of [...papeles, ...grupoRegalos.children, ...Object.values(reyesObjs)]) {
+      const u = o.userData; if (!u.carta) continue;
       if (u.tan) { const d = u.tan.dot(der); if (Math.abs(d) > 0.18) u.lado = Math.sign(d) * u.mira; }
       u.carta.rotation.y = az * u.gira;
       u.carta.scale.x += (u.lado - u.carta.scale.x) * Math.min(1, dt * 7);
@@ -526,7 +509,7 @@ export function crearEscena(canvas) {
       if (a.tipo === 'cae') {
         const x = Math.min(1, k / 1.0), e = 1 - Math.pow(1 - x, 3);
         a.o.position.y = a.y + (1 - e) * 5;
-        a.o.rotation.y += dt * (1 - x) * 4;
+        a.r0 ??= a.o.rotation.y; a.o.rotation.y = a.r0 - (1 - e) * Math.PI * 2;
         if (x >= 1) { a.o.position.y = a.y; destellos(mundoPos(a.o).add(V3(0, 0.3, 0)), 16); animando.splice(i, 1); }
       } else if (a.tipo === 'aparece') {
         const x = Math.min(1, k / 1.3), e = 1 - Math.pow(1 - x, 3), es = a.o.userData.escala || 1;
@@ -535,8 +518,9 @@ export function crearEscena(canvas) {
         if (x >= 1) { a.o.scale.setScalar(es); animando.splice(i, 1); }
       } else if (a.tipo === 'salta') {
         const x = Math.min(1, k / 0.6);
-        a.o.position.y = a.y + Math.sin(x * Math.PI) * 0.45; a.o.rotation.y += dt * 7 * (1 - x);
-        if (x >= 1) { a.o.position.y = a.y; animando.splice(i, 1); }
+        a.r0 ??= a.o.rotation.y;
+        a.o.position.y = a.y + Math.sin(x * Math.PI) * 0.45; a.o.rotation.y = a.r0 + (1 - Math.pow(1 - x, 3)) * Math.PI * 2;
+        if (x >= 1) { a.o.position.y = a.y; a.o.rotation.y = a.r0; animando.splice(i, 1); }
       }
     }
     for (const o of [...grupoRegalos.children, ...Object.values(reyesObjs)]) {

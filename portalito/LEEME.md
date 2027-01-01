@@ -1,16 +1,16 @@
 # Portalito · un portal de Belén lleno de regalos
 
 Cada persona abre su **Portal de (nombre)**, comparte el enlace y su gente le deja regalos junto al pesebre:
-una carta o poema (máx. 300 caracteres), un dibujo hecho en la propia app o una foto, envueltos con la forma
-(caja, alargado, achatado, esfera, disco, cono), el papel, el estampado y el lazo que quieran.
+una carta o poema (máx. 300 caracteres), un dibujo hecho en la propia app o una foto, guardados en un **cofre de papel**
+que eligen ellos: la forma (cofre, baúl, joyero, sombrerera, corazón o arqueta), el color, el estampado y los herrajes.
 Nadie puede ver lo que hay dentro hasta el **6 de enero** (00:00, hora de Madrid), y solo el dueño del portal.
 
 Sorpresas que nadie sabe hasta que pasan:
 - Los **Reyes Magos** viajan en camello por las dunas siguiendo la estrella: cada día están más cerca y van dejando huellas.
 - **3 de enero**: aparece junto al pesebre un cofre de **oro** de Melchor. **4 de enero**: el **incienso** de Gaspar (echa humito).
   **5 de enero**: la **mirra** de Baltasar. Cada uno trae un dibujo y un texto para el dueño.
-- Por la isla de arena pasean unas ovejas, y en el cielo brilla la estrella.
-- **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo.
+- Por la isla de cartulinas pasean unas ovejas, y sobre el portal brilla la estrella.
+- **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña su carta.
 
 ## Ponerlo en marcha (una sola vez)
 1. Entra en Supabase → tu proyecto (puede ser el mismo de Menudo: aquí todo va en tablas `pt_...`) → **SQL Editor → New query**.
@@ -42,10 +42,17 @@ en la portada y en cada portal. Para otro usuario, cámbialo ahí; vacío (`""`)
 
 ## Archivos
 - `index.html`, `css/estilo.css` → la página.
-- `js/escena.js` → el mundo 3D: isla de arena con el belén de papel encima (cabaña, nacimiento, ovejas, Reyes que viajan en camello y llegan el 6, huellas…).
-- `img/papel/*.webp` + `js/papel.js` → los recortables: dibujos planos con contorno y reborde blanco, como figuras de cartulina de pie.
-- `modelos/papel/` → cómo se hicieron (`todo.py` pasa las láminas a tintas planas con contorno y reborde; `cabana.py` dibuja la cabaña y la estrella en vector). Los scripts de `modelos/*.py` son pruebas anteriores en 3D, ya sin usar.
-- `js/regalos3d.js` → los regalos envueltos y los de los Reyes.
+- `js/escena.js` → el mundo 3D, todo de papel: una isla de cartulinas apiladas (como una maqueta topográfica),
+  el portal en dos planos (pared del fondo y fachada con tejado de paja), el nacimiento, las ovejas, los Reyes que viajan
+  en camello y llegan el 6, las huellas… La luz viene de arriba a la izquierda, igual que en los dibujos.
+- `img/papel/*.webp` + `js/papel.js` → los recortables: cada figura dibujada pieza a pieza como cartulinas superpuestas
+  (cada capa hace su sombra sobre la de debajo) y recortada con reborde blanco. `cielo.webp` es el cielo de franjas de papel.
+- `js/papel3d.js` → una carta de papel de pie (cara, canto de cartulina y dorso blanco, con la sombra de su silueta).
+- `js/cofres.js` → los cofres, dibujados al momento con los colores que elige cada uno (cerrados y abiertos),
+  y el oro, el incienso y la mirra de los Reyes.
+- `modelos/papel/` → cómo se dibujaron los recortables (Python): `capas.py` es el motor de papel por capas,
+  `mano.py` las figuras, `portal.py` el portal y la estrella, `cielo.py` el cielo y `exporta.py` lo genera todo en `img/papel/`.
+  Las figuras se calcan de la hoja de referencia con los dibujos originales (no está en el repo: ver `referencia.py`).
 - `js/reyes.js` → fechas de aparición, textos y dibujos de Melchor, Gaspar y Baltasar.
 - `js/app.js` → pantallas y flujo; `js/api.js` → Supabase y modo prueba; `js/dibujo.js` → el lienzo.
 - `vendor/three.js` → Three.js 0.187 (incluido para no depender de otras webs).

@@ -1,4 +1,5 @@
-// Portalito · medidas de los recortables de papel (img/papel/*.webp), generado por modelos/papel/todo.py
-export const MEDIDAS = {"maria":[369,560],"jose":[354,560],"nino":[506,440],"buey":[785,560],"mula":[623,560],"melchor":[298,560],"gaspar":[268,560],"baltasar":[266,560],"camello-melchor":[579,560],"camello-gaspar":[555,560],"camello-baltasar":[697,560],"oveja":[458,440],"jinete-melchor":[464,600],"jinete-gaspar":[438,600],"jinete-baltasar":[521,600],"oveja-tumbada":[489,400],"oveja-pie":[405,400],"oveja-atras":[356,400],"cabana":[1008,797],"estrella":[724,339]};
-// bombillas de la guirnalda de la cabaña, en fracción de la imagen (x, y desde arriba)
-export const LUCES = [[0.1962,0.484],[0.2396,0.4906],[0.283,0.484],[0.3698,0.484],[0.4132,0.4906],[0.4566,0.484],[0.5434,0.484],[0.5868,0.4906],[0.6302,0.484],[0.717,0.484],[0.7604,0.4906],[0.8038,0.484]];
+// Portalito · medidas de los recortables de papel (img/papel/*.webp), generado por modelos/papel/exporta.py
+export const MEDIDAS = {"portal-frente":[1028,908],"portal-guirnalda":[1028,908],"portal-fondo":[900,560],"estrella":[792,452],"camello-baltasar-pie":[588,568],"maria":[374,568],"camello-melchor":[588,568],"melchor":[302,572],"jose":[348,555],"baltasar":[270,577],"gaspar":[272,570],"camello-gaspar":[588,568],"oveja-tumbada":[364,228],"mula":[549,489],"camello-baltasar":[583,468],"nino":[508,439],"buey":[686,486],"oveja":[451,434]};
+// bombillas de la guirnalda (fracción de la imagen, y desde arriba) y centro de la estrella
+export const LUCES = [[0.2615,0.5435],[0.3013,0.5601],[0.341,0.5683],[0.3808,0.5683],[0.4205,0.5601],[0.4603,0.5435],[0.5397,0.5435],[0.5795,0.5601],[0.6192,0.5683],[0.659,0.5683],[0.6987,0.5601],[0.7385,0.5435]];
+export const CENTRO_ESTRELLA = [0.298, 0.5221];
