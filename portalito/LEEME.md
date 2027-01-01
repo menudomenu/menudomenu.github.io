@@ -42,7 +42,9 @@ en la portada y en cada portal. Para otro usuario, cámbialo ahí; vacío (`""`)
 
 ## Archivos
 - `index.html`, `css/estilo.css` → la página.
-- `js/escena.js` → el mundo 3D (isla de arena, estrella, portal con tejado de paja y lucecitas, nacimiento, ovejas, camellos de dos jorobas, huellas…).
+- `js/escena.js` → el mundo 3D: isla de arena con el belén de papel encima (cabaña, nacimiento, ovejas, Reyes que viajan en camello y llegan el 6, huellas…).
+- `img/papel/*.webp` + `js/papel.js` → los recortables: dibujos planos con contorno y reborde blanco, como figuras de cartulina de pie.
+- `modelos/papel/` → cómo se hicieron (`todo.py` pasa las láminas a tintas planas con contorno y reborde; `cabana.py` dibuja la cabaña y la estrella en vector). Los scripts de `modelos/*.py` son pruebas anteriores en 3D, ya sin usar.
 - `js/regalos3d.js` → los regalos envueltos y los de los Reyes.
 - `js/reyes.js` → fechas de aparición, textos y dibujos de Melchor, Gaspar y Baltasar.
 - `js/app.js` → pantallas y flujo; `js/api.js` → Supabase y modo prueba; `js/dibujo.js` → el lienzo.

@@ -1,0 +1,4 @@
+// Portalito · medidas de los recortables de papel (img/papel/*.webp), generado por modelos/papel/todo.py
+export const MEDIDAS = {"maria":[369,560],"jose":[354,560],"nino":[506,440],"buey":[785,560],"mula":[623,560],"melchor":[298,560],"gaspar":[268,560],"baltasar":[266,560],"camello-melchor":[579,560],"camello-gaspar":[555,560],"camello-baltasar":[697,560],"oveja":[458,440],"jinete-melchor":[464,600],"jinete-gaspar":[438,600],"jinete-baltasar":[521,600],"oveja-tumbada":[489,400],"oveja-pie":[405,400],"oveja-atras":[356,400],"cabana":[1008,797],"estrella":[724,339]};
+// bombillas de la guirnalda de la cabaña, en fracción de la imagen (x, y desde arriba)
+export const LUCES = [[0.1962,0.484],[0.2396,0.4906],[0.283,0.484],[0.3698,0.484],[0.4132,0.4906],[0.4566,0.484],[0.5434,0.484],[0.5868,0.4906],[0.6302,0.484],[0.717,0.484],[0.7604,0.4906],[0.8038,0.484]];
