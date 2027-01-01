@@ -1,6 +1,6 @@
 /* Configuración de Portalito.
    - supabaseUrl / supabaseKey: los de tu proyecto de Supabase (la clave "publishable" o "anon public",
-     NUNCA la secret ni la service_role). Puede ser el mismo proyecto que Menudo: las tablas van con prefijo pt_.
+     NUNCA la secret ni la service_role). Puede ser un proyecto que ya uses para otra cosa: las tablas van con prefijo pt_.
      Si los dejas vacíos, la app funciona en "modo prueba": todo se guarda solo en tu navegador.
    - kofi: tu página de donativos: un usuario de Ko-fi ("portalito") o el enlace entero de Ko-fi o Buy Me a Coffee
      ("https://buymeacoffee.com/portalito"). Vacío = no sale el botón «Invítame a un café».

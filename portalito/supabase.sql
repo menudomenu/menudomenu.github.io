@@ -1,7 +1,7 @@
 -- Portalito · base de datos
 -- Pega TODO esto en Supabase → SQL Editor → New query → Run.
 -- Se puede ejecutar varias veces sin romper nada. Usa tablas con prefijo pt_
--- para poder convivir en el mismo proyecto que Menudo.
+-- para poder convivir con otras tablas en el mismo proyecto.
 --
 -- Seguridad:
 --  * Nadie puede leer las tablas directamente: solo se usan las funciones pt_*.

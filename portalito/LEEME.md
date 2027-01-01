@@ -29,13 +29,14 @@ Sorpresas que nadie sabe hasta que pasan:
 - Un portal creado el mismo 6 de enero o después se abre el 6 de enero del año siguiente, y al crearlo se avisa.
 
 ## Ponerlo en marcha (una sola vez)
-1. Entra en Supabase → tu proyecto (puede ser el mismo de Menudo: aquí todo va en tablas `pt_...`) → **SQL Editor → New query**.
+1. Entra en Supabase → tu proyecto (puede ser uno que ya uses para otra cosa: aquí todo va en tablas `pt_...`) → **SQL Editor → New query**.
 2. Pega todo `supabase.sql` y pulsa **Run**. Se puede volver a ejecutar sin miedo si algún día lo cambiamos.
-3. `config.js` ya tiene la URL y la clave publishable de Menudo. Si usas otro proyecto, cámbialas ahí
+3. `config.js` ya tiene la URL y la clave publishable del proyecto que usa Portalito. Si usas otro proyecto, cámbialas ahí
    (nunca la clave secret ni la service_role).
 4. La carpeta es una web estática: se puede publicar en GitHub Pages, Netlify o Cloudflare Pages, con o sin dominio propio.
-   Cuando tengas la dirección final, pon en `index.html` la dirección completa de `og.jpg` en `og:image`, porque WhatsApp la
-   necesita para la vista previa.
+   La dirección completa de `og.jpg` va en `og:image` de `index.html`, porque WhatsApp la necesita para la vista previa.
+   Ahora es `https://dfcanon06.github.io/portalito/og.jpg`; cuando pongas el dominio propio, cámbiala (por ejemplo
+   `https://portalito.es/og.jpg`).
 
 ### Publicarlo en un repositorio propio de GitHub
 1. El contenido de esta carpeta va en la raíz del repositorio (con `index.html` arriba del todo). El repositorio tiene que
@@ -46,7 +47,7 @@ Sorpresas que nadie sabe hasta que pasan:
    compraste el dominio, añade cuatro registros `A` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y
    `185.199.111.153`, y un `CNAME` de `www` a `tuusuario.github.io`. Cuando GitHub lo compruebe, marca *Enforce HTTPS*.
    Conviene también verificar el dominio en los ajustes de tu cuenta (*Settings → Pages → Add a domain*).
-4. Ojo: en una cuenta cuya web principal ya usa un dominio (como la de Menudo), un repositorio nuevo sin dominio propio
+4. Ojo: en una cuenta cuya web principal ya usa un dominio, un repositorio nuevo sin dominio propio
    saldría en `ese-dominio/nombre-del-repositorio`.
 
 ### Que Supabase no se duerma
