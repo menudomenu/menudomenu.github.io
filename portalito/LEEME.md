@@ -18,7 +18,9 @@ Sorpresas que nadie sabe hasta que pasan:
 - Por la isla de cartulinas pasean unas ovejas, un pastorcillo con su cordero y una pastorcilla con pan y huevos, y sobre el portal brilla la estrella.
 - El cielo sigue la **hora de Madrid**: de día sale el sol, al atardecer se pone rosa y de noche hay luna y estrellas.
 - Se puede acercar con la rueda o pellizcando: lo que tienes bajo el dedo se queda ahí, y al alejarte vuelve el encuadre de siempre.
-- Cada figura se puede tocar: recibe un **empujoncito** de papel y dice algo (las ovejas dan un brinco, la estrella echa chispas).
+- Cada figura se puede tocar: recibe un **empujoncito** de papel. Las personas no hablan: brillan (María, José y el Niño dan un
+  resplandor cálido, los Reyes echan chispitas blancas, la estrella su lluvia de chispas). Los animales hacen su ruido
+  (Muuu, Hiii-aaa, Beee, Grrrumf) y el corderito del pastorcillo bala.
 - **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña
   su regalo, y en el buzón se leen las cartas una a una, con su firma.
 
@@ -30,6 +32,12 @@ Sorpresas que nadie sabe hasta que pasan:
 4. Con la web publicada en GitHub Pages queda en `https://menudomenu.eu/portalito/`.
 
 Si `config.js` no tiene URL o clave, la app funciona en **modo prueba**: todo se guarda solo en ese navegador.
+
+**Antes de lanzar:**
+- Rellena en `config.js` `titular` (tu nombre y apellidos) y `contacto` (un email). Salen en `legal.html` (aviso legal y
+  privacidad). Mientras estén vacíos, la página muestra «[RELLENAR: …]». `nif` es opcional: solo se muestra si lo pones.
+- Vuelve a pegar `supabase.sql` en el SQL Editor. Trae `pt_borrar_portal`, para que el dueño borre su portal, y `pt_limpiar`,
+  que borra los portales 90 días después de su Día de Reyes.
 
 ## Probar sin esperar al 6 de enero
 Añade `?demo=1` a la dirección para usar el modo prueba, y `&hoy=AAAA-MM-DD` para simular un día:
@@ -46,7 +54,23 @@ Con `simulador: true` en `config.js` (solo en modo prueba) sale un panel «Prueb
 - Las imágenes se reducen en el móvil (dibujos ~150 KB como mucho, fotos ~110 KB, firmas ~15 KB) y se guardan en la propia base de datos.
 - Las cartas sin firma dibujada, o con más de 600 caracteres, las rechaza también el servidor (no solo la app).
 - Límites: 300 regalos por portal, 30 cada 10 minutos por portal, 40 portales nuevos por minuto en total.
-- El dueño puede **retirar** un regalo o una carta que no le guste (tocándolo → «Retirar», y otra vez para confirmar).
+- El dueño puede **retirar** un regalo o una carta que no le guste (tocándolo → «Retirar», y otra vez para confirmar),
+  o **borrar su portal entero** (Invitar → «Borrar mi portal y todos sus regalos»).
+- **Borrado automático**: 90 días después de su Día de Reyes, cada portal se borra con sus regalos. Se hace al crear portales
+  nuevos y, si el proyecto tiene la extensión `pg_cron` activada, también cada noche.
+
+## Lo legal (RGPD, LSSI) y la accesibilidad
+- `legal.html` tiene el aviso legal, la privacidad, las condiciones de uso, las cookies, la accesibilidad y las licencias.
+  Está enlazada en el pie de la portada y de cada portal, y desde la casilla al crear un portal.
+- Al crear un portal hay una casilla, desmarcada, para aceptar las condiciones y la privacidad y decir que tienes 14 años o más
+  (o que te ayuda un adulto). Al dejar un regalo se enlazan las condiciones y la privacidad.
+- No hay cookies, ni analítica, ni nada de terceros al cargar la página: las fuentes (Fraunces e Inter, licencia OFL) están en
+  `fuentes/` y three.js en `vendor/` (licencia MIT). Por eso no hace falta un aviso de cookies: el `localStorage` que usa la app
+  es solo técnico y está explicado en `legal.html#cookies`.
+- Con teclado: dentro de un portal, la tecla Tab abre una lista con el buzón, los cofres y los regalos de los Reyes.
+- De día, el título pasa a tinta oscura para tener buen contraste sobre el cielo claro. Los textos que van sobre la arena
+  llevan una etiqueta de papel detrás.
+- Esto no es asesoría legal: conviene que lo revise alguien que sepa, sobre todo si Portalito empieza a crecer.
 
 ## ¿Y con mucha gente? (por ejemplo, 1000 personas)
 - La web es estática (GitHub Pages): pesa unos 2 MB la primera vez (three.js va comprimido, ~220 KB) y luego sale de la caché.
@@ -77,5 +101,7 @@ en la portada y en cada portal. Para otro usuario, cámbialo ahí; vacío (`""`)
 - `js/app.js` → pantallas y flujo; `js/api.js` → Supabase y modo prueba; `js/dibujo.js` → el lienzo y la firma.
 - `vendor/three.js` → Three.js 0.187 (incluido para no depender de otras webs).
 - `og.jpg` → la imagen que sale al compartir el enlace por WhatsApp.
+- `legal.html`, `css/legal.css`, `js/legal.js` → la página legal; toma `titular`, `contacto` y `nif` de `config.js`.
+- `fuentes/` → Fraunces e Inter servidas desde aquí (con sus licencias OFL).
 
 La carpeta es autónoma: si algún día quieres darle su propio dominio, basta con copiarla a otro repositorio.

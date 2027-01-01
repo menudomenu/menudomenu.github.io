@@ -157,7 +157,7 @@ function bomb() {
 /** el portal: pared del fondo, la Sagrada Familia con el buey y la mula, y la fachada con el tejado de paja delante */
 function portal() {
   const g = new THREE.Group();
-  const fondo = recortable('portal-fondo', 3.1, { gira: 0.12, sombra: false }); fondo.position.set(0, 0, -1.25); g.add(fondo);
+  const fondo = recortable('portal-fondo', 2.75, { gira: 0.12, sombra: false }); fondo.position.set(0, 0, -1.25); g.add(fondo);
   fondo.userData.carta.children[0].castShadow = false;
   const pon = (n, alto, x, z, o = {}) => { const f = recortable(n, alto, o); f.position.set(x, 0, z); g.add(f); return f; };
   pon('buey', 1.18, -0.95, -0.72, { mira: -1 });
@@ -165,8 +165,9 @@ function portal() {
   pon('maria', 1.32, -1.2, -0.05);
   pon('jose', 1.78, 1.3, -0.12);
   pon('nino', 0.86, 0.02, 0.12);
-  const frente = recortable('portal-frente', 5.6, { gira: 0.12, sombra: true }); frente.position.set(0, -0.06, 0.55); g.add(frente);
-  const gu = recortable('portal-guirnalda', 5.6, { gira: 0.12, sombra: false }); gu.position.set(0, -0.06, 0.62); g.add(gu);
+  const ALTO_FRENTE = 4.71; // mismo tamaño de papel que antes, pero el portal es más bajito
+  const frente = recortable('portal-frente', ALTO_FRENTE, { gira: 0.12, sombra: true }); frente.position.set(0, -0.06, 0.55); g.add(frente);
+  const gu = recortable('portal-guirnalda', ALTO_FRENTE, { gira: 0.12, sombra: false }); gu.position.set(0, -0.06, 0.62); g.add(gu);
   const luces = [];
   for (const [u, v] of LUCES) {
     const s = bomb(); s.position.set((u - 0.5) * gu.userData.ancho, (1 - v) * gu.userData.alto, 0.04);
@@ -243,7 +244,7 @@ export function crearEscena(canvas) {
   const mundo = new THREE.Group(); scene.add(mundo);
   mundo.add(isla());
   const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); mundo.add(port);
-  const ALTO_ESTRELLA = ALTO_PORTAL + 5.55;
+  const ALTO_ESTRELLA = ALTO_PORTAL + 4.68;
   const est = estrella(); est.position.set(0, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
@@ -403,14 +404,22 @@ export function crearEscena(canvas) {
 
   // destellos dorados
   const chispas = [], chispaTex = brilloTex(255, 214, 140);
-  function destellos(pos, n = 22) {
+  function destellos(pos, n = 22, { colores = ['#ffffff', '#f4d08a', '#f4d08a'], suave = false } = {}) {
     for (let i = 0; i < n; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: chispaTex, transparent: true, depthWrite: false, color: i % 3 ? '#f4d08a' : '#ffffff' }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: chispaTex, transparent: true, depthWrite: false, color: colores[i % colores.length] }));
       s.position.copy(pos);
-      const v = V3((Math.random() - 0.5) * 1.8, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 1.8);
-      s.scale.setScalar(0.14 + Math.random() * 0.14);
-      scene.add(s); chispas.push({ s, v, vida: 0.9 + Math.random() * 0.6 });
+      const v = suave ? V3((Math.random() - 0.5) * 0.7, 0.35 + Math.random() * 0.5, (Math.random() - 0.5) * 0.7)
+        : V3((Math.random() - 0.5) * 1.8, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 1.8);
+      s.scale.setScalar(suave ? 0.1 + Math.random() * 0.1 : 0.14 + Math.random() * 0.14);
+      scene.add(s); chispas.push({ s, v, vida: (suave ? 1.3 : 0.9) + Math.random() * 0.6, g: suave ? 0.15 : 2.6 });
     }
+  }
+  const haciaCamara = (p, d) => p.clone().add(camera.position.clone().sub(p).normalize().multiplyScalar(d));
+  // un resplandor cálido que se abre y se apaga (María, José y el Niño)
+  const halos = [], haloTex = brilloTex(255, 222, 160);
+  function resplandor(pos, escala = 2.2) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, opacity: 0 }));
+    s.position.copy(pos); s.scale.setScalar(0.4); scene.add(s); halos.push({ s, t: 0, escala });
   }
   const mundoPos = o => o.getWorldPosition(V3(0, 0, 0));
   function celebrar(id) {
@@ -460,9 +469,15 @@ export function crearEscena(canvas) {
   function empuja(o, fuerza = 1) {
     const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
     if (/^oveja/.test(u.n) && u.paseo) u.brinco = tAhora;
+    const en = f => haciaCamara(mundoPos(o).add(V3(0, (u.alto || 1) * f, 0)), 0.35);      // delante de la cartulina
     if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
-    else if (u.n === 'nino') destellos(mundoPos(o).add(V3(0, 0.45, 0)), 16);
-    else destellos(mundoPos(o).add(V3(0, (u.alto || 1) * 0.9, 0)), 6);
+    else if (u.n === 'maria' || u.n === 'jose' || u.n === 'nino') {
+      resplandor(en(u.n === 'nino' ? 0.4 : 0.55), u.n === 'nino' ? 1.7 : 2.2);
+      destellos(en(0.75), 9, { colores: ['#ffe9bd', '#ffffff'], suave: true });
+    }
+    else if (u.n === 'melchor' || u.n === 'gaspar' || u.n === 'baltasar') destellos(en(0.6), 22, { colores: ['#ffffff', '#fffaf0', '#fff3dc'] });
+    else if (u.n === 'pastorcilla') destellos(en(0.5), 12, { colores: ['#f4d08a', '#ffffff'], suave: true });
+    else destellos(en(0.9), 6);
   }
   function objetoEn(ev) {
     const r = canvas.getBoundingClientRect();
@@ -655,8 +670,14 @@ export function crearEscena(canvas) {
       h.s.material.opacity = Math.sin(Math.min(1, h.vida / 3) * Math.PI) * 0.55;
       if (h.vida > 3 || !reyesObjs.gaspar) { scene.remove(h.s); h.s.material.dispose(); humo.splice(i, 1); }
     }
+    for (let i = halos.length - 1; i >= 0; i--) {
+      const h = halos[i]; h.t += dt; const x = Math.min(1, h.t / 1.4);
+      h.s.scale.setScalar(0.4 + (h.escala - 0.4) * (1 - Math.pow(1 - x, 3)));
+      h.s.material.opacity = Math.sin(x * Math.PI) * 0.55;
+      if (x >= 1) { scene.remove(h.s); h.s.material.dispose(); halos.splice(i, 1); }
+    }
     for (let i = chispas.length - 1; i >= 0; i--) {
-      const c = chispas[i]; c.vida -= dt; c.v.y -= dt * 2.6; c.s.position.addScaledVector(c.v, dt);
+      const c = chispas[i]; c.vida -= dt; c.v.y -= dt * (c.g ?? 2.6); c.s.position.addScaledVector(c.v, dt);
       c.s.material.opacity = Math.max(0, Math.min(1, c.vida * 1.4));
       if (c.vida <= 0) { scene.remove(c.s); c.s.material.dispose(); chispas.splice(i, 1); }
     }

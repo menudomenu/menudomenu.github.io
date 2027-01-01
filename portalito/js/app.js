@@ -1,5 +1,5 @@
 // Portalito · la app
-import { api, DEMO, ahora, simulaDia, misPortales, guardaMio, claveDe, normaliza, formatea } from './api.js';
+import { api, DEMO, ahora, simulaDia, misPortales, guardaMio, claveDe, normaliza, formatea, olvidaMio } from './api.js';
 import { crearEscena } from './escena.js';
 import { FORMAS, COLORES, LAZOS, ESTAMPADOS, SOBRES, LACRES, dibujoPrevia } from './cofres.js';
 import { REYES, reyesVisibles, viaje, textoRey, DIBUJOS, ESTILOS } from './reyes.js';
@@ -15,7 +15,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fechaLarga = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
 const ls = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* */ } }
 };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
@@ -91,6 +92,7 @@ async function inicio() {
     return r.height ? r.bottom - c.top : 0;
   });
   preparaFormularios();
+  preparaBorrar();
   preparaRegalo();
 
   if (RUTA_HASH) {
@@ -142,6 +144,9 @@ function portada() {
 function preparaFormularios() {
   $('#b-crear').addEventListener('click', () => { abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); });
   $('#i-nombre').addEventListener('input', e => { $('#v-nombre').textContent = 'Portal de ' + (e.target.value.trim() || 'Lucía'); });
+  const acepto = $('#i-acepto');
+  acepto.addEventListener('invalid', () => acepto.setCustomValidity('Marca la casilla para abrir tu portal'));
+  acepto.addEventListener('change', () => acepto.setCustomValidity(''));
   $('#f-crear').addEventListener('submit', async e => {
     e.preventDefault();
     const b = e.target.querySelector('button[type=submit]'), err = $('#e-crear');
@@ -201,10 +206,49 @@ function compartir(recien) {
   $('#c-acceso-caja').hidden = !est.clave;
   $('#c-acceso').textContent = formatea(est.clave || '');
   $('#b-wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('#c-borrar-caja').hidden = !est.clave || !p.dueno;
+  $('#c-borrar-seguro').hidden = true; $('#b-borrar-portal').hidden = false;
   const bc = $('#b-compartir');
   bc.hidden = !navigator.share;
   bc.onclick = () => navigator.share({ title: 'Portal de ' + p.nombre, text: msg.replace(url, '').trim(), url }).catch(() => {});
   abre('#m-compartir');
+}
+
+// borrar el portal entero (solo el dueño): pide confirmación en la propia ventana
+function preparaBorrar() {
+  $('#b-borrar-portal').addEventListener('click', () => { $('#b-borrar-portal').hidden = true; $('#c-borrar-seguro').hidden = false; $('#b-borrar-no').focus(); });
+  $('#b-borrar-no').addEventListener('click', () => { $('#c-borrar-seguro').hidden = true; $('#b-borrar-portal').hidden = false; });
+  $('#b-borrar-si').addEventListener('click', async () => {
+    const p = est.portal, b = $('#b-borrar-si');
+    if (!p || !est.clave) return;
+    b.disabled = true; b.textContent = 'Borrando…';
+    try {
+      await api.borrarPortal(p.codigo, est.clave);
+      olvidaMio(p.codigo);
+      ls.del('portalito-abiertos-' + p.codigo); ls.del('portalito-reyes-' + p.codigo);
+      cierra('#m-compartir');
+      est.portal = null; est.clave = null;
+      if (RUTA_HASH) location.hash = ''; else history.pushState(null, '', './');
+      await ruta();
+      aviso('Tu portal y sus regalos se han borrado', { ms: 3200 });
+    } catch (x) { aviso(x.message || 'No se ha podido borrar. Prueba otra vez.', { ms: 3600 }); }
+    b.disabled = false; b.textContent = 'Sí, borrarlo';
+  });
+}
+
+// para quien usa teclado o lector de pantalla: los cofres, el buzón y los regalos de los Reyes, como botones
+function pintaAccesos(reyes = new Set()) {
+  const nav = $('#accesos'), p = est.portal;
+  if (!nav || !p) return;
+  const cofres = p.regalos.filter(g => g.forma !== 'buzon'), cartas = p.regalos.length - cofres.length;
+  nav.innerHTML = '<p>Regalos del portal</p>'
+    + `<button data-i="buzon">Buzón real: ${cartas === 1 ? '1 carta' : cartas + ' cartas'}</button>`
+    + cofres.map((g, i) => `<button data-i="${i}">Cofre de ${esc(g.de)}</button>`).join('')
+    + [...reyes].map(id => `<button data-rey="${esc(id)}">Regalo de ${esc(REYES[id]?.nombre || id)}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.rey) return tocaRegalo({ id: b.dataset.rey, rey: true });
+    tocaRegalo(b.dataset.i === 'buzon' ? { buzon: true } : cofres[+b.dataset.i]);
+  }));
 }
 
 // ---------- un portal ----------
@@ -251,6 +295,7 @@ function actualizaPortal(primera = false) {
   const vis = reyesVisibles(abreT, t);
   const nuevos = new Set([...vis].filter(id => !est.reyesVistos.has(id)));
   escena.setReyes(vis, est.abiertos, nuevos);
+  pintaAccesos(vis);
   if (nuevos.size) {
     const frases = {
       melchor: 'Esta noche alguien ha dejado algo dorado junto al pesebre. Y hay huellas de camello en la arena.',
@@ -319,6 +364,8 @@ function pintaCielo() {
   ponAstro($('#cielo .sol'), (h - SOL[0]) / (SOL[1] - SOL[0]));
   const hl = h < 12 ? h + 24 : h;
   ponAstro($('#cielo .luna'), (hl - LUNA[0]) / (LUNA[1] - LUNA[0]));
+  // de día el cielo es claro: los textos de arriba pasan a tinta oscura para que se lean bien
+  document.documentElement.classList.toggle('cielo-claro', m.dia > 0.5);
   escena?.setMomento?.(m);
 }
 
@@ -471,23 +518,13 @@ async function tocaBuzon() {
 }
 
 // ---------- tocar las figuritas ----------
-// lo que dice cada figura al tocarla: es el Portal de Belén la noche en que nace el Niño
+// al tocar una figura: los animales hacen su ruido; las personas no hablan (reaccionan en la escena, sin palabras)
 const FRASES = {
-  maria: ['Gracias por venir a verle', 'Se llama Jesús', 'Ha nacido esta noche, aquí en Belén'],
-  jose: ['Pasad, pasad a verle', 'En la posada no había sitio, pero aquí cabemos todos', 'Hemos venido desde Nazaret'],
-  nino: ['Zzz…', '(sonríe en sueños)'],
-  // los animales no hablan: solo hacen su ruido
   buey: ['Muuu', 'Muuuuu…'],
   mula: ['Hiii-aaa', 'Hiii… aaa…'],
   oveja: ['Beee', '¡Beee!', 'Beee, beee'],
   'oveja-tumbada': ['Beee… zzz', 'Zzz…'],
-  pastorcillo: ['Un ángel nos ha dicho que ha nacido', 'Le traigo un corderito', '¡Gloria a Dios en las alturas!'],
-  pastorcilla: ['Le llevo pan y huevos frescos', 'Pastores, venid, pastores, llegad…', 'Dicen que en el portal ha nacido un Niño'],
-  estrella: ['Aquí es: ¡en Belén!', 'Me he parado justo encima del portal', '✦'],
-  // los Reyes dicen una cosa mientras viajan y otra cuando ya han llegado
-  melchor: { camino: ['Venimos de Oriente siguiendo la estrella', 'Ya se ve Belén a lo lejos'], portal: ['Traigo oro, porque es Rey', 'Hemos llegado a tiempo'] },
-  gaspar: { camino: ['Hemos visto su estrella y venimos a adorarle', 'No la perdáis de vista'], portal: ['Traigo incienso, porque es Dios', 'Por fin: aquí está'] },
-  baltasar: { camino: ['¿Dónde está el Rey que ha nacido?', '¡Qué frío hace en el desierto de noche!'], portal: ['Traigo mirra, porque es hombre', 'Ha merecido la pena el viaje'] },
+  pastorcillo: ['Beee', 'Beee…'],        // el que bala es el corderito que lleva en brazos
   camello: ['Grrrumf', 'Brrrf… grumf', 'Fffff…']
 };
 const vecesDicho = {};
@@ -496,7 +533,6 @@ function bocadillo(n, e) {
   const clave = /^camello/.test(n) ? 'camello' : n;
   let f = FRASES[clave];
   if (!f) return;
-  if (!Array.isArray(f)) f = est.portal && ahora() >= Date.parse(est.portal.abre) ? f.portal : f.camino;
   const i = vecesDicho[clave] = ((vecesDicho[clave] ?? Math.floor(Math.random() * f.length) - 1) + 1) % f.length;   // cada toque, la siguiente
   const texto = f[i], dura = Math.min(4200, 1500 + texto.length * 45);
   const d = document.createElement('div');

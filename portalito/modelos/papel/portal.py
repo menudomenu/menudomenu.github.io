@@ -64,39 +64,45 @@ def fila_paja(D, p0, p1, grosor, tono, n=11, amp=16, alto=0.8, semilla=0):
     D.pieza(briznas(int(L / 14)) * m, PAJA_F, alto=0.06, volumen=0, grad=0, filo=0.3, sil=False)
     return m
 
+# el portal bajito: el tejado se aplasta (K) hacia la viga y todo sube S px; los postes acaban en SUELO
+K_TEJADO, S_SUBE, ALTO_FACHADA = 0.78, 90, 735
+def _tj(p): return (p[0], 432 - (432 - p[1]) * K_TEJADO - S_SUBE)   # punto del tejado
+def _sb(p): return (p[0], p[1] - S_SUBE)                             # punto de la viga y los postes
+
 def fachada():
-    W, H = 1000, 880
+    W, H = 1000, ALTO_FACHADA
     Pz = P(W, H, semilla=71); D = Pz.D
     SUELO = H
+    tj = lambda pts: [_tj(p) for p in pts]; sb = lambda pts: [_sb(p) for p in pts]
+    top = 380 - S_SUBE
     # postes
     for x in (150, 786):
-        tablon(D, x, 380, x + 64, SUELO - 4, MAD, vetas=3)
-        D.pieza(D.poli([(x + 44, 390), (x + 60, 390), (x + 60, SUELO - 10), (x + 44, SUELO - 10)]), MAD_O, alto=0.15, volumen=0, sil=False)
+        tablon(D, x, top, x + 64, SUELO - 4, MAD, vetas=3)
+        D.pieza(D.poli([(x + 44, top + 10), (x + 60, top + 10), (x + 60, SUELO - 10), (x + 44, SUELO - 10)]), MAD_O, alto=0.15, volumen=0, sil=False)
         D.pieza(D.poli([(x - 6, SUELO - 30), (x + 70, SUELO - 30), (x + 70, SUELO), (x - 6, SUELO)]), MAD_O, alto=0.5)   # zapata
     # tornapuntas y viga
-    viga(D, (212, 520), (300, 416), 30); viga(D, (788, 520), (700, 416), 30)
-    tablon(D, 96, 384, 904, 432, MAD_C, vetas=3, alto=0.9)
-    D.pieza(D.poli([(96, 426), (904, 426), (904, 434), (96, 434)]), MAD_O, alto=0.1, volumen=0, sil=False)
-    for x in (120, 880): D.pieza(D.elip(x, 408, 6, 6), '#4a3020', alto=0.2, volumen=0, sil=False)
+    viga(D, _sb((212, 520)), _sb((300, 416)), 30); viga(D, _sb((788, 520)), _sb((700, 416)), 30)
+    tablon(D, 96, 384 - S_SUBE, 904, 432 - S_SUBE, MAD_C, vetas=3, alto=0.9)
+    D.pieza(D.poli(sb([(96, 426), (904, 426), (904, 434), (96, 434)])), MAD_O, alto=0.1, volumen=0, sil=False)
+    for x in (120, 880): D.pieza(D.elip(x, 408 - S_SUBE, 6, 6), '#4a3020', alto=0.2, volumen=0, sil=False)
     # tejado de paja: filas de abajo arriba (cada una pisa a la de abajo y le hace sombra)
     filas = 5
     for lado in (-1, 1):
         for f in range(filas - 1, -1, -1):
-            t0 = f / filas
             # cada fila es una franja paralela al faldón
             ax, ay = 500, 70 + f * 64
             bx, by = 500 + lado * (490 - f * 6), 380 + f * 20 + 38
             tono = [PAJA, PAJA_C, PAJA_O, PAJA, PAJA_C][f]
-            fila_paja(D, (ax - lado * 14, ay + 40), (bx, by - 40 + f * 4), 78, tono, n=9 - f // 2, amp=18, alto=0.8, semilla=f * 7 + (lado > 0))
+            fila_paja(D, _tj((ax - lado * 14, ay + 40)), _tj((bx, by - 40 + f * 4)), 78 * K_TEJADO + 6, tono, n=9 - f // 2, amp=16, alto=0.8, semilla=f * 7 + (lado > 0))
     # caballete: haz de paja atado
-    D.pieza(D.blob([(420, 96), (460, 56), (500, 44), (540, 56), (580, 96), (540, 102), (500, 96), (460, 102)]), PAJA_O, alto=0.9)
-    D.pieza(D.blob([(470, 40), (500, 22), (530, 40), (524, 92), (500, 100), (476, 92)]), PAJA, alto=0.9)
-    for x in (486, 514): D.pieza(D.linea([(x, 44), (x, 92)], 2.4), PAJA_F, alto=0.05, volumen=0, grad=0, sil=False)
-    D.pieza(D.poli([(474, 60), (526, 60), (526, 72), (474, 72)]), '#9c4b3a', alto=0.3)
+    D.pieza(D.blob(tj([(420, 96), (460, 56), (500, 44), (540, 56), (580, 96), (540, 102), (500, 96), (460, 102)])), PAJA_O, alto=0.9)
+    D.pieza(D.blob(tj([(470, 40), (500, 22), (530, 40), (524, 92), (500, 100), (476, 92)])), PAJA, alto=0.9)
+    for x in (486, 514): D.pieza(D.linea(tj([(x, 44), (x, 92)]), 2.4), PAJA_F, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.poli(tj([(474, 60), (526, 60), (526, 72), (474, 72)])), '#9c4b3a', alto=0.3)
     return D
 
 def guirnalda():
-    W, H = 1000, 880
+    W, H = 1000, ALTO_FACHADA
     D = P(W, H, semilla=74).D
     luces = []
     def cat(x0, x1, y, caida, n):
@@ -108,7 +114,7 @@ def guirnalda():
             D.pieza(D.elip(bx, by + 17, 9.5, 11), '#ffe7a3', alto=0.35, volumen=0.3)
             D.pieza(D.elip(bx - 2.5, by + 14, 3, 3.5), '#fffbe8', alto=0.05, volumen=0, grad=0, sil=False)
             luces.append((bx / W, (by + 17) / H))
-    cat(214, 500, 440, 46, 6); cat(500, 786, 440, 46, 6)
+    cat(214, 500, 440 - S_SUBE, 40, 6); cat(500, 786, 440 - S_SUBE, 40, 6)
     return D, luces
 
 def fondo():
@@ -185,44 +191,61 @@ def redondea(pts, r=0.18):
     return out
 
 def estrella():
-    """la estrella de Belén: ocho rayos (el de abajo más largo, señalando el portal) y una cola de cometa
-    de tiras de papel onduladas, todo en capas planas con costuras de fieltro"""
+    """la estrella de Belén en fieltro: cinco puntas gorditas y redondeadas, con su costura, y una cola de cometa
+    de tres tiras anchas de puntas redondas que sale casi en horizontal y cae un poco, como si acabara de llegar"""
+    from dibujo import mas
     W, H = 760, 420
     D = P(W, H, semilla=74).D
-    ORO_O, ORO, ORO_C, CREMA, COST = '#d39a35', '#ebb846', '#f5d27a', '#fbe8b4', '#b98227'
-    cx, cy = 210, 200
-    # cola: tres tiras onduladas que salen de detrás de la estrella hacia arriba a la derecha
-    def tira(y0, grueso, col, ondas, fase, fin):
-        N = 40; arriba, abajo = [], []
+    ORO_O, ORO, ORO_C, CREMA = '#d9a033', '#f0c04a', '#f8da84', '#fff2c8'
+    COLA = ['#e2ad40', '#f3ca5e', '#f9e29c']
+    cx, cy = 200, 196
+
+    def cinta(p0, c, p1, w0, w1):
+        """tira de fieltro a lo largo de una curva suave, que se estrecha y acaba redonda"""
+        pts, N = [], 48
         for k in range(N + 1):
             t = k / N
-            x = cx + t * (fin[0] - cx)
-            y = cy - 10 + y0 * (1 - t * 0.2) + t * (fin[1] - cy + 10) + np.sin(t * np.pi * ondas + fase) * 10 * t
-            g = grueso * min(1, t / 0.18) ** 0.6 * (1 - t) ** 0.8 + 2.5
-            arriba.append((x, y - g / 2)); abajo.append((x, y + g / 2))
-        return arriba, abajo
-    tiras = [(-18, 56, ORO_O, 2.2, 0.4, (735, 66)), (10, 46, ORO, 2.6, 1.6, (700, 128)), (-34, 30, ORO_C, 2.0, 2.4, (660, 30))]
-    for y0, g, col, on, fa, fin in tiras:
-        ar, ab = tira(y0, g, col, on, fa, fin)
-        D.pieza(D.blob(ar + ab[::-1], 2), col, alto=0.7)
-        mid = [((x1 + x2) / 2, (y1 + y2) / 2) for (x1, y1), (x2, y2) in zip(ar, ab)][3:-6]
-        pespunte(D, mid, mezcla(col, '#8a5a1a', 0.35), 2.0, 14, 0.5, cerrado=False)
-    # confeti de papel en la cola
-    for (x, y, r) in ((430, 92, 7), (520, 160, 5.5), (600, 86, 6), (470, 196, 4.5), (660, 150, 4.5), (560, 40, 4)):
-        D.pieza(D.elip(x, y, r, r), CREMA, alto=0.4)
-    # estrella: capa de atrás (oscura), capa principal y estrellita interior clara
-    rayos = [128, 64, 112, 64, 178, 64, 112, 64]
-    atras = redondea(estrella_pts(cx, cy, [r + 12 for r in rayos], 44))
-    D.pieza(D.blob(atras, 2), ORO_O, alto=0.9)
-    frente = redondea(estrella_pts(cx, cy, rayos, 36))
-    D.pieza(D.blob(frente, 2), ORO, alto=0.7)
-    pespunte(D, estrella_pts(cx, cy, [r - 14 for r in rayos], 28), COST, 2.2, 12, 0.45)
-    D.pieza(D.blob(redondea(estrella_pts(cx, cy, [50, 26, 44, 26, 56, 26, 44, 26], 18)), 2), ORO_C, alto=0.5)
-    D.pieza(D.elip(cx, cy, 13, 13), CREMA, alto=0.4)
-    # destellos sueltos
-    for (x, y, s_) in ((60, 62, 14), (372, 40, 12), (60, 330, 10)):
-        m = D.poli([(x, y - s_), (x + s_ * 0.26, y - s_ * 0.26), (x + s_, y), (x + s_ * 0.26, y + s_ * 0.26), (x, y + s_), (x - s_ * 0.26, y + s_ * 0.26), (x - s_, y), (x - s_ * 0.26, y - s_ * 0.26)])
-        D.pieza(m, ORO_C, alto=0.5)
+            x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0]
+            y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]
+            pts.append((x, y))
+        arriba, abajo = [], []
+        for k, (x, y) in enumerate(pts):
+            t = k / N
+            a, b = pts[max(0, k - 1)], pts[min(N, k + 1)]
+            dx, dy = b[0] - a[0], b[1] - a[1]; L = np.hypot(dx, dy) or 1
+            nx, ny = -dy / L, dx / L
+            g = (w0 + (w1 - w0) * t ** 0.8) / 2
+            arriba.append((x + nx * g, y + ny * g)); abajo.append((x - nx * g, y - ny * g))
+        m = mas(D.poli(arriba + abajo[::-1]), D.elip(p1[0], p1[1], w1 / 2, w1 / 2))
+        return m, pts
+
+    # la cola, de atrás adelante: cada tira casi horizontal, con una curva suave que acaba un poco más abajo
+    tiras = [((cx + 30, cy - 30), (440, 118), (724, 176), 92, 22, COLA[0]),
+             ((cx + 30, cy + 22), (440, 196), (676, 272), 66, 17, COLA[1]),
+             ((cx + 30, cy - 56), (420, 84), (640, 118), 48, 14, COLA[2])]
+    for p0, c, p1, w0, w1, col in tiras:
+        m, eje = cinta(p0, c, p1, w0, w1)
+        D.pieza(m, col, alto=0.7)
+        pespunte(D, eje[10:-3], mezcla(col, '#8a5a1a', 0.3), 2.0, 15, 0.5, cerrado=False)
+    # lunarcitos de fieltro por la cola
+    for (x, y, r) in ((452, 146, 7), (560, 214, 6), (622, 140, 5.5), (512, 104, 4.5), (648, 250, 4.5)):
+        D.pieza(D.elip(x, y, r, r), CREMA, alto=0.35)
+
+    # la estrella: una capa de atrás más oscura, la principal y un corazón claro, todo con las puntas romas
+    giro = -0.1
+    def punta(rs, ri, n=9):
+        return suave(estrella_pts(cx, cy, rs, ri, giro), n)
+    D.pieza(D.poli(punta([134] * 5, 74)), ORO_O, alto=0.9)
+    cuerpo = punta([120] * 5, 64)
+    D.pieza(D.poli(cuerpo), ORO, alto=0.75)
+    pespunte(D, punta([100] * 5, 52), mezcla(ORO, '#8a5a1a', 0.42), 2.3, 13, 0.45)
+    D.pieza(D.poli(punta([58] * 5, 32)), ORO_C, alto=0.5)
+    D.pieza(D.elip(cx, cy, 15, 15), CREMA, alto=0.4)
+
+    # destellos sueltos, de cuatro puntas redondeadas
+    for (x, y, s_) in ((62, 70, 16), (356, 46, 12), (70, 340, 11), (330, 330, 9)):
+        pts = estrella_pts(x, y, [s_] * 4, s_ * 0.34)
+        D.pieza(D.poli(suave(pts, 6)), ORO_C, alto=0.5)
     return D, (cx / W, cy / H)
 
 def mezcla(a, b, t):

@@ -44,7 +44,7 @@ svg .relleno { fill: currentColor; stroke: none; }
 .barra .icono:hover { background: rgba(255,255,255,.12); }
 .barra .prueba { color: #f3e6c8; border-color: rgba(251,243,224,.35); background: rgba(255,255,255,.08); }
 .titular h1 { color: #fcf5e4; text-shadow: 0 2px 18px rgba(20, 22, 50, .35); }
-.titular p { color: rgba(250, 240, 220, .84) !important; text-shadow: 0 1px 10px rgba(20, 22, 50, .4); }
+.titular p { color: #fff8ea !important; text-shadow: 0 1px 10px rgba(20, 22, 50, .4); }
 #mundo { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; outline: none; }
 #mundo:active { cursor: grabbing; }
 
@@ -248,5 +248,36 @@ img.firma-img { display: block; margin: 4px 0 0 auto; max-width: 62%; max-height
 .sim-sep { flex-basis: 100%; height: 0; }
 
 /* mientras se mira la escena de cerca, el título se aparta para no taparla */
-.titular > * { transition: opacity .45s ease; }
+.titular > * { transition: opacity .45s ease, color 1.2s ease, text-shadow 1.2s ease; }
 .con-zoom .titular > * { opacity: .22; }
+
+/* ---------- legibilidad y accesibilidad ---------- */
+/* de día el cielo es claro: título, subtítulo y barra en tinta oscura (contraste AA) */
+.barra .logo, .barra .icono, .barra .prueba { transition: color 1.2s ease, background-color 1.2s ease, border-color 1.2s ease; }
+.cielo-claro .barra .logo, .cielo-claro .barra .icono { color: #1b2246; }
+.cielo-claro .barra .icono:hover { background: rgba(27,34,70,.08); }
+.cielo-claro .barra .prueba { color: #1b2246; border-color: rgba(27,34,70,.3); background: rgba(255,255,255,.45); }
+.cielo-claro .titular h1 { color: #1b2246; text-shadow: 0 1px 16px rgba(255,255,255,.45); }
+.cielo-claro .titular p { color: #252e57 !important; text-shadow: 0 1px 10px rgba(255,255,255,.45); }
+/* los textos que van sobre la arena, en una etiqueta de papel para que se lean siempre */
+.pista:not(:empty) { background: rgba(250,246,238,.82); color: #3b3744; padding: 5px 14px; border-radius: 99px; }
+.abajo .cafe { background: rgba(250,246,238,.74); color: #4a4652; padding: 5px 13px; border-radius: 99px; }
+.pie-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: -4px; }
+.pie-legal a { font-size: .74rem; color: #3b3744; background: rgba(250,246,238,.62); padding: 3px 10px; border-radius: 99px; text-decoration: none; }
+.pie-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.casilla { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 16px; font-size: .86rem; line-height: 1.45; color: var(--tinta); cursor: pointer; }
+.casilla input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--boton); }
+.casilla a, .legal-nota a, .ventana .nota a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.legal-nota { margin-top: 10px; }
+.borrar-caja { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); text-align: center; }
+.borrar-seguro p { margin: 0 0 10px; font-size: .88rem; color: var(--tinta); }
+.btn.peligro { background: #9e3b32; color: #fff; }
+/* foco visible con teclado, sobre fondos claros y oscuros */
+:focus-visible { outline: 2px solid #26242e; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
+/* lista de regalos para el teclado: fuera de la vista hasta que recibe el foco */
+.accesos { position: fixed; left: 12px; top: 70px; z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 12px; max-height: 70vh; overflow: auto;
+  background: var(--superficie); border-radius: 16px; box-shadow: 0 10px 30px rgba(20,22,50,.25); transform: translateX(calc(-100% - 24px)); transition: transform .2s ease; }
+.accesos:focus-within { transform: none; }
+.accesos p { margin: 0 0 4px; font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.accesos button { text-align: left; border: 1px solid var(--linea); background: #fff; border-radius: 12px; padding: 8px 12px; cursor: pointer; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .accesos { transition: none; } }

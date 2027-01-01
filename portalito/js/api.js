@@ -102,6 +102,11 @@ const demo = {
     const db = lee(), p = db.portales[codigo];
     if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede quitar regalos');
     p.regalos = p.regalos.filter(r => r.id !== id); try { guarda(db); } catch (e) { /* */ } return true;
+  },
+  async borrarPortal(codigo, clave) {
+    const db = lee(), p = db.portales[codigo];
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede borrarlo');
+    delete db.portales[codigo]; try { guarda(db); } catch (e) { /* */ } return true;
   }
 };
 
@@ -113,7 +118,8 @@ const real = {
     return rpc('pt_dejar_regalo', { codigo, de: g.de, tipo: g.tipo, texto: g.texto || null, imagen: g.imagen || null, forma: g.forma, color: g.color, lazo: g.lazo, estampado: g.estampado || 'liso' });
   },
   async abrirRegalos(codigo, clave) { return rpc('pt_abrir_regalos', { codigo, clave }); },
-  async quitarRegalo(codigo, clave, id) { return rpc('pt_quitar_regalo', { codigo, clave, id }); }
+  async quitarRegalo(codigo, clave, id) { return rpc('pt_quitar_regalo', { codigo, clave, id }); },
+  async borrarPortal(codigo, clave) { return rpc('pt_borrar_portal', { codigo, clave }); }
 };
 
 export const api = DEMO ? demo : real;

@@ -63,6 +63,7 @@ alter table public.pt_regalos
     or (tipo = 'carta' and texto is not null and char_length(btrim(texto)) > 0 and imagen is not null and forma = 'buzon'));
 create index if not exists pt_regalos_portal on public.pt_regalos(portal_id);
 create index if not exists pt_portales_creado on public.pt_portales(creado);
+create index if not exists pt_portales_abre on public.pt_portales(abre);
 
 alter table public.pt_portales enable row level security;
 alter table public.pt_regalos enable row level security;
@@ -77,6 +78,14 @@ $$;
 revoke all on function public.pt_huella(text) from public, anon, authenticated;
 
 -- Crear un portal. Se abre el próximo 6 de enero (00:00 hora de Madrid).
+-- Privacidad: los portales (y sus regalos) se borran solos 90 días después de su Día de Reyes
+create or replace function public.pt_limpiar()
+returns integer language sql volatile security definer set search_path = public as $$
+  with b as (delete from pt_portales where abre < now() - interval '90 days' returning 1)
+  select count(*)::int from b;
+$$;
+revoke all on function public.pt_limpiar() from public, anon, authenticated;
+
 create or replace function public.pt_crear_portal(nombre text)
 returns json language plpgsql volatile security definer set search_path = public, extensions as $$
 declare
@@ -97,6 +106,7 @@ begin
   if (select count(*) from pt_portales where creado > now() - interval '1 minute') > 40 then
     raise exception 'Hay muchísima gente abriendo portales. Prueba en un minuto';
   end if;
+  perform pt_limpiar();   -- de paso, se borran los portales viejos (ver pt_limpiar)
   for i in 1..8 loop
     k := k || substr(mayus, 1 + floor(random() * length(mayus))::int, 1);
   end loop;
@@ -200,6 +210,18 @@ begin
 end;
 $$;
 
+-- El dueño puede borrar su portal entero, con todos sus regalos (derecho de supresión)
+create or replace function public.pt_borrar_portal(codigo text, clave text)
+returns boolean language plpgsql volatile security definer set search_path = public, extensions as $$
+declare p pt_portales;
+begin
+  select * into p from pt_portales x where x.codigo = lower(btrim(pt_borrar_portal.codigo));
+  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el portal puede borrarlo'; end if;
+  delete from pt_portales x where x.id = p.id;   -- los regalos se van con él (on delete cascade)
+  return true;
+end;
+$$;
+
 revoke all on function public.pt_crear_portal(text) from public;
 revoke all on function public.pt_ver_portal(text, text) from public;
 revoke all on function public.pt_dejar_regalo(text, text, text, text, text, text, text, text, text) from public;
@@ -211,3 +233,13 @@ grant execute on function public.pt_ver_portal(text, text) to anon;
 grant execute on function public.pt_dejar_regalo(text, text, text, text, text, text, text, text, text) to anon;
 grant execute on function public.pt_abrir_regalos(text, text) to anon;
 grant execute on function public.pt_quitar_regalo(text, text, bigint) to anon;
+revoke all on function public.pt_borrar_portal(text, text) from public;
+grant execute on function public.pt_borrar_portal(text, text) to anon;
+
+-- Si tu proyecto tiene pg_cron (Database → Extensions), la limpieza corre además cada noche
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('pt-limpiar', '23 4 * * *', 'select public.pt_limpiar()');
+  end if;
+end $$;

@@ -12,9 +12,7 @@
 <meta property="og:image" content="https://menudomenu.eu/portalito/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fuentes/fuentes.css">
 <link rel="stylesheet" href="css/estilo.css">
 <script src="config.js"></script>
 </head>
@@ -50,11 +48,13 @@
       <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       ¿Te gusta Portalito? <span>Invítame a un café</span>
     </a>
+    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#condiciones">Condiciones</a><a href="legal.html#aviso">Aviso legal</a></nav>
   </div>
 </main>
 
 <!-- Vista de un portal -->
 <section id="portal" class="pantalla" hidden>
+  <nav id="accesos" class="accesos" aria-label="Regalos del portal"></nav>
   <div class="titular">
     <h1 id="p-titulo">Portal de …</h1>
     <p id="p-info"></p>
@@ -69,6 +69,7 @@
       <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       ¿Te gusta Portalito? <span>Invítame a un café</span>
     </a>
+    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#condiciones">Condiciones</a><a href="legal.html#aviso">Aviso legal</a></nav>
   </div>
 </section>
 
@@ -88,9 +89,10 @@
   <form id="f-crear" autocomplete="off">
     <label class="campo"><span>Tu nombre</span><input id="i-nombre" maxlength="40" placeholder="Lucía" required></label>
     <p class="vista-nombre">Se llamará <em id="v-nombre">Portal de Lucía</em></p>
+    <label class="casilla"><input type="checkbox" id="i-acepto" required><span>He leído las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones</a> y la <a href="legal.html#privacidad" target="_blank" rel="noopener">privacidad</a>, y tengo 14 años o más (o me ayuda un adulto).</span></label>
     <p class="error" id="e-crear" hidden></p>
     <button class="btn ancho" type="submit">Abrir mi portal</button>
-    <p class="nota">Gratis y sin crear cuenta.</p>
+    <p class="nota">Gratis y sin crear cuenta. No te pedimos email ni teléfono.</p>
   </form>
 </dialog>
 
@@ -120,6 +122,13 @@
     <p class="mini-titulo">Tu código de acceso</p>
     <div class="codigo-acceso"><span id="c-acceso">ABCD-EFGH</span><button class="btn peq claro" id="b-copiar2">Copiar</button></div>
     <p class="ayuda">Guárdalo. Con él entras como dueño desde cualquier móvil y abres tus regalos el 6 de enero. No lo compartas.</p>
+  </div>
+  <div class="borrar-caja" id="c-borrar-caja" hidden>
+    <button class="enlace-quitar" id="b-borrar-portal">Borrar mi portal y todos sus regalos</button>
+    <div class="borrar-seguro" id="c-borrar-seguro" hidden>
+      <p>Se borrará todo para siempre, también lo que todavía no has abierto. No se puede deshacer.</p>
+      <div class="botonera"><button class="btn claro" id="b-borrar-no">No, déjalo</button><button class="btn peligro" id="b-borrar-si">Sí, borrarlo</button></div>
+    </div>
   </div>
 </dialog>
 
@@ -159,7 +168,7 @@
     <div class="tipo" data-tipo="foto" hidden>
       <label class="subir">
         <input type="file" id="r-foto" accept="image/*" hidden>
-        <img id="r-foto-ver" alt="" hidden>
+        <img id="r-foto-ver" alt="Vista previa de la foto elegida" hidden>
         <span id="r-foto-txt">Elige una foto o una imagen</span>
       </label>
     </div>
@@ -192,6 +201,7 @@
     <p class="sub" id="r-t-fase3">Aparecerá en la etiqueta del regalo.</p>
     <label class="campo"><span>Tu nombre</span><input id="r-de" maxlength="40" placeholder="Tu nombre o un mote" autocomplete="nickname"></label>
     <p class="ayuda">Solo <span class="r-para">el dueño</span> podrá abrirlo, y no antes del <span class="f-abre">6 de enero</span>.</p>
+    <p class="nota legal-nota">Al dejarlo aceptas las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones de uso</a>. No subas fotos de otras personas sin su permiso. <a href="legal.html#privacidad" target="_blank" rel="noopener">Así tratamos tus datos</a>.</p>
     <p class="error" id="e-fase3" hidden></p>
     <div class="pie-ventana"><button class="btn claro" data-ant>Atrás</button><button class="btn" id="r-enviar">Dejarlo en el portal</button></div>
   </div>
@@ -209,10 +219,11 @@
     <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace y un código de acceso.</li>
     <li><b>Compártelo</b> con tu familia y tus amigos.</li>
     <li>Te <b>dejan regalos</b> junto al pesebre: un dibujo o una foto dentro de un cofre de papel, o una <b>carta en el buzón real</b>, firmada a mano.</li>
-    <li>Nadie puede ver lo que hay dentro, ni siquiera tú. <b>El 6 de enero</b> se abren todos.</li>
+    <li>Lo que hay dentro no se le enseña a nadie, ni siquiera a ti, hasta <b>el 6 de enero</b>. Ese día se abren todos.</li>
     <li>Y fíjate en la arena estos días: dicen que hay unos camellos siguiendo la estrella.</li>
   </ol>
-  <p class="nota">Sin registro ni anuncios. Las imágenes se reducen para que ocupen poco. Quien abre un portal puede retirar los regalos que no le gusten.</p>
+  <p class="nota">Gratis, sin registro y sin anuncios. Las imágenes se reducen para que ocupen poco. Quien abre un portal puede retirar los regalos que no le gusten, o borrar el portal entero. Tres meses después del Día de Reyes, los portales se borran solos.</p>
+  <p class="nota"><a href="legal.html#privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="legal.html#condiciones" target="_blank" rel="noopener">Condiciones de uso</a> · <a href="legal.html#aviso" target="_blank" rel="noopener">Aviso legal</a> · <a href="legal.html#cookies" target="_blank" rel="noopener">Cookies</a></p>
 </dialog>
 
 <div id="globo" class="globo" hidden></div>

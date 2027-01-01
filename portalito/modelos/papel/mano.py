@@ -23,6 +23,15 @@ def ojos_abiertos(D, cx, cy, sep, r=6.5):
         D.rasgo(D.elip(cx + s * sep, cy, r * 0.8, r))
         D.pieza(D.elip(cx + s * sep - r * 0.28, cy - r * 0.38, r * 0.3, r * 0.3), '#fffaf0', alto=0.05, volumen=0, filo=0, grad=0, sil=False)
 
+def ojos_entornados(D, cx, cy, sep, r=7):
+    """ojos medio cerrados y tranquilos: el párpado hace un arco suave y la pupila asoma debajo"""
+    for s in (-1, 1):
+        x = cx + s * sep; yc = cy + r * 0.15
+        ojo = D.elip(x, yc, r * 1.02, r * 0.62)
+        D.rasgo(clip(D.elip(x, yc + r * 0.22, r * 0.8, r * 0.8), ojo))
+        D.pieza(D.elip(x - r * 0.28, yc, r * 0.2, r * 0.2), '#fffaf0', alto=0.05, volumen=0, filo=0, grad=0, sil=False)
+        D.rasgo(D.arco(x, yc, r * 1.1, 188, 352, 3.2, ry=r * 0.66))
+
 def sonrisa(D, cx, cy, r=9, anc=2.6): D.rasgo(D.arco(cx, cy, r, 28, 152, anc, ry=r * 0.7))
 def mejillas(D, pts, rx=10, ry=6.5):
     for x, y in pts: D.pieza(D.elip(x, y, rx, ry), MEJ, alto=0.1, volumen=0, filo=0.15, grad=0, sil=False)
@@ -80,7 +89,7 @@ def maria(alto=560):
     nariz(D, 318, 199)
     return D
 
-def jose(alto=560):
+def jose(alto=560, ojos='sonrientes'):
     D = lienzo(0, 1, alto=alto, semilla=12)
     S = D.S
     TUN, TUN_O = '#e3cfad', '#d1b993'
@@ -92,23 +101,31 @@ def jose(alto=560):
     D.pieza(baston, MAD, alto=0)
     D.pieza(D.linea([(188, 210), (194, 330), (201, 465)], 3.2), '#a06d45', alto=0.1, volumen=0, grad=0, sil=False)
     cuerpo = menos(S, baston)
-    # túnica (cuerpo entero)
-    D.pieza(clip(D.blob([(262, 222), (322, 222), (352, 246), (368, 300), (352, 330), (350, 400), (352, 470), (230, 474), (222, 400),
-                         (226, 330), (205, 300), (192, 262), (222, 236)]), S), TUN, alto=0.8)
-    D.pieza(clip(D.blob([(206, 262), (230, 250), (236, 300), (226, 330), (214, 318), (198, 290)]), S), TUN_O, alto=0.3)
-    D.pieza(clip(D.linea([(262, 420), (258, 472)], 5), S), TUN_O, alto=0.2, volumen=0)
-    D.pieza(clip(D.linea([(300, 430), (302, 472)], 5), S), TUN_O, alto=0.2, volumen=0)
-    # cinturón
-    D.pieza(clip(D.linea([(228, 318), (268, 322), (300, 320)], 7, curva=True), S), MANTO_O, alto=0.4, volumen=0)
-    # manto: sobre el hombro y cruzado por delante
-    D.pieza(clip(D.blob([(318, 224), (346, 236), (366, 272), (370, 330), (364, 380), (356, 432), (330, 436), (300, 428), (258, 420),
-                         (224, 410), (214, 372), (226, 340), (268, 330), (312, 300), (326, 262)]), S), MANTO, alto=1.0)
-    D.pieza(clip(D.blob([(232, 372), (280, 366), (330, 360), (350, 372), (344, 410), (300, 418), (240, 408)]), S), MANTO_O, alto=0.35)
-    D.pieza(clip(D.linea([(336, 250), (352, 330), (350, 420)], 5), S), MANTO_O, alto=0.2, volumen=0)
-    # sandalias y pies
-    for x in (242, 330):
-        D.pieza(clip(D.elip(x, 474, 24, 9), S), '#8a5a39', alto=0.5)
-        D.pieza(clip(D.elip(x, 468, 16, 6), S), PIEL_S, alto=0.3, volumen=0)
+    # zapatos cerrados: solo asoman las puntas bajo la túnica
+    for x in (248, 326):
+        D.pieza(clip(D.elip(x, 474, 25, 10), S), '#6a4128', alto=0.5)
+    # manto: cae por detrás de los hombros y asoma a los lados, como una capa
+    D.pieza(clip(D.blob([(252, 220), (330, 220), (358, 238), (372, 286), (372, 360), (368, 430), (366, 472), (300, 470), (222, 472),
+                         (214, 420), (210, 340), (208, 288), (222, 242)]), S), MANTO, alto=0.6)
+    D.pieza(clip(D.linea([(356, 250), (366, 340), (362, 462)], 4), S), MANTO_O, alto=0.15, volumen=0)
+    D.pieza(clip(D.linea([(222, 262), (216, 350), (222, 462)], 4), S), MANTO_O, alto=0.15, volumen=0)
+    # túnica lisa por delante, hasta el suelo
+    tun = clip(D.blob([(264, 222), (318, 222), (342, 242), (350, 300), (344, 360), (346, 420), (350, 470), (236, 472), (234, 420),
+                       (236, 360), (230, 300), (238, 244)]), S)
+    D.pieza(tun, TUN, alto=0.9)
+    for pts in ([(268, 350), (264, 468)], [(300, 344), (302, 468)], [(330, 352), (334, 466)]):
+        D.pieza(clip(D.linea(pts, 4), tun), TUN_O, alto=0.2, volumen=0)
+    # escote redondo
+    D.pieza(clip(D.arco(292, 226, 20, 20, 160, 3.2, ry=12), tun), TUN_O, alto=0.2, volumen=0)
+    # cordón fino a la cintura, con el nudo y las puntas colgando
+    D.pieza(clip(D.linea([(234, 320), (292, 326), (348, 320)], 4.2, curva=True), tun), '#a2784c', alto=0.35, volumen=0)
+    D.pieza(clip(mas(D.linea([(304, 326), (300, 352)], 3.6), D.linea([(310, 326), (314, 348)], 3.6)), tun), '#a2784c', alto=0.35, volumen=0)
+    D.pieza(D.elip(306, 326, 5, 4.5), '#8c6540', alto=0.4, volumen=0)
+    # mangas
+    D.pieza(clip(D.blob([(244, 240), (232, 248), (214, 258), (200, 276), (210, 292), (230, 284), (248, 266)]), S), TUN, alto=0.95)
+    D.pieza(clip(D.linea([(232, 258), (214, 278)], 3.6), S), TUN_O, alto=0.2, volumen=0)
+    D.pieza(clip(D.blob([(336, 240), (350, 254), (366, 274), (366, 294), (350, 296), (336, 276)]), S), TUN, alto=0.95)
+    D.pieza(clip(D.linea([(346, 262), (358, 282)], 3.6), S), TUN_O, alto=0.2, volumen=0)
     # manos
     D.pieza(D.blob([(174, 258), (190, 250), (206, 256), (212, 272), (206, 292), (188, 298), (174, 288), (170, 272)]), PIEL, alto=0.9)
     D.pieza(D.blob([(354, 284), (370, 276), (386, 284), (390, 300), (382, 314), (362, 316), (352, 302)]), PIEL, alto=0.9)
@@ -141,10 +158,19 @@ def jose(alto=560):
     # bigote: dos rizos
     for s_ in (-1, 1):
         D.pieza(D.blob([(292, 186), (292 + s_ * 14, 182), (292 + s_ * 28, 190), (292 + s_ * 24, 198), (292 + s_ * 10, 196)]), PELO_O, alto=0.45)
-    D.pieza(D.elip(292, 205, 9, 5.5), '#8e3f2f', alto=0.12, volumen=0, grad=0)
-    D.pieza(D.elip(292, 202, 7, 2.2), '#f7efe6', alto=0.04, volumen=0, grad=0, sil=False)
-    ojos_abiertos(D, 292, 158, 26, 7.5)
-    for s_ in (-1, 1): D.rasgo(D.linea([(292 + s_ * 15, 142), (292 + s_ * 26, 138), (292 + s_ * 36, 142)], 3.4), PELO_O)
+    # boca: una sonrisa tranquila bajo el bigote (nada de boca abierta)
+    D.pieza(menos(D.elip(292, 202, 8.5, 5), D.elip(292, 198, 10, 4.6)), '#8e3f2f', alto=0.1, volumen=0, grad=0, sil=False)
+    # ojos entornados, amables, y cejas pobladas (del color del pelo), casi rectas
+    if ojos == 'sonrientes':      # cerrados en arco, como quien sonríe tranquilo
+        for s_ in (-1, 1): D.rasgo(D.arco(292 + s_ * 25, 162, 8.5, 198, 342, 3.2, ry=6))
+    elif ojos == 'puntos':        # abiertos, pequeños y redondos
+        for s_ in (-1, 1):
+            D.rasgo(D.elip(292 + s_ * 25, 158, 5.2, 6))
+            D.pieza(D.elip(292 + s_ * 25 - 1.6, 156, 1.7, 1.7), '#fffaf0', alto=0.05, volumen=0, filo=0, grad=0, sil=False)
+    else:
+        ojos_entornados(D, 292, 159, 25, 7.2)
+    for s_ in (-1, 1):
+        D.pieza(D.linea_var([(292 + s_ * 12, 141), (292 + s_ * 24, 138), (292 + s_ * 36, 142.5)], 7.5, 4.2), PELO_O, alto=0.25, volumen=0, grad=0, sil=False)
     nariz(D, 292, 177, 6.5)
     mejillas(D, [(258, 180), (326, 180)], 9, 5.5)
     # dedos
@@ -152,8 +178,6 @@ def jose(alto=560):
         D.rasgo(D.linea([(x0, y0), (x1, y1)], 1.8), '#d49c7a')
     for (x0, y0, x1, y1) in ((358, 290, 382, 289), (358, 300, 382, 300)):
         D.rasgo(D.linea([(x0, y0), (x1, y1)], 1.8), '#d49c7a')
-    # pliegues de la manga y escote
-    D.pieza(clip(D.linea([(222, 246), (230, 270), (226, 298)], 4), S), TUN_O, alto=0.2, volumen=0)
     return D
 
 REYES = {

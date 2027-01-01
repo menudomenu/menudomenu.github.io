@@ -30,7 +30,7 @@ if not solo or 'portal' in solo:
     guarda('portal-frente', portal.fachada().imagen(8, recorta=False, pad=PAD))
     Dg, luces = portal.guirnalda(); guarda('portal-guirnalda', Dg.imagen(0, pad=PAD))
     W, H = med['portal-frente']
-    med['_luces'] = [[round((x * 1000 + PAD) / W, 4), round((y * 880 + PAD) / H, 4)] for x, y in luces]
+    med['_luces'] = [[round((x * 1000 + PAD) / W, 4), round((y * portal.ALTO_FACHADA + PAD) / H, 4)] for x, y in luces]
     # la pared del fondo lleva su reborde blanco como las demás piezas, menos por abajo, que va apoyada en el suelo
     img = portal.fondo().imagen(9); guarda('portal-fondo', img.crop((0, 0, img.width, img.height - 15)))
     De, c = portal.estrella(); img = De.imagen(12, recorta=False, pad=16); guarda('estrella', img)
