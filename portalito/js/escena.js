@@ -225,7 +225,7 @@ export function crearEscena(canvas) {
   controls.enablePan = false;
   controls.minPolarAngle = 0.8; controls.maxPolarAngle = 1.45;
   controls.minAzimuthAngle = -0.62; controls.maxAzimuthAngle = 0.62;
-  controls.rotateSpeed = 0.5; controls.zoomSpeed = 0.6;
+  controls.rotateSpeed = 0.5; controls.enableZoom = false;   // el zoom lo llevamos nosotros (ver «zoom» más abajo)
   controls.autoRotate = false; controls.autoRotateSpeed = 0.3;
 
   // luz de "lámpara de mesa" desde atrás a la izquierda: las sombras de las cartulinas caen hacia delante
@@ -474,8 +474,21 @@ export function crearEscena(canvas) {
     return o;
   }
   const para = () => { quieto = 0; controls.autoRotate = false; };
-  canvas.addEventListener('pointerdown', e => { abajo = { x: e.clientX, y: e.clientY }; para(); });
+  const dedos = new Map(); let pellizco = null;
+  const medirDedos = () => {
+    const [a, b] = [...dedos.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  canvas.addEventListener('pointerdown', e => {
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    abajo = dedos.size === 1 ? { x: e.clientX, y: e.clientY } : null;   // con dos dedos no es un toque
+    if (dedos.size === 2) pellizco = medirDedos();
+    para();
+  });
+  const sueltaDedo = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; };
+  canvas.addEventListener('pointercancel', e => { sueltaDedo(e); abajo = null; });
   canvas.addEventListener('pointerup', e => {
+    sueltaDedo(e);
     if (!abajo) return;
     const mov = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y); abajo = null;
     if (mov > 8) return;
@@ -485,13 +498,57 @@ export function crearEscena(canvas) {
     if (f) { empuja(f); alFigura(f.userData.n, e); } else alTocar(null, e);
   });
   canvas.addEventListener('pointermove', e => {
+    if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pellizco && dedos.size === 2) {
+      const m = medirDedos();
+      if (m.d > 0 && pellizco.d > 0) zoomA(zoom.z + Math.log(m.d / pellizco.d) * 1.35, m.x, m.y);
+      pellizco = m;
+    }
     if (e.pointerType !== 'mouse') return;
     const o = objetoEn(e);
     if (o !== sobre) { sobre = o; canvas.style.cursor = o ? 'pointer' : 'grab'; }
     alPasar(o ? o.userData.regalo : null, e);
   });
   canvas.addEventListener('pointerleave', () => { sobre = null; alPasar(null); });
-  canvas.addEventListener('wheel', para, { passive: true });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    zoomA(zoom.z - px * (e.ctrlKey ? 0.01 : 0.0016), e.clientX, e.clientY);   // ctrl+rueda = pellizco en el trackpad
+  }, { passive: false });
+
+  // ---------- zoom ----------
+  // Al acercarte, lo que tienes bajo el dedo (o el ratón) se queda ahí y crece; al alejarte, la cámara vuelve
+  // poco a poco al encuadre de siempre. Sin inercia: la cámara va suave hacia donde toca y se para.
+  const Z_MIN = -0.12, Z_MAX = 1;
+  const zoom = { z: 0, base: V3(0, BLANCO_Y, 0), dist: 10, tg: V3(0, BLANCO_Y, 0), d: 10 };   // tg y d: adónde va la cámara
+  const distZ = z => zoom.dist * Math.exp(-0.75 * z);
+  function zoomA(zNuevo, cx, cy) {
+    zNuevo = Math.min(Z_MAX, Math.max(Z_MIN, zNuevo));
+    const z0 = zoom.z;
+    if (Math.abs(zNuevo - z0) < 1e-4) return;
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const d0 = zoom.d, d1 = distZ(zNuevo);
+    if (zNuevo > z0 && zNuevo > 0 && cx != null) {
+      // acercarse: todo se escala alrededor del punto que hay bajo el dedo, así que ese punto no se mueve
+      const c = camera.clone(); c.position.copy(zoom.tg).addScaledVector(dir, d0); c.lookAt(zoom.tg); c.updateMatrixWorld();
+      const r = canvas.getBoundingClientRect();
+      ptr.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ptr, c);
+      const q = V3(0, 0, 0);
+      if (ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(dir, zoom.tg), q)) zoom.tg.sub(q).multiplyScalar(d1 / d0).add(q);
+    } else if (zNuevo < z0) {
+      // alejarse: el centro vuelve hacia el de siempre, y llega justo cuando se ve todo otra vez
+      const f = z0 > 0 ? Math.max(0, zNuevo) / z0 : 0;
+      zoom.tg.sub(zoom.base).multiplyScalar(f).add(zoom.base);
+    }
+    const off = zoom.tg.clone().sub(zoom.base), h = Math.hypot(off.x, off.z);   // que no se salga de la isla
+    if (h > 4.2) { off.x *= 4.2 / h; off.z *= 4.2 / h; }
+    off.y = Math.min(1.2, Math.max(0.6 - zoom.base.y, off.y));
+    zoom.tg.copy(zoom.base).add(off);
+    zoom.z = zNuevo; zoom.d = d1;
+    document.documentElement.classList.toggle('con-zoom', zNuevo > 0.2);   // el título se aparta mientras miras de cerca
+    para();
+  }
 
   // ---------- encuadre ----------
   let transicion = null, tAhora = 0;
@@ -520,10 +577,11 @@ export function crearEscena(canvas) {
     // si el título es alto para esta pantalla, la escena se aleja y baja un poco para que la estrella no lo pise
     const limite = techo ? techo() : 0;
     for (let i = 0; i < 10 && limite > 0 && puntaEstrella(d, by, az) < limite + 8; i++) { d *= 1.03; by += 0.1; }
-    controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35;
-    controls.target.set(0, by, 0);
+    controls.minDistance = d * 0.4; controls.maxDistance = d * 1.4;
+    zoom.base.set(0, by, 0); zoom.dist = d; zoom.z = 0; zoom.tg.copy(zoom.base); zoom.d = d;
+    document.documentElement.classList.remove('con-zoom');
     const ps = V3(Math.sin(az) * Math.sin(POL) * d, by + Math.cos(POL) * d, Math.cos(az) * Math.sin(POL) * d);
-    transicion = { t0: tAhora, d: 1.2, ps0: camera.position.clone(), ps };
+    transicion = { t0: tAhora, d: 1.2, ps0: camera.position.clone(), ps, tg0: controls.target.clone() };
   }
   function tamano() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -533,7 +591,8 @@ export function crearEscena(canvas) {
   addEventListener('resize', () => { tamano(); encuadre(); });
   tamano();
   function blancoY() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return w / h < 0.8 ? BLANCO_MOVIL : BLANCO_Y; }
-  { const d = distanciaIdeal(), by = blancoY(); controls.target.set(0, by, 0); camera.position.set(0, by + Math.cos(POL) * d, Math.sin(POL) * d); controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35; }
+  { const d = distanciaIdeal(), by = blancoY(); controls.target.set(0, by, 0); camera.position.set(0, by + Math.cos(POL) * d, Math.sin(POL) * d); controls.minDistance = d * 0.4; controls.maxDistance = d * 1.4;
+    zoom.base.set(0, by, 0); zoom.dist = d; zoom.tg.copy(zoom.base); zoom.d = d; }
 
   // ---------- bucle ----------
   const reloj = new THREE.Timer();
@@ -541,7 +600,7 @@ export function crearEscena(canvas) {
     reloj.update();
     const dt = Math.min(0.05, reloj.getDelta()), t = reloj.getElapsed(); tAhora = t;
     quieto += dt;
-    if (!reduceMov && quieto > 6 && !transicion) controls.autoRotate = true;
+    if (!reduceMov && quieto > 6 && !transicion && zoom.z < 0.05) controls.autoRotate = true;
     if (!reduceMov) {
       est.position.y = ALTO_ESTRELLA + Math.sin(t * 0.9) * 0.07;
       est.rotation.z = Math.sin(t * 0.6) * 0.05;
@@ -638,7 +697,13 @@ export function crearEscena(canvas) {
     if (transicion) {
       const x = Math.min(1, (t - transicion.t0) / transicion.d), e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       camera.position.lerpVectors(transicion.ps0, transicion.ps, e);
+      controls.target.lerpVectors(transicion.tg0, zoom.base, e);
       if (x >= 1) transicion = null;
+    } else {
+      const a = reduceMov ? 1 : 1 - Math.exp(-dt * 11);
+      const rel = camera.position.clone().sub(controls.target), dAct = rel.length();
+      controls.target.lerp(zoom.tg, a);
+      camera.position.copy(controls.target).addScaledVector(rel.divideScalar(dAct), dAct + (zoom.d - dAct) * a);
     }
     controls.update();
     renderer.render(scene, camera);
@@ -650,7 +715,7 @@ export function crearEscena(canvas) {
     alTocar(f) { alTocar = f; }, alPasar(f) { alPasar = f; }, alFigura(f) { alFigura = f; }, techo(f) { techo = f; },
     /** (para pruebas) dónde se ve en pantalla una figura por su nombre, o el buzón */
     _donde(n) {
-      const o = n === 'buzon' ? buzon : papeles.find(p => p.userData.n === n); if (!o) return null;
+      const o = n === 'buzon' ? buzon : (n.startsWith('regalo-') ? reyesObjs[n.slice(7)] : papeles.find(p => p.userData.n === n) || porId.get(n)); if (!o) return null;
       const alto = (o.userData.alto || 1) * 0.45, v = o.localToWorld(V3(0, alto / (o.scale.y || 1), 0)).project(camera), r = canvas.getBoundingClientRect();
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },

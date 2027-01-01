@@ -207,6 +207,15 @@ dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 1.85rem; lin
 .centrado { text-align: center; margin-right: 0 !important; }
 .cerrar:focus-visible { outline: 1.5px solid var(--linea); outline-offset: 2px; }
 .dibujo-rey svg { width: 100%; height: auto; display: block; }
+.estilos-rey { margin-top: 18px; padding-top: 14px; border-top: 1px solid #eee3d0; text-align: center; }
+.estilos-rey p { margin: 0 0 8px; font-size: .9rem; color: var(--suave); }
+.estilos-rey .opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.estilos-rey button { font: inherit; font-size: .86rem; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  background: #f4ecdd; color: var(--tinta); transition: background .15s, color .15s; }
+.estilos-rey button[aria-pressed="true"] { background: var(--tinta); color: #fffaf0; }
+.carta-rey.cambia { animation: cambiaCarta .45s ease; }
+@keyframes cambiaCarta { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .carta-rey.cambia { animation: none; } }
 
 /* firma a mano de las cartas */
 .mini-titulo span { text-transform: none; letter-spacing: 0; color: var(--suave); font-weight: 400; margin-left: 6px; }
@@ -237,3 +246,7 @@ img.firma-img { display: block; margin: 4px 0 0 auto; max-width: 62%; max-height
 .sim-dias { display: flex; flex-wrap: wrap; gap: 6px; max-width: 330px; }
 .sim-dias button.activo { background: #e0b352; }
 .sim-sep { flex-basis: 100%; height: 0; }
+
+/* mientras se mira la escena de cerca, el título se aparta para no taparla */
+.titular > * { transition: opacity .45s ease; }
+.con-zoom .titular > * { opacity: .22; }

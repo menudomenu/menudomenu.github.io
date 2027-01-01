@@ -2,7 +2,7 @@
 import { api, DEMO, ahora, simulaDia, misPortales, guardaMio, claveDe, normaliza, formatea } from './api.js';
 import { crearEscena } from './escena.js';
 import { FORMAS, COLORES, LAZOS, ESTAMPADOS, SOBRES, LACRES, dibujoPrevia } from './cofres.js';
-import { REYES, reyesVisibles, viaje, textoRey, DIBUJOS } from './reyes.js';
+import { REYES, reyesVisibles, viaje, textoRey, DIBUJOS, ESTILOS } from './reyes.js';
 import { lienzo, firma, PINTURAS, leeFoto } from './dibujo.js';
 
 const $ = s => document.querySelector(s);
@@ -379,9 +379,19 @@ async function tocaRegalo(g) {
   if (g.rey) {
     escena.abrir(g.id); marcaAbierto(g.id);
     await espera(650);
-    const r = REYES[g.id];
+    const r = REYES[g.id], estilo = estiloReyes();
     v.innerHTML = `<span class="etiqueta">De: ${r.nombre}</span><div class="dibujo-rey">${DIBUJOS[g.id]}</div>
-      <h2 class="centrado">${r.regalo}</h2><div class="carta">${esc(textoRey(g.id, p.nombre, p.codigo))}</div><p class="firma">${r.nombre}</p>`;
+      <h2 class="centrado">${r.regalo}</h2><div class="carta carta-rey">${esc(cartaRey(g.id, estilo))}</div><p class="firma">${r.nombre}</p>
+      <div class="estilos-rey"><p>¿Cómo quieres que te escriban los Reyes?</p>
+        <div class="opciones" role="group" aria-label="Estilo de las cartas de los Reyes">${ESTILOS.map(([k, t]) =>
+          `<button type="button" data-estilo="${k}" aria-pressed="${k === estilo}">${t}</button>`).join('')}</div></div>`;
+    const botones = [...v.querySelectorAll('.estilos-rey button')];
+    botones.forEach(b => b.addEventListener('click', () => {
+      ls.set(ESTILO_REYES, b.dataset.estilo);
+      botones.forEach(x => x.setAttribute('aria-pressed', x === b));
+      const c = v.querySelector('.carta-rey'); c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia');
+      c.textContent = cartaRey(g.id, b.dataset.estilo);
+    }));
     abre('#m-ver');
     return;
   }
@@ -499,6 +509,14 @@ function bocadillo(n, e) {
   if (r.left < 8) d.style.left = (parseFloat(d.style.left) + 8 - r.left) + 'px';
   else if (r.right > innerWidth - 8) d.style.left = (parseFloat(d.style.left) - (r.right - innerWidth + 8)) + 'px';
   setTimeout(() => d.remove(), dura + 100);
+}
+
+// cómo escriben los Reyes: lo elige quien lee (se recuerda en este navegador)
+const ESTILO_REYES = 'portalito-estilo-reyes';
+const estiloReyes = () => { const e = ls.get(ESTILO_REYES, 'todo'); return ESTILOS.some(([k]) => k === e) ? e : 'todo'; };
+function cartaRey(id, estilo) {
+  const p = est.portal;
+  return textoRey(id, p.nombre, { estilo, regalos: p.regalos, abre: Date.parse(p.abre) });
 }
 
 function marcaAbierto(id) {

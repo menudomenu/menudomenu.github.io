@@ -11,9 +11,13 @@ Nadie puede ver lo que hay dentro hasta el **6 de enero** (00:00, hora de Madrid
 Sorpresas que nadie sabe hasta que pasan:
 - Los **Reyes Magos** viajan en camello por las dunas siguiendo la estrella: cada día están más cerca y van dejando huellas.
 - **3 de enero**: aparece junto al pesebre un cofre de **oro** de Melchor. **4 de enero**: el **incienso** de Gaspar (echa humito).
-  **5 de enero**: la **mirra** de Baltasar. Cada uno trae un dibujo y un texto para el dueño.
+  **5 de enero**: la **mirra** de Baltasar. Cada uno trae un dibujo y una carta para el dueño, que se leen el día 6.
+  Las cartas se pueden leer en cinco estilos (se elige en la propia carta): un poco de todo, diario del viaje,
+  cada Rey con su carácter, lo que ven en tu portal (cuentan los regalos que había la noche en que pasaron y de quién son,
+  sin decir qué hay dentro) o como en el Evangelio.
 - Por la isla de cartulinas pasean unas ovejas, un pastorcillo con su cordero y una pastorcilla con pan y huevos, y sobre el portal brilla la estrella.
 - El cielo sigue la **hora de Madrid**: de día sale el sol, al atardecer se pone rosa y de noche hay luna y estrellas.
+- Se puede acercar con la rueda o pellizcando: lo que tienes bajo el dedo se queda ahí, y al alejarte vuelve el encuadre de siempre.
 - Cada figura se puede tocar: recibe un **empujoncito** de papel y dice algo (las ovejas dan un brinco, la estrella echa chispas).
 - **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña
   su regalo, y en el buzón se leen las cartas una a una, con su firma.
