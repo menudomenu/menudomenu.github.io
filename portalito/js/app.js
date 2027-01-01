@@ -473,13 +473,14 @@ async function tocaBuzon() {
 // ---------- tocar las figuritas ----------
 // lo que dice cada figura al tocarla: es el Portal de Belén la noche en que nace el Niño
 const FRASES = {
-  maria: ['Shhh… se acaba de dormir', 'Gracias por venir a verle', 'Ha nacido esta noche'],
-  jose: ['Pasad, pasad a verle', 'En la posada no había sitio, pero aquí cabemos todos', 'Despacito, que duerme'],
+  maria: ['Gracias por venir a verle', 'Se llama Jesús', 'Ha nacido esta noche, aquí en Belén'],
+  jose: ['Pasad, pasad a verle', 'En la posada no había sitio, pero aquí cabemos todos', 'Hemos venido desde Nazaret'],
   nino: ['Zzz…', '(sonríe en sueños)'],
-  buey: ['Muuu… le doy calor con mi aliento', 'Muuu (bajito, que duerme)'],
-  mula: ['Hiii-aaa… (bajito)', 'Yo también le doy calorcito'],
-  oveja: ['Beee', '¡Beee! ¡Ha nacido!', 'Beee… ¿esto es Belén?'],
-  'oveja-tumbada': ['Beee… zzz', 'Esta noche no ha dormido nadie'],
+  // los animales no hablan: solo hacen su ruido
+  buey: ['Muuu', 'Muuuuu…'],
+  mula: ['Hiii-aaa', 'Hiii… aaa…'],
+  oveja: ['Beee', '¡Beee!', 'Beee, beee'],
+  'oveja-tumbada': ['Beee… zzz', 'Zzz…'],
   pastorcillo: ['Un ángel nos ha dicho que ha nacido', 'Le traigo un corderito', '¡Gloria a Dios en las alturas!'],
   pastorcilla: ['Le llevo pan y huevos frescos', 'Pastores, venid, pastores, llegad…', 'Dicen que en el portal ha nacido un Niño'],
   estrella: ['Aquí es: ¡en Belén!', 'Me he parado justo encima del portal', '✦'],
@@ -487,7 +488,7 @@ const FRASES = {
   melchor: { camino: ['Venimos de Oriente siguiendo la estrella', 'Ya se ve Belén a lo lejos'], portal: ['Traigo oro, porque es Rey', 'Hemos llegado a tiempo'] },
   gaspar: { camino: ['Hemos visto su estrella y venimos a adorarle', 'No la perdáis de vista'], portal: ['Traigo incienso, porque es Dios', 'Por fin: aquí está'] },
   baltasar: { camino: ['¿Dónde está el Rey que ha nacido?', '¡Qué frío hace en el desierto de noche!'], portal: ['Traigo mirra, porque es hombre', 'Ha merecido la pena el viaje'] },
-  camello: { camino: ['Grrrumf… ¿queda mucho para Belén?', 'Cuántas dunas…'], portal: ['Grrrumf… por fin a descansar', '(rumia tranquilo)'] }
+  camello: ['Grrrumf', 'Brrrf… grumf', 'Fffff…']
 };
 const vecesDicho = {};
 function bocadillo(n, e) {
