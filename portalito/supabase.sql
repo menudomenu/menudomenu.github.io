@@ -5,6 +5,8 @@
 --
 -- Seguridad:
 --  * Nadie puede leer las tablas directamente: solo se usan las funciones pt_*.
+--  * Los regalos van en cofres (carta corta, dibujo o foto) o, si son cartas, al buzón real
+--    (con la firma dibujada a mano, que se guarda como imagen).
 --  * El contenido de los regalos (texto / imagen) NO sale de la base de datos
 --    hasta el 6 de enero (hora de Madrid), y solo para el dueño del portal.
 --  * El dueño se identifica con un código de acceso (ABCD-EFGH) que solo él conoce
@@ -36,6 +38,29 @@ create table if not exists public.pt_regalos (
   check ((tipo = 'texto' and texto is not null and char_length(btrim(texto)) > 0) or (tipo <> 'texto' and imagen is not null))
 );
 alter table public.pt_regalos add column if not exists estampado text not null default 'liso' check (estampado in ('liso','lunares','rayas','estrellas'));
+
+-- Reglas de la tabla (se rehacen cada vez, así se pueden ampliar sin borrar nada):
+--  texto → carta corta en un cofre · dibujo / foto → imagen en un cofre · carta → al buzón, con firma dibujada
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint where conrelid = 'public.pt_regalos'::regclass and contype = 'c' loop
+    execute format('alter table public.pt_regalos drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.pt_regalos
+  add constraint pt_regalos_de_ok check (char_length(de) between 1 and 40),
+  add constraint pt_regalos_tipo_ok check (tipo in ('texto','dibujo','foto','carta')),
+  add constraint pt_regalos_texto_ok check (texto is null or char_length(texto) <= 600),
+  add constraint pt_regalos_imagen_ok check (imagen is null or (length(imagen) <= 200000 and imagen ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')),
+  add constraint pt_regalos_forma_ok check (forma in ('cubo','alargado','achatado','pelota','disco','cono','buzon')),
+  add constraint pt_regalos_color_ok check (color ~ '^#[0-9a-f]{6}$'),
+  add constraint pt_regalos_lazo_ok check (lazo ~ '^#[0-9a-f]{6}$'),
+  add constraint pt_regalos_estampado_ok check (estampado in ('liso','lunares','rayas','estrellas')),
+  add constraint pt_regalos_contenido_ok check (
+    (tipo = 'texto' and texto is not null and char_length(btrim(texto)) > 0 and char_length(texto) <= 300 and forma <> 'buzon')
+    or (tipo in ('dibujo','foto') and imagen is not null and (texto is null or char_length(texto) <= 300) and forma <> 'buzon')
+    or (tipo = 'carta' and texto is not null and char_length(btrim(texto)) > 0 and imagen is not null and forma = 'buzon'));
 create index if not exists pt_regalos_portal on public.pt_regalos(portal_id);
 create index if not exists pt_portales_creado on public.pt_portales(creado);
 
@@ -128,14 +153,16 @@ begin
     raise exception 'Demasiados regalos seguidos. Espera unos minutos';
   end if;
   if char_length(d) < 1 or char_length(d) > 40 then raise exception 'Pon tu nombre (máximo 40 letras)'; end if;
-  if pt_dejar_regalo.tipo not in ('texto','dibujo','foto') then raise exception 'Tipo de regalo desconocido'; end if;
-  if pt_dejar_regalo.tipo = 'texto' and t is null then raise exception 'La carta está vacía'; end if;
-  if char_length(coalesce(t,'')) > 300 then raise exception 'El texto puede tener como mucho 300 caracteres'; end if;
+  if pt_dejar_regalo.tipo not in ('texto','dibujo','foto','carta') then raise exception 'Tipo de regalo desconocido'; end if;
+  if pt_dejar_regalo.tipo in ('texto','carta') and t is null then raise exception 'La carta está vacía'; end if;
+  if pt_dejar_regalo.tipo = 'carta' and char_length(t) > 600 then raise exception 'La carta puede tener como mucho 600 caracteres'; end if;
+  if pt_dejar_regalo.tipo <> 'carta' and char_length(coalesce(t,'')) > 300 then raise exception 'El texto puede tener como mucho 300 caracteres'; end if;
   if pt_dejar_regalo.tipo <> 'texto' and (pt_dejar_regalo.imagen is null or length(pt_dejar_regalo.imagen) > 200000
       or pt_dejar_regalo.imagen !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') then
-    raise exception 'La imagen no es válida o es demasiado grande';
+    raise exception '%', case when pt_dejar_regalo.tipo = 'carta' then 'Falta la firma (hay que dibujarla)' else 'La imagen no es válida o es demasiado grande' end;
   end if;
-  if pt_dejar_regalo.forma not in ('cubo','alargado','achatado','pelota','disco','cono')
+  if (pt_dejar_regalo.tipo = 'carta') <> (pt_dejar_regalo.forma = 'buzon')
+     or pt_dejar_regalo.forma not in ('cubo','alargado','achatado','pelota','disco','cono','buzon')
      or lower(coalesce(pt_dejar_regalo.color,'')) !~ '^#[0-9a-f]{6}$' or lower(coalesce(pt_dejar_regalo.lazo,'')) !~ '^#[0-9a-f]{6}$'
      or coalesce(pt_dejar_regalo.estampado, 'liso') not in ('liso','lunares','rayas','estrellas') then
     raise exception 'Envoltorio no válido';

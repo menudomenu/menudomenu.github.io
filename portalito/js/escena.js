@@ -1,7 +1,7 @@
 // Portalito · la escena 3D: una isla flotante de cartulinas apiladas con el portal, la estrella, los Reyes y los cofres.
 // Estilo belén de papel: todo son recortables dibujados en plano, con reborde blanco, de pie sobre el papel.
 import * as THREE from '../vendor/three.js';
-import { nuevoRegalo, regaloOro, regaloIncienso, regaloMirra } from './cofres.js';
+import { nuevoRegalo, regaloOro, regaloIncienso, regaloMirra, nuevoBuzon, nuevoSobre } from './cofres.js';
 import { MEDIDAS, LUCES, CENTRO_ESTRELLA } from './papel.js';
 import { cartaPapel } from './papel3d.js';
 
@@ -27,7 +27,8 @@ const azar = () => { semilla = (semilla * 16807) % 2147483647; return (semilla -
 // ---------- la isla: cartulinas apiladas, como una maqueta topográfica de papel ----------
 const R0 = 7.4;
 export const PORTAL = V3(0, 0, -1.9);
-const BLANCO_Y = 1.0; // la cámara mira algo por encima del suelo: deja sitio al título
+const BLANCO_Y = 2.75; // la cámara mira algo por encima del suelo: deja sitio al título
+const BLANCO_MOVIL = 3.5; // en vertical, la isla baja un poco hacia los botones
 const HONDO = 5.1;
 const E = 0.2;        // grosor de cada cartulina del relieve
 function radioBorde(t) { return R0 * (1 + 0.024 * Math.sin(3 * t + 0.5) + 0.016 * Math.sin(7 * t + 1.3) + 0.009 * Math.sin(13 * t + 2)); }
@@ -142,9 +143,9 @@ function texPapel(n) {
 }
 const papeles = [];
 /** recortable de pie: origen en la base, mirando a +z. mira = 1 si el dibujo mira a la derecha */
-function recortable(n, alto, { mira = 1, sombra = true, gira = 0.5 } = {}) {
+function recortable(n, alto, { mira = 1, sombra = true, gira = 0.5, fieltro = 0.5 } = {}) {
   const [w, h] = MEDIDAS[n], ancho = alto * w / h;
-  const c = cartaPapel(texPapel(n), ancho, alto, { sombra, suelo: sombra });
+  const c = cartaPapel(texPapel(n), ancho, alto, { sombra, suelo: sombra, fieltro });
   c.g.userData = { carta: c.carta, mira, ancho, alto, gira, lado: 1, n };
   papeles.push(c.g);
   return c.g;
@@ -171,13 +172,13 @@ function portal() {
     const s = bomb(); s.position.set((u - 0.5) * gu.userData.ancho, (1 - v) * gu.userData.alto, 0.04);
     s.userData.fase = azar() * 6.28; s.scale.setScalar(0.3); gu.userData.carta.add(s); luces.push(s);
   }
-  const luz = new THREE.PointLight('#ffcf8a', 2.4, 6, 1.8); luz.position.set(0.9, 1.2, -0.3); g.add(luz);
+  const luz = new THREE.PointLight('#ffcf8a', 2.4, 6, 1.8); luz.position.set(0.9, 1.2, -0.3); g.add(luz); g.userData.luz = luz;
   g.userData = { luz, luces };
   return g;
 }
 function estrella() {
   const g = new THREE.Group();
-  const e = recortable('estrella', 1.2, { gira: 0.85, sombra: false }); const a = e.userData.ancho, h = e.userData.alto;
+  const e = recortable('estrella', 1.65, { gira: 0.85, sombra: false, fieltro: 0.3 }); const a = e.userData.ancho, h = e.userData.alto;
   e.position.set(-(CENTRO_ESTRELLA[0] - 0.5) * a, -(1 - CENTRO_ESTRELLA[1]) * h, 0); g.add(e);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilloTex(255, 226, 160), transparent: true, depthWrite: false, opacity: 0.7 }));
   halo.scale.set(2.6, 2.6, 1); halo.position.z = -0.1; g.add(halo);
@@ -215,7 +216,7 @@ export function crearEscena(canvas) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.24;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
   const controls = new THREE.OrbitControls(camera, canvas);
@@ -227,19 +228,22 @@ export function crearEscena(canvas) {
   controls.rotateSpeed = 0.5; controls.zoomSpeed = 0.6;
   controls.autoRotate = false; controls.autoRotateSpeed = 0.3;
 
-  scene.add(new THREE.HemisphereLight('#f4f1ff', '#d9c3a0', 1.25));
-  const sol = new THREE.DirectionalLight('#fff3e2', 1.55);
-  sol.position.set(-8, 13, 9); sol.castShadow = true;
+  // luz de "lámpara de mesa" desde atrás a la izquierda: las sombras de las cartulinas caen hacia delante
+  // y a la derecha, donde se ven. Una luz suave de frente (sin sombras) ilumina las caras de los dibujos.
+  const cielo = new THREE.HemisphereLight('#eef0ff', '#d9c3a0', 0.5); scene.add(cielo);
+  const frente = new THREE.DirectionalLight('#fff6ea', 1.45); frente.position.set(-2, 5, 12); scene.add(frente);
+  const sol = new THREE.DirectionalLight('#fff0dc', 2.25);
+  sol.position.set(-7, 10.5, -7.5); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
   sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03;
   scene.add(sol);
-  const relleno = new THREE.DirectionalLight('#dcdcff', 0.5); relleno.position.set(9, 6, -7); scene.add(relleno);
+  const relleno = new THREE.DirectionalLight('#d6d8ff', 0.35); relleno.position.set(9, 6, -7); scene.add(relleno);
 
   const mundo = new THREE.Group(); scene.add(mundo);
   mundo.add(isla());
   const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); mundo.add(port);
-  const ALTO_ESTRELLA = ALTO_PORTAL + 5.95;
+  const ALTO_ESTRELLA = ALTO_PORTAL + 5.55;
   const est = estrella(); est.position.set(0, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
@@ -248,6 +252,10 @@ export function crearEscena(canvas) {
     const o = recortable(n, n === 'oveja-tumbada' ? 0.6 : 0.82, { mira });
     o.userData.paseo = { c: [cx, cz], r, v, f }; o.position.set(cx, altura(cx, cz), cz); mundo.add(o); return o;
   });
+  // el pastorcillo, cuidando de la oveja de delante
+  const PASTOR = [-1.55, 4.55];
+  const pastor = recortable('pastorcillo', 1.3, { mira: -1 });
+  pastor.position.set(PASTOR[0], altura(...PASTOR), PASTOR[1]); mundo.add(pastor);
 
   // ---------- los Reyes y su camino ----------
   const camino = new THREE.CatmullRomCurve3([
@@ -301,6 +309,13 @@ export function crearEscena(canvas) {
   }
   setViaje(0.03);
 
+  // ---------- el buzón real (para las cartas) ----------
+  const BUZON = [2.05, 0.85];
+  const buzon = nuevoBuzon(2.3); buzon.position.set(BUZON[0], altura(...BUZON), BUZON[1]); buzon.rotation.y = -0.2;
+  buzon.userData.regalo = { buzon: true, n: 0 }; buzon.userData.base = buzon.position.y;
+  mundo.add(buzon);
+  const bocaBuzon = () => buzon.localToWorld(V3(0, 2.3 * 0.6, 0.06));
+
   // ---------- regalos ----------
   const grupoRegalos = new THREE.Group(); mundo.add(grupoRegalos);
   const porId = new Map(), animando = [];
@@ -313,6 +328,8 @@ export function crearEscena(canvas) {
       if (Math.abs(x) < 3.0 && z < 0.15 && z > -4.6) continue;   // el portal
       if (x < -3.4 && z < 0.9 && z > -5.8) continue;               // los camellos
       if (x > 2.6 && z < 0.9 && z > -1.0) continue;                // Baltasar
+      if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 1.1) continue;  // el buzón
+      if (Math.hypot(x - PASTOR[0], z - PASTOR[1]) < 0.9) continue; // el pastorcillo
       if (enZonaOveja(x, z)) continue;
       const h0 = altura(x, z);                                      // que no caiga en el borde de una cartulina
       if ([[0.38, 0], [-0.38, 0], [0, 0.38], [0, -0.38]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) continue;
@@ -335,16 +352,25 @@ export function crearEscena(canvas) {
     o.userData.abierto = abierto;
     o.userData.abrir?.(abierto);
   }
+  const esCarta = g => g.tipo === 'carta';
+  function ponCartas(n) { buzon.userData.regalo.n = n; buzon.userData.cartas(n); }
   function setRegalos(lista, abiertos = new Set()) {
     for (const o of porId.values()) grupoRegalos.remove(o);
     porId.clear();
-    lista.forEach((g, i) => {
+    lista.filter(g => !esCarta(g)).forEach((g, i) => {
       const o = nuevoRegalo(g); o.userData.regalo = g; coloca(o, i, g.id); marcaAbierto(o, abiertos.has(g.id));
       grupoRegalos.add(o); porId.set(g.id, o);
     });
+    ponCartas(lista.filter(esCarta).length);
   }
-  function soltarRegalo(g, i) {
-    const o = nuevoRegalo(g); o.userData.regalo = g; coloca(o, i, g.id);
+  function soltarRegalo(g) {
+    if (esCarta(g)) {   // el sobre vuela hasta la ranura del buzón
+      const s = nuevoSobre(g); scene.add(s);
+      const desde = camera.localToWorld(V3(0.4, -1.2, -5)), hasta = bocaBuzon();
+      animando.push({ o: s, t0: tAhora, tipo: 'vuela', desde, hasta, n: buzon.userData.regalo.n + 1 });
+      return s;
+    }
+    const o = nuevoRegalo(g); o.userData.regalo = g; coloca(o, grupoRegalos.children.length, g.id);
     grupoRegalos.add(o); porId.set(g.id, o);
     animando.push({ o, t0: tAhora, y: o.position.y, tipo: 'cae' });
     return o;
@@ -383,6 +409,7 @@ export function crearEscena(canvas) {
   }
   const mundoPos = o => o.getWorldPosition(V3(0, 0, 0));
   function celebrar(id) {
+    if (id === 'buzon') { empuja(buzon, 1); destellos(bocaBuzon(), 22); return; }
     const o = porId.get(id) || reyesObjs[id]; if (!o) return;
     destellos(mundoPos(o).add(V3(0, 0.5, 0)), 28);
     animando.push({ o, t0: tAhora, y: o.userData.base ?? o.position.y, tipo: 'salta' });
@@ -391,12 +418,51 @@ export function crearEscena(canvas) {
 
   // ---------- tocar ----------
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  let alTocar = () => {}, alPasar = () => {}, sobre = null, abajo = null, quieto = 0;
+  let alTocar = () => {}, alPasar = () => {}, alFigura = () => {}, sobre = null, abajo = null, quieto = 0;
+  /** la figura de papel (recortable) que hay bajo el dedo, si la hay */
+  function figuraEn(ev) {
+    const r = canvas.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const caras = [];
+    for (const o of papeles) {
+      if (/^portal-/.test(o.userData.n)) continue;
+      let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
+      if (vis) o.traverse(m => { if (m.userData.cara) caras.push(m); });
+    }
+    for (const h of ray.intersectObjects(caras, false)) {
+      const uv = h.uv, m = h.object.material.map;
+      if (uv && m?.image && !opaco(m, uv)) continue;      // por el hueco del recorte se pasa
+      let o = h.object; while (o && !papeles.includes(o)) o = o.parent;
+      if (o) return o;
+    }
+    return null;
+  }
+  // mira si el punto del dibujo es papel o aire (para no empujar tocando el hueco)
+  const lectores = new Map();
+  function opaco(map, uv) {
+    let l = lectores.get(map);
+    if (!l) {
+      const im = map.image, c = document.createElement('canvas'), k = Math.min(1, 256 / Math.max(im.width, im.height));
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height);
+      l = { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height }; lectores.set(map, l);
+    }
+    const px = Math.min(l.w - 1, Math.max(0, Math.floor(uv.x * l.w))), py = Math.min(l.h - 1, Math.max(0, Math.floor((1 - uv.y) * l.h)));
+    return l.d[(py * l.w + px) * 4 + 3] > 120;
+  }
+  /** un empujoncito: la cartulina se va hacia atrás y vuelve, bamboleándose */
+  function empuja(o, fuerza = 1) {
+    const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
+    if (/^oveja/.test(u.n) && u.paseo) u.brinco = tAhora;
+    if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
+    else destellos(mundoPos(o).add(V3(0, (u.alto || 1) * 0.9, 0)), 6);
+  }
   function objetoEn(ev) {
     const r = canvas.getBoundingClientRect();
     ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects([...grupoRegalos.children, ...Object.values(reyesObjs)], true)[0];
+    const hit = ray.intersectObjects([...grupoRegalos.children, ...Object.values(reyesObjs), buzon], true)[0];
     if (!hit) return null;
     let o = hit.object; while (o && !o.userData.regalo) o = o.parent;
     return o;
@@ -407,7 +473,10 @@ export function crearEscena(canvas) {
     if (!abajo) return;
     const mov = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y); abajo = null;
     if (mov > 8) return;
-    const o = objetoEn(e); alTocar(o ? o.userData.regalo : null, e);
+    const o = objetoEn(e);
+    if (o) { if (o === buzon) empuja(buzon, 0.7); alTocar(o.userData.regalo, e); return; }
+    const f = figuraEn(e);
+    if (f) { empuja(f); alFigura(f.userData.n, e); } else alTocar(null, e);
   });
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -425,14 +494,29 @@ export function crearEscena(canvas) {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, a = w / h;
     camera.fov = a < 0.8 ? 38 : 30;
     const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), th = tv * a;
-    return Math.max((a < 0.8 ? 8.2 : 11.0) / th, 10.4 / tv);
+    return Math.max((a < 0.8 ? 7.0 : 9.4) / th, 8.9 / tv);
+  }
+  // dónde cae (en píxeles desde arriba) la punta de la estrella con la cámara a distancia d mirando a altura by
+  let techo = null;
+  function puntaEstrella(d, by, az) {
+    const c = camera.clone();
+    c.position.set(Math.sin(az) * Math.sin(POL) * d, by + Math.cos(POL) * d, Math.cos(az) * Math.sin(POL) * d);
+    c.lookAt(0, by, 0); c.updateMatrixWorld();
+    mundo.updateMatrixWorld();
+    const p = est.localToWorld(V3(0, 0.85, 0)).project(c);
+    return (1 - p.y) / 2 * (canvas.clientHeight || innerHeight);
   }
   function encuadre() {
-    const d = distanciaIdeal();
+    let d = distanciaIdeal();
     camera.updateProjectionMatrix();
-    controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35;
     const az = controls.getAzimuthalAngle();
-    const ps = V3(Math.sin(az) * Math.sin(POL) * d, BLANCO_Y + Math.cos(POL) * d, Math.cos(az) * Math.sin(POL) * d);
+    let by = blancoY();
+    // si el título es alto para esta pantalla, la escena se aleja y baja un poco para que la estrella no lo pise
+    const limite = techo ? techo() : 0;
+    for (let i = 0; i < 10 && limite > 0 && puntaEstrella(d, by, az) < limite + 8; i++) { d *= 1.03; by += 0.1; }
+    controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35;
+    controls.target.set(0, by, 0);
+    const ps = V3(Math.sin(az) * Math.sin(POL) * d, by + Math.cos(POL) * d, Math.cos(az) * Math.sin(POL) * d);
     transicion = { t0: tAhora, d: 1.2, ps0: camera.position.clone(), ps };
   }
   function tamano() {
@@ -442,7 +526,8 @@ export function crearEscena(canvas) {
   }
   addEventListener('resize', () => { tamano(); encuadre(); });
   tamano();
-  { const d = distanciaIdeal(); camera.position.set(0, BLANCO_Y + Math.cos(POL) * d, Math.sin(POL) * d); controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35; }
+  function blancoY() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return w / h < 0.8 ? BLANCO_MOVIL : BLANCO_Y; }
+  { const d = distanciaIdeal(), by = blancoY(); controls.target.set(0, by, 0); camera.position.set(0, by + Math.cos(POL) * d, Math.sin(POL) * d); controls.minDistance = d * 0.5; controls.maxDistance = d * 1.35; }
 
   // ---------- bucle ----------
   const reloj = new THREE.Timer();
@@ -463,7 +548,8 @@ export function crearEscena(canvas) {
         const p = o.userData.paseo; if (!p.r) return;
         const a = p.f + t * p.v, x = p.c[0] + Math.cos(a) * p.r, z = p.c[1] + Math.sin(a) * p.r * 0.7;
         const paso = t * 5.5 + p.f;
-        o.position.set(x, altura(x, z), z); o.userData.carta.position.y = Math.abs(Math.sin(paso)) * 0.05;
+        const br = o.userData.brinco != null ? t - o.userData.brinco : 9, salto = br < 0.55 ? Math.sin(br / 0.55 * Math.PI) * 0.4 : 0;
+        o.position.set(x, altura(x, z), z); o.userData.carta.position.y = Math.abs(Math.sin(paso)) * 0.05 + salto;
         o.userData.tan = V3(-Math.sin(a) * Math.sign(p.v), 0, Math.cos(a) * 0.7 * Math.sign(p.v));
         o.userData.carta.rotation.z = Math.sin(paso) * 0.035;
       });
@@ -476,11 +562,17 @@ export function crearEscena(canvas) {
     }
     // los recortables se orientan un poco hacia la cámara y se dan la vuelta (como una carta) al cambiar de sentido
     const az = controls.getAzimuthalAngle(), der = V3(Math.cos(az), 0, -Math.sin(az));
-    for (const o of [...papeles, ...grupoRegalos.children, ...Object.values(reyesObjs)]) {
+    for (const o of [...papeles, ...grupoRegalos.children, ...Object.values(reyesObjs), buzon]) {
       const u = o.userData; if (!u.carta) continue;
       if (u.tan) { const d = u.tan.dot(der); if (Math.abs(d) > 0.18) u.lado = Math.sign(d) * u.mira; }
       u.carta.rotation.y = az * u.gira;
       u.carta.scale.x += (u.lado - u.carta.scale.x) * Math.min(1, dt * 7);
+      if (u.empuje) {   // la cartulina cae un poco hacia atrás, rebota y se queda quieta
+        const k = t - u.empuje.t0, a = Math.exp(-3.2 * k);
+        u.carta.rotation.order = 'YXZ';
+        u.carta.rotation.x = -0.42 * u.empuje.f * a * Math.sin(k * 11 + 0.35) / Math.sin(0.35 + Math.PI / 2);
+        if (k > 2.2) { u.carta.rotation.x = 0; u.empuje = null; }
+      }
     }
     if (controls.autoRotate) {
       if (az > 0.38) controls.autoRotateSpeed = 0.3; else if (az < -0.38) controls.autoRotateSpeed = -0.3;
@@ -516,6 +608,15 @@ export function crearEscena(canvas) {
         a.o.scale.setScalar(Math.max(0.001, es * e * (1 + Math.sin(x * Math.PI) * 0.12)));
         if (!a.chispa) { a.chispa = true; destellos(mundoPos(a.o).add(V3(0, 0.4, 0)), 26); }
         if (x >= 1) { a.o.scale.setScalar(es); animando.splice(i, 1); }
+      } else if (a.tipo === 'vuela') {
+        const x = Math.min(1, k / 1.25), e = x * x * (3 - 2 * x);
+        a.o.position.lerpVectors(a.desde, a.hasta, e); a.o.position.y += Math.sin(x * Math.PI) * 1.4;
+        a.o.rotation.y = (1 - e) * Math.PI * 3; a.o.scale.setScalar(1 - 0.55 * e);
+        if (x >= 1) {
+          scene.remove(a.o); animando.splice(i, 1);
+          ponCartas(a.n); empuja(buzon, 0.8); destellos(a.hasta.clone(), 18);
+        }
+        continue;
       } else if (a.tipo === 'salta') {
         const x = Math.min(1, k / 0.6);
         a.r0 ??= a.o.rotation.y;
@@ -540,7 +641,22 @@ export function crearEscena(canvas) {
 
   return {
     encuadre, setViaje, setRegalos, soltarRegalo, setReyes, abrir, celebrar,
-    alTocar(f) { alTocar = f; }, alPasar(f) { alPasar = f; },
+    alTocar(f) { alTocar = f; }, alPasar(f) { alPasar = f; }, alFigura(f) { alFigura = f; }, techo(f) { techo = f; },
+    /** (para pruebas) dónde se ve en pantalla una figura por su nombre, o el buzón */
+    _donde(n) {
+      const o = n === 'buzon' ? buzon : papeles.find(p => p.userData.n === n); if (!o) return null;
+      const alto = (o.userData.alto || 1) * 0.45, v = o.localToWorld(V3(0, alto / (o.scale.y || 1), 0)).project(camera), r = canvas.getBoundingClientRect();
+      return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
+    /** luz según la hora: { dia, tarde, noche } (suman 1). De noche, más azul y el portal brilla más */
+    setMomento({ dia, tarde, noche }) {
+      const mix = (a, b, c) => new THREE.Color(a).multiplyScalar(dia).add(new THREE.Color(b).multiplyScalar(tarde)).add(new THREE.Color(c).multiplyScalar(noche));
+      cielo.color.copy(mix('#f2f6ff', '#ffe3d2', '#c9d0ff'));
+      frente.color.copy(mix('#fffaf0', '#ffe6cc', '#e6e6ff'));
+      sol.color.copy(mix('#fff6e6', '#ffd9b0', '#f0eaff'));
+      renderer.toneMappingExposure = 1.04 * dia + 1.0 * tarde + 0.94 * noche;
+      if (port.userData.luz) port.userData.luz.intensity = 2.2 + 1.6 * noche + 0.8 * tarde;
+    },
     pausa(si) { renderer.setAnimationLoop(si ? null : bucle); }
   };
 }

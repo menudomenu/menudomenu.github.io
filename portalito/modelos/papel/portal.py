@@ -149,31 +149,88 @@ def fondo():
     for y in (430, 470): D.pieza(D.linea([(30, y), (205, y - 6)], 4), '#9c4b3a', alto=0.2, volumen=0)
     return D
 
+def pespunte(D, pts, color, ancho=2.2, paso=13, hueco=0.45, cerrado=True):
+    """costura de fieltro: rayitas a lo largo de un contorno"""
+    P = list(pts) + ([pts[0]] if cerrado else [])
+    L = [0]
+    for i in range(1, len(P)): L.append(L[-1] + np.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]))
+    def punto(d):
+        j = max(1, min(len(P) - 1, int(np.searchsorted(L, d))))
+        t = (d - L[j - 1]) / max(1e-6, L[j] - L[j - 1])
+        return (P[j - 1][0] + (P[j][0] - P[j - 1][0]) * t, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * t)
+    m = np.zeros((D.H, D.W), np.float32)
+    d = paso * 0.3
+    while d + paso * (1 - hueco) < L[-1]:
+        m = np.maximum(m, D.linea([punto(d), punto(d + paso * (1 - hueco))], ancho, curva=False)); d += paso
+    D.pieza(m, color, alto=0.08, volumen=0, filo=0.2, grad=0, sil=False)
+
+def estrella_pts(cx, cy, rayos, ri, giro=0.0):
+    """estrella de rayos de distinto largo (lista de radios, empezando arriba), con los valles a radio ri"""
+    n = len(rayos); pts = []
+    for i, R in enumerate(rayos):
+        a = -np.pi / 2 + giro + i * 2 * np.pi / n
+        pts.append((cx + np.cos(a) * R, cy + np.sin(a) * R))
+        a2 = a + np.pi / n
+        pts.append((cx + np.cos(a2) * ri, cy + np.sin(a2) * ri))
+    return pts
+
+def redondea(pts, r=0.18):
+    """puntas un poco romas, como recortadas a tijera"""
+    out = []
+    n = len(pts)
+    for i, p in enumerate(pts):
+        if i % 2: out.append(p); continue
+        a, c = pts[i - 1], pts[(i + 1) % n]
+        out += [(p[0] + (a[0] - p[0]) * r * 0.35, p[1] + (a[1] - p[1]) * r * 0.35), p, (p[0] + (c[0] - p[0]) * r * 0.35, p[1] + (c[1] - p[1]) * r * 0.35)]
+    return out
+
 def estrella():
+    """la estrella de Belén: ocho rayos (el de abajo más largo, señalando el portal) y una cola de cometa
+    de tiras de papel onduladas, todo en capas planas con costuras de fieltro"""
     W, H = 760, 420
-    D = P(W, H, semilla=73).D
-    ORO, ORO_L, ORO_S, ORO_F = '#e6b84c', '#f7da8b', '#c7952f', '#f3cc6a'
-    # cola: tres cintas curvas
-    for (y0, c, g) in ((0, ORO_S, 46), (-44, ORO_L, 38), (44, ORO, 34)):
-        pts = [(230, 210 + y0 * 0.2), (380, 150 + y0 * 0.8), (540, 110 + y0), (720, 100 + y0 * 1.3)]
-        D.pieza(D.linea_var(pts, g, 4), c, alto=0.7)
-    # estrella de cinco puntas con facetas (cada punta, mitad clara / mitad oscura)
-    cx, cy, R, r = 220, 220, 170, 74
-    pts = [(cx + (R if i % 2 == 0 else r) * np.cos(-np.pi / 2 + i * np.pi / 5), cy + (R if i % 2 == 0 else r) * np.sin(-np.pi / 2 + i * np.pi / 5)) for i in range(10)]
-    D.pieza(D.poli(pts), ORO_S, alto=0.9)
-    for i in range(0, 10, 2):
-        a, b, c = pts[(i - 1) % 10], pts[i], pts[(i + 1) % 10]
-        D.pieza(D.poli([(cx, cy), a, b]), ORO_L if i in (0, 8, 2) else ORO, alto=0.35, sil=False)
-        D.pieza(D.poli([(cx, cy), b, c]), ORO if i in (0, 8, 2) else ORO_S, alto=0.2, sil=False)
-    D.pieza(D.elip(cx, cy, 30, 30), ORO_F, alto=0.4, sil=False)
-    # destellos pequeños
-    for (x, y, s) in ((470, 60, 18), (620, 190, 14), (90, 60, 12)):
-        m = D.poli([(x, y - s), (x + s * 0.28, y - s * 0.28), (x + s, y), (x + s * 0.28, y + s * 0.28), (x, y + s), (x - s * 0.28, y + s * 0.28), (x - s, y), (x - s * 0.28, y - s * 0.28)])
-        D.pieza(m, ORO_L, alto=0.6)
+    D = P(W, H, semilla=74).D
+    ORO_O, ORO, ORO_C, CREMA, COST = '#d39a35', '#ebb846', '#f5d27a', '#fbe8b4', '#b98227'
+    cx, cy = 210, 200
+    # cola: tres tiras onduladas que salen de detrás de la estrella hacia arriba a la derecha
+    def tira(y0, grueso, col, ondas, fase, fin):
+        N = 40; arriba, abajo = [], []
+        for k in range(N + 1):
+            t = k / N
+            x = cx + t * (fin[0] - cx)
+            y = cy - 10 + y0 * (1 - t * 0.2) + t * (fin[1] - cy + 10) + np.sin(t * np.pi * ondas + fase) * 10 * t
+            g = grueso * min(1, t / 0.18) ** 0.6 * (1 - t) ** 0.8 + 2.5
+            arriba.append((x, y - g / 2)); abajo.append((x, y + g / 2))
+        return arriba, abajo
+    tiras = [(-18, 56, ORO_O, 2.2, 0.4, (735, 66)), (10, 46, ORO, 2.6, 1.6, (700, 128)), (-34, 30, ORO_C, 2.0, 2.4, (660, 30))]
+    for y0, g, col, on, fa, fin in tiras:
+        ar, ab = tira(y0, g, col, on, fa, fin)
+        D.pieza(D.blob(ar + ab[::-1], 2), col, alto=0.7)
+        mid = [((x1 + x2) / 2, (y1 + y2) / 2) for (x1, y1), (x2, y2) in zip(ar, ab)][3:-6]
+        pespunte(D, mid, mezcla(col, '#8a5a1a', 0.35), 2.0, 14, 0.5, cerrado=False)
+    # confeti de papel en la cola
+    for (x, y, r) in ((430, 92, 7), (520, 160, 5.5), (600, 86, 6), (470, 196, 4.5), (660, 150, 4.5), (560, 40, 4)):
+        D.pieza(D.elip(x, y, r, r), CREMA, alto=0.4)
+    # estrella: capa de atrás (oscura), capa principal y estrellita interior clara
+    rayos = [128, 64, 112, 64, 178, 64, 112, 64]
+    atras = redondea(estrella_pts(cx, cy, [r + 12 for r in rayos], 44))
+    D.pieza(D.blob(atras, 2), ORO_O, alto=0.9)
+    frente = redondea(estrella_pts(cx, cy, rayos, 36))
+    D.pieza(D.blob(frente, 2), ORO, alto=0.7)
+    pespunte(D, estrella_pts(cx, cy, [r - 14 for r in rayos], 28), COST, 2.2, 12, 0.45)
+    D.pieza(D.blob(redondea(estrella_pts(cx, cy, [50, 26, 44, 26, 56, 26, 44, 26], 18)), 2), ORO_C, alto=0.5)
+    D.pieza(D.elip(cx, cy, 13, 13), CREMA, alto=0.4)
+    # destellos sueltos
+    for (x, y, s_) in ((60, 62, 14), (372, 40, 12), (60, 330, 10)):
+        m = D.poli([(x, y - s_), (x + s_ * 0.26, y - s_ * 0.26), (x + s_, y), (x + s_ * 0.26, y + s_ * 0.26), (x, y + s_), (x - s_ * 0.26, y + s_ * 0.26), (x - s_, y), (x - s_ * 0.26, y - s_ * 0.26)])
+        D.pieza(m, ORO_C, alto=0.5)
     return D, (cx / W, cy / H)
 
+def mezcla(a, b, t):
+    ha = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; hb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(x + (y - x) * t):02x}' for x, y in zip(ha, hb))
+
 if __name__ == '__main__':
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'salida') + '/'; os.makedirs(out, exist_ok=True)
+    out = '/tmp/claude-0/s/017467961328/scratchpad/'
     Df = fachada(); Df.imagen(8).save(out + 'portal_frente.png')
     Dg, luces = guirnalda(); Dg.imagen(0).save(out + 'portal_guirnalda.png')
     fondo().imagen(0).save(out + 'portal_fondo.png')

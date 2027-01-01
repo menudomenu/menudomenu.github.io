@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portalito · Un portal de Belén lleno de regalos</title>
 <meta name="description" content="Abre tu portal de Belén y comparte el enlace: tus amigos te dejan cartas, dibujos o fotos envueltas junto al pesebre. Se abren el 6 de enero, Día de Reyes.">
-<meta name="theme-color" content="#f1eee8">
+<meta name="theme-color" content="#272e58">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Portalito · Déjame un regalo en mi portal">
 <meta property="og:description" content="Deja una carta, un dibujo o una foto junto al pesebre. Se abrirá el 6 de enero, Día de Reyes.">
@@ -19,7 +19,7 @@
 <script src="config.js"></script>
 </head>
 <body>
-<div id="cielo" aria-hidden="true"></div>
+<div id="cielo" aria-hidden="true"><i class="capa noche"></i><i class="capa tarde"></i><i class="capa dia"></i><b class="astro sol"></b><b class="astro luna"></b></div>
 <canvas id="mundo" aria-label="Una isla de arena con un portal de Belén, bajo una estrella dorada"></canvas>
 <div id="cargando"><p>Siguiendo la estrella…</p></div>
 
@@ -130,13 +130,18 @@
   <div class="fase" data-fase="1">
     <h2>¿Qué vas a dejar?</h2>
     <div class="segmentos" role="tablist">
-      <button class="seg activo" data-tipo="texto">Carta</button>
+      <button class="seg activo" data-tipo="carta">Carta al buzón</button>
       <button class="seg" data-tipo="dibujo">Dibujo</button>
       <button class="seg" data-tipo="foto">Foto</button>
     </div>
-    <div class="tipo" data-tipo="texto">
-      <textarea id="r-texto" class="papel" maxlength="300" placeholder="Escribe una carta, un poema, un recuerdo bonito…"></textarea>
-      <div class="contador"><span id="r-cont">0</span> / 300</div>
+    <div class="tipo" data-tipo="carta">
+      <textarea id="r-texto" class="papel" maxlength="600" placeholder="Querida Lucía: …"></textarea>
+      <div class="contador"><span id="r-cont">0</span> / 600</div>
+      <p class="mini-titulo">Tu firma <span>dibújala con el dedo o el ratón</span></p>
+      <div class="firma-caja">
+        <canvas id="r-firma" width="560" height="170" class="lienzo-firma" aria-label="Dibuja aquí tu firma"></canvas>
+        <button id="r-firma-borrar" class="firma-borrar" aria-label="Borrar la firma"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
+      </div>
     </div>
     <div class="tipo" data-tipo="dibujo" hidden>
       <canvas id="r-lienzo" width="520" height="520" class="lienzo"></canvas>
@@ -166,16 +171,16 @@
   </div>
 
   <div class="fase" data-fase="2" hidden>
-    <h2>Elige el cofre</h2>
+    <h2 id="r-t-fase2">Elige el cofre</h2>
     <div class="envoltorio">
       <canvas id="r-vista" class="vista3d"></canvas>
       <div class="opciones">
-        <p class="mini-titulo">Forma <span id="r-forma-n">Cofre</span></p>
-        <div class="formas" id="r-formas"></div>
-        <p class="mini-titulo">Color</p>
+        <div id="r-bloque-forma"><p class="mini-titulo">Forma <span id="r-forma-n">Cofre</span></p>
+        <div class="formas" id="r-formas"></div></div>
+        <p class="mini-titulo" id="r-t-color">Color</p>
         <div class="muestras" id="r-colores"></div>
         <div class="estampados" id="r-estampados"></div>
-        <p class="mini-titulo">Herrajes</p>
+        <p class="mini-titulo" id="r-t-lazo">Herrajes</p>
         <div class="muestras" id="r-lazos"></div>
       </div>
     </div>
@@ -184,7 +189,7 @@
 
   <div class="fase" data-fase="3" hidden>
     <h2>¿De parte de quién?</h2>
-    <p class="sub">Aparecerá en la etiqueta del regalo.</p>
+    <p class="sub" id="r-t-fase3">Aparecerá en la etiqueta del regalo.</p>
     <label class="campo"><span>Tu nombre</span><input id="r-de" maxlength="40" placeholder="Tu nombre o un mote" autocomplete="nickname"></label>
     <p class="ayuda">Solo <span class="r-para">el dueño</span> podrá abrirlo, y no antes del <span class="f-abre">6 de enero</span>.</p>
     <p class="error" id="e-fase3" hidden></p>
@@ -203,7 +208,7 @@
   <ol class="como">
     <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace y un código de acceso.</li>
     <li><b>Compártelo</b> con tu familia y tus amigos.</li>
-    <li>Te <b>dejan regalos</b> junto al pesebre: una carta, un poema, un dibujo o una foto, envueltos a su gusto.</li>
+    <li>Te <b>dejan regalos</b> junto al pesebre: un dibujo o una foto dentro de un cofre de papel, o una <b>carta en el buzón real</b>, firmada a mano.</li>
     <li>Nadie puede ver lo que hay dentro, ni siquiera tú. <b>El 6 de enero</b> se abren todos.</li>
     <li>Y fíjate en la arena estos días: dicen que hay unos camellos siguiendo la estrella.</li>
   </ol>
@@ -211,6 +216,7 @@
 </dialog>
 
 <div id="globo" class="globo" hidden></div>
+<div id="bocadillos" aria-hidden="true"></div>
 <div id="avisos" class="avisos" aria-live="polite"></div>
 
 <script type="importmap">{ "imports": { "three": "./vendor/three.js" } }</script>

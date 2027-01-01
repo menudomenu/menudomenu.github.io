@@ -12,6 +12,8 @@ if (DEMO && qs.get('hoy')) {
   const t = Date.parse(qs.get('hoy') + 'T12:00:00');
   if (!isNaN(t)) desfase = t - Date.now();
 }
+/** (solo en modo prueba) viajar en el tiempo a un día y hora concretos */
+export function simulaDia(t) { if (DEMO) desfase = t - Date.now(); }
 // Hora "oficial": la del servidor cuando la sabemos (evita relojes de móvil mal puestos)
 export function ahora() { return Date.now() + desfase; }
 function sincroniza(ahoraServidor) {
@@ -41,8 +43,9 @@ async function rpc(fn, args) {
 
 // ---------- modo prueba ----------
 const LS = 'portalito-demo-v1';
-const lee = () => { try { return JSON.parse(localStorage.getItem(LS)) || { portales: {}, n: 1 }; } catch (e) { return { portales: {}, n: 1 }; } };
-const guarda = db => localStorage.setItem(LS, JSON.stringify(db));
+const lee = () => { if (memoria) return memoria; try { return JSON.parse(localStorage.getItem(LS)) || { portales: {}, n: 1 }; } catch (e) { return (memoria = { portales: {}, n: 1 }); } };
+const guarda = db => { try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { memoria = db; throw e; } };
+let memoria = null;   // si el navegador no deja guardar (p. ej. dentro de un marco), se queda en memoria
 const espera = ms => new Promise(r => setTimeout(r, ms));
 function proximoReyes(t) {
   const d = new Date(t), y = d.getFullYear();
@@ -64,7 +67,7 @@ const demo = {
     if (!nombre || nombre.length > 40) throw new Error('El nombre debe tener entre 1 y 40 letras');
     const db = lee(), codigo = codigoAzar(), k = codigoAzar(8).toUpperCase(), clave = k.slice(0, 4) + '-' + k.slice(4);
     db.portales[codigo] = { codigo, nombre, clave, abre: proximoReyes(ahora()), creado: new Date(ahora()).toISOString(), regalos: [] };
-    guarda(db);
+    try { guarda(db); } catch (e) { /* queda en memoria */ }
     return { codigo, clave, nombre, abre: db.portales[codigo].abre };
   },
   async verPortal(codigo, clave) {
@@ -82,9 +85,10 @@ const demo = {
     const db = lee(), p = db.portales[codigo];
     if (!p) throw new Error('Ese portal no existe');
     if (ahora() >= Date.parse(p.abre)) throw new Error('Los Reyes ya pasaron por este portal: ya no se pueden dejar regalos');
+    if (g.tipo === 'carta' && (!g.texto || !g.imagen)) throw new Error('A la carta le falta el texto o la firma');
     const id = db.n++;
     p.regalos.push({ id, ...g, creado: new Date(ahora()).toISOString() });
-    try { guarda(db); } catch (e) { throw new Error('No cabe más en el modo prueba (el navegador está lleno).'); }
+    try { guarda(db); } catch (e) { if (!memoria) throw new Error('No cabe más en el modo prueba (el navegador está lleno).'); }
     return { id };
   },
   async abrirRegalos(codigo, clave) {
@@ -97,7 +101,7 @@ const demo = {
   async quitarRegalo(codigo, clave, id) {
     const db = lee(), p = db.portales[codigo];
     if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede quitar regalos');
-    p.regalos = p.regalos.filter(r => r.id !== id); guarda(db); return true;
+    p.regalos = p.regalos.filter(r => r.id !== id); try { guarda(db); } catch (e) { /* */ } return true;
   }
 };
 
@@ -116,11 +120,13 @@ export const api = DEMO ? demo : real;
 
 // ---------- portales propios guardados en este navegador ----------
 const MIS = 'portalito-mios';
-export function misPortales() { try { return JSON.parse(localStorage.getItem(MIS)) || []; } catch (e) { return []; } }
+let misMemoria = null;   // si el navegador no deja guardar (p. ej. dentro de un marco)
+export function misPortales() { if (misMemoria) return misMemoria; try { return JSON.parse(localStorage.getItem(MIS)) || []; } catch (e) { return []; } }
+function guardaMis(l) { try { localStorage.setItem(MIS, JSON.stringify(l)); misMemoria = null; } catch (e) { misMemoria = l; } }
 export function guardaMio(p) {
   const l = misPortales().filter(x => x.codigo !== p.codigo);
   l.unshift({ codigo: p.codigo, clave: p.clave, nombre: p.nombre, demo: DEMO });
-  localStorage.setItem(MIS, JSON.stringify(l.slice(0, 20)));
+  guardaMis(l.slice(0, 20));
 }
 export function claveDe(codigo) { const m = misPortales().find(x => x.codigo === codigo); return m ? m.clave : null; }
-export function olvidaMio(codigo) { localStorage.setItem(MIS, JSON.stringify(misPortales().filter(x => x.codigo !== codigo))); }
+export function olvidaMio(codigo) { guardaMis(misPortales().filter(x => x.codigo !== codigo)); }

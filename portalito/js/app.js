@@ -1,14 +1,16 @@
 // Portalito · la app
-import { api, DEMO, ahora, misPortales, guardaMio, claveDe, normaliza, formatea } from './api.js';
+import { api, DEMO, ahora, simulaDia, misPortales, guardaMio, claveDe, normaliza, formatea } from './api.js';
 import { crearEscena } from './escena.js';
-import { FORMAS, COLORES, LAZOS, ESTAMPADOS, dibujoCofre } from './cofres.js';
+import { FORMAS, COLORES, LAZOS, ESTAMPADOS, SOBRES, LACRES, dibujoPrevia } from './cofres.js';
 import { REYES, reyesVisibles, viaje, textoRey, DIBUJOS } from './reyes.js';
-import { lienzo, PINTURAS, leeFoto } from './dibujo.js';
+import { lienzo, firma, PINTURAS, leeFoto } from './dibujo.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const DIA = 86400000;
 const CFG = window.PORTALITO_CFG || {};
+// dentro de un marco (p. ej. la versión de prueba) las rutas van en el # en vez de en ?p=
+const RUTA_HASH = !!CFG.rutaHash;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fechaLarga = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
 const ls = {
@@ -21,9 +23,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const ICONOS = {
   cubo: '<svg viewBox="0 0 24 24"><path d="M4 12V9.5C4 5.5 20 5.5 20 9.5V12"/><rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M4 12.5h16M10.5 11h3v3.5h-3z"/></svg>',
   alargado: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="5" rx="2.5"/><rect x="3" y="12" width="18" height="7.5" rx="1.5"/><path d="M7 8v11.5M17 8v11.5"/></svg>',
-  achatado: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="4" rx="2"/><rect x="5" y="14.5" width="14" height="5" rx="1.5"/><path d="M12 7.5l1.6 2-1.6 1.5-1.6-1.5zM6.5 21h1M16.5 21h1"/></svg>',
-  pelota: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="9.5" rx="7.5" ry="2.2"/><path d="M4.5 9.5v2c0 1.2 3.4 2.2 7.5 2.2s7.5-1 7.5-2.2v-2M5.5 12.5v5.3c0 1.2 2.9 2.2 6.5 2.2s6.5-1 6.5-2.2v-5.3M12 7.3V5.5"/></svg>',
-  disco: '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A3.9 3.9 0 0 1 12 7.6 3.9 3.9 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M5 11.5h14"/></svg>',
+  achatado: '<svg viewBox="0 0 24 24"><path d="M6 13v-2.5C6 6 18 6 18 10.5V13"/><rect x="6" y="12.5" width="12" height="6.5" rx="1.2"/><path d="M12 7v12M7.5 21h1M15.5 21h1"/></svg>',
+  pelota: '<svg viewBox="0 0 24 24"><path d="M3.5 12v-1a8.5 6 0 0 1 17 0v1"/><rect x="3.5" y="11.5" width="17" height="8.5" rx="1"/><path d="M7 5.8v14.2M17 5.8v14.2M3.5 15.5h17"/><rect x="10.5" y="12.5" width="3" height="3" rx=".6"/></svg>',
+  disco: '<svg viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="19" height="3.5" rx="1.2"/><rect x="3.5" y="11" width="17" height="8.5" rx="1"/><rect x="5.5" y="12.8" width="5" height="4.6" rx="1"/><rect x="13.5" y="12.8" width="5" height="4.6" rx="1"/><path d="M5 19.5v1.5M19 19.5v1.5"/></svg>',
   cono: '<svg viewBox="0 0 24 24"><path d="M4 12.5v-1.8L12 5l8 5.7v1.8"/><rect x="5" y="12" width="14" height="8" rx="1"/><path d="M10 20v-3a2 2 0 0 1 4 0v3M12 3.2v1.2"/></svg>'
 };
 
@@ -46,8 +48,9 @@ document.addEventListener('click', e => {
   if (c) c.closest('dialog').close();
   if (e.target.tagName === 'DIALOG') e.target.close();
 });
-function pantalla(id) { for (const p of $$('.pantalla')) p.hidden = p.id !== id; }
+function pantalla(id) { for (const p of $$(".pantalla")) p.hidden = p.id !== id; requestAnimationFrame(pintaCielo); }
 function urlCon(params = {}) {
+  if (RUTA_HASH) return '#' + new URLSearchParams(params).toString();
   const u = new URL(location.origin + location.pathname);
   const q = new URLSearchParams(location.search);
   if (DEMO && q.has('demo')) u.searchParams.set('demo', q.get('demo'));
@@ -70,7 +73,7 @@ const misRegalos = () => new Set(ls.get('portalito-enviados', []));
 
 // ---------- arranque ----------
 async function inicio() {
-  try { escena = crearEscena($('#mundo')); } catch (e) {
+  try { escena = crearEscena($('#mundo')); if (DEMO) window.__escena = escena; } catch (e) {
     console.error(e);
     $('#cargando').innerHTML = '<p>Tu navegador no puede mostrar la escena en 3D.<br>Prueba con otro navegador o actualízalo.</p>';
     return;
@@ -80,20 +83,41 @@ async function inicio() {
   if (/^[A-Za-z0-9_]{2,40}$/.test(kofi || '')) $$('[data-kofi]').forEach(a => { a.href = 'https://ko-fi.com/' + kofi; a.hidden = false; });
   escena.alTocar(tocaRegalo);
   escena.alPasar(pasaRegalo);
+  escena.alFigura(bocadillo);
+  escena.techo(() => {   // borde inferior del título visible, para que la estrella no lo pise
+    const t = document.querySelector('.pantalla:not([hidden]) .titular');
+    if (!t) return 0;
+    const r = t.getBoundingClientRect(), c = $('#mundo').getBoundingClientRect();
+    return r.height ? r.bottom - c.top : 0;
+  });
   preparaFormularios();
   preparaRegalo();
 
+  if (RUTA_HASH) {
+    addEventListener('hashchange', () => { $$('dialog[open]').forEach(d => d.close()); ruta(); });
+    $$('a[href="./"]').forEach(x => x.setAttribute('href', '#'));
+  }
+  if (DEMO && CFG.ejemplo) await preparaEjemplo();
+  if (DEMO && CFG.simulador) preparaSimulador();
+  pintaCielo();
+  addEventListener('resize', pintaCielo);
+  await ruta();
+  setTimeout(() => $('#cargando').classList.add('fuera'), 250);
+  setInterval(tictac, 30000);
+}
+
+/** qué mostrar según la dirección: ?p=código (o #p=código en la versión de prueba) y, si es tuyo, la clave en el # */
+async function ruta() {
   const q = new URLSearchParams(location.search);
-  const codigo = (q.get('p') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const hash = new URLSearchParams(location.hash.slice(1));
+  const codigo = (q.get('p') || hash.get('p') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  est.portal = null; est.contenidos = null; est.clave = null;
   if (hash.get('k')) {
     est.clave = formatea(hash.get('k'));
-    history.replaceState(null, '', location.pathname + location.search);
+    if (!RUTA_HASH) history.replaceState(null, '', location.pathname + location.search);
   }
   if (codigo) await cargaPortal(codigo);
   else portada();
-  setTimeout(() => $('#cargando').classList.add('fuera'), 250);
-  setInterval(tictac, 30000);
 }
 
 function proximoReyes() {
@@ -128,7 +152,7 @@ function preparaFormularios() {
       const r = await api.crearPortal(nombre);
       guardaMio(r);
       est.clave = r.clave;
-      history.pushState(null, '', enlacePortal(r.codigo));
+      if (!RUTA_HASH) history.pushState(null, '', enlacePortal(r.codigo));
       cierra('#m-crear');
       await cargaPortal(r.codigo);
       setTimeout(() => compartir(true), 900);
@@ -144,7 +168,7 @@ function preparaFormularios() {
     const c = (m ? m[1] : v).toLowerCase().replace(/[^a-z0-9]/g, '');
     const k = normaliza($('#i-acceso').value);
     if (!c) return;
-    location.href = enlacePortal(c) + (k ? '#k=' + k : '');
+    location.href = RUTA_HASH ? enlacePortal(c) + (k ? '&k=' + k : '') : enlacePortal(c) + (k ? '#k=' + k : '');
   });
 
   $('#b-info').addEventListener('click', () => abre('#m-info'));
@@ -156,7 +180,7 @@ function preparaFormularios() {
   });
   $('#b-copiar').addEventListener('click', () => copia($('#c-enlace').value, 'Enlace copiado'));
   $('#b-copiar2').addEventListener('click', () => copia($('#c-acceso').textContent, 'Código copiado. Guárdalo bien.'));
-  addEventListener('popstate', () => location.reload());
+  if (!RUTA_HASH) addEventListener('popstate', () => location.reload());
 }
 
 async function copia(texto, msg) {
@@ -217,7 +241,8 @@ function actualizaPortal(primera = false) {
   const p = est.portal;
   if (!p) return;
   const t = ahora(), abreT = Date.parse(p.abre), abierto = t >= abreT, n = p.regalos.length;
-  const regalos = n === 1 ? '1 regalo' : `${n} regalos`;
+  const nc = p.regalos.filter(g => g.tipo === 'carta').length, nr = n - nc;
+  const regalos = [nr ? (nr === 1 ? '1 cofre' : `${nr} cofres`) : '', nc ? (nc === 1 ? '1 carta' : `${nc} cartas`) : ''].filter(Boolean).join(' y ') || 'ningún regalo aún';
   $('#p-info').textContent = abierto
     ? `Ya es Día de Reyes · ${regalos}`
     : `Se abre el ${fechaLarga(abreT)} · ${faltan(abreT, t)} · ${regalos}`;
@@ -247,20 +272,59 @@ function actualizaPortal(primera = false) {
     bReg.hidden = p.dueno;
     bReg.classList.remove('claro');
     bReg.textContent = 'Abrir mi propio portal';
-    $('#p-pista').textContent = p.dueno ? 'Toca cada regalo para abrirlo' : `${p.nombre} ya está abriendo sus regalos`;
+    $('#p-pista').textContent = p.dueno ? 'Toca cada cofre para abrirlo, y el buzón para leer tus cartas' : `${p.nombre} ya está abriendo sus regalos`;
   } else {
     bReg.hidden = false;
     bReg.textContent = 'Dejar un regalo';
     bReg.classList.toggle('claro', !!p.dueno);
     bInv.classList.toggle('claro', !p.dueno);
     $('#p-pista').textContent = n
-      ? 'Toca un regalo para ver de quién es · arrastra para girar'
+      ? 'Toca un cofre o el buzón para ver de quién es · arrastra para girar'
       : (p.dueno ? 'Comparte tu enlace para que te dejen regalos' : 'Sé la primera persona en dejar un regalo');
   }
 }
 
+// ---------- el cielo según la hora de Madrid ----------
+const horaMadrid = t => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return +p.hour + +p.minute / 60;
+};
+// [hora, día, atardecer] (lo que falta es noche). Amanece hacia las 8:40 y anochece hacia las 18:10, como en enero
+const MOMENTOS = [[0, 0, 0], [7.5, 0, 0], [8.2, 0, 1], [8.7, 0, 1], [9.4, 1, 0], [17.4, 1, 0], [18.1, 0, 1], [18.6, 0, 1], [19.4, 0, 0], [24, 0, 0]];
+const SOL = [8.5, 18.5], LUNA = [18.6, 8.3 + 24];
+function momento(h) {
+  let i = 0; while (MOMENTOS[i + 1][0] <= h) i++;
+  const [h0, d0, t0] = MOMENTOS[i], [h1, d1, t1] = MOMENTOS[i + 1], k = (h - h0) / (h1 - h0);
+  const dia = d0 + (d1 - d0) * k, tarde = t0 + (t1 - t0) * k;
+  return { dia, tarde, noche: Math.max(0, 1 - dia - tarde) };
+}
+function ponAstro(el, p) {
+  // sale por un lado, sube deprisa, cruza el cielo sin pisar el título y se pone por el otro lado
+  const vis = p > 0 && p < 1;
+  el.style.opacity = vis ? Math.min(1, p / 0.04, (1 - p) / 0.04) : 0;
+  if (!vis) return;
+  const H = innerHeight, vertical = innerWidth / H < 0.8, tam = el.offsetHeight || 60;
+  const tit = document.querySelector('.pantalla:not([hidden]) .titular');
+  // en horizontal pasa por encima del título; en vertical (poco sitio arriba), justo por debajo
+  const cima = vertical && tit ? tit.getBoundingClientRect().bottom + tam * 0.75 : Math.max(tam * 0.55, 8 + tam / 2);
+  const base = H * (vertical ? 0.52 : 0.58), alto = Math.max(0, base - cima);
+  const q = Math.abs(2 * p - 1), curva = Math.pow(1 - q ** 4, 0.25);
+  el.style.left = (4 + p * 92) + '%';
+  el.style.top = (base - curva * alto) + 'px';
+}
+function pintaCielo() {
+  const h = horaMadrid(ahora()), m = momento(h);
+  $('#cielo .dia').style.opacity = m.dia;
+  $('#cielo .tarde').style.opacity = m.dia >= 1 ? 0 : m.tarde / (1 - m.dia);
+  ponAstro($('#cielo .sol'), (h - SOL[0]) / (SOL[1] - SOL[0]));
+  const hl = h < 12 ? h + 24 : h;
+  ponAstro($('#cielo .luna'), (hl - LUNA[0]) / (LUNA[1] - LUNA[0]));
+  escena?.setMomento?.(m);
+}
+
 let abiertoAntes = null;
 function tictac() {
+  pintaCielo();
   const p = est.portal;
   if (!p) return;
   const ya = ahora() >= Date.parse(p.abre);
@@ -273,7 +337,7 @@ function tictac() {
 function pasaRegalo(g, e) {
   const gl = $('#globo');
   if (!g || !e) { gl.hidden = true; return; }
-  gl.textContent = g.rey ? `De: ${REYES[g.id].nombre}` : `De: ${g.de}`;
+  gl.textContent = g.buzon ? `Buzón real · ${g.n === 1 ? '1 carta' : g.n + ' cartas'}` : g.rey ? `De: ${REYES[g.id].nombre}` : `De: ${g.de}`;
   gl.style.left = e.clientX + 'px';
   gl.style.top = (e.clientY - 14) + 'px';
   gl.hidden = false;
@@ -282,6 +346,7 @@ function pasaRegalo(g, e) {
 async function tocaRegalo(g) {
   $('#globo').hidden = true;
   if (!g || !est.portal) return;
+  if (g.buzon) return tocaBuzon();
   const p = est.portal, abreT = Date.parse(p.abre), t = ahora(), abierto = t >= abreT;
   const v = $('#v-cuerpo');
 
@@ -297,18 +362,7 @@ async function tocaRegalo(g) {
       v.innerHTML = `<span class="etiqueta">${esc(FORMAS[g.forma]?.nombre || 'Regalo')}</span><h2>Un regalo de ${esc(g.de)}</h2>
         <p class="sub">${mio ? 'Este lo dejaste tú.' : 'Está muy bien envuelto. No se puede ver lo que hay dentro, todavía.'}</p>${cuenta}
         ${p.dueno ? '<button class="enlace-quitar" id="v-quitar">Retirar este regalo</button>' : ''}`;
-      const q = $('#v-quitar');
-      if (q) q.onclick = async () => {
-        if (!confirm(`¿Seguro que quieres retirar el regalo de ${g.de}? No se puede deshacer.`)) return;
-        try {
-          await api.quitarRegalo(p.codigo, est.clave, g.id);
-          p.regalos = p.regalos.filter(x => x.id !== g.id);
-          escena.setRegalos(p.regalos, est.abiertos);
-          actualizaPortal();
-          cierra('#m-ver');
-          aviso('Regalo retirado');
-        } catch (x) { aviso(esc(x.message)); }
-      };
+      botonQuitar($('#v-quitar'), g);
     }
     escena.celebrar(g.id);
     abre('#m-ver');
@@ -346,25 +400,130 @@ async function tocaRegalo(g) {
   v.innerHTML = `<span class="etiqueta">De: ${esc(g.de)}</span>${img}${c.texto ? `<div class="carta">${esc(c.texto)}</div>` : ''}<p class="firma">${esc(g.de)}</p>`;
   abre('#m-ver');
 }
+/** "Retirar": pide un segundo toque para confirmar (sin ventanitas del navegador) */
+function botonQuitar(b, g) {
+  if (!b) return;
+  let listo = false;
+  b.onclick = async () => {
+    if (!listo) { listo = true; b.textContent = `¿Seguro? Toca otra vez para retirar lo de ${g.de}`; b.classList.add('seguro'); return; }
+    const p = est.portal;
+    try {
+      await api.quitarRegalo(p.codigo, est.clave, g.id);
+      p.regalos = p.regalos.filter(x => x.id !== g.id);
+      escena.setRegalos(p.regalos, est.abiertos);
+      actualizaPortal();
+      cierra('#m-ver');
+      aviso(g.tipo === 'carta' ? 'Carta retirada' : 'Regalo retirado');
+    } catch (x) { aviso(esc(x.message)); }
+  };
+}
+
+// ---------- el buzón real ----------
+async function tocaBuzon() {
+  const p = est.portal, abreT = Date.parse(p.abre), t = ahora(), abierto = t >= abreT, v = $('#v-cuerpo');
+  const cartas = p.regalos.filter(g => g.tipo === 'carta');
+  const n = cartas.length, cuantas = n === 1 ? 'una carta' : `${n} cartas`;
+  if (!abierto || !p.dueno || !n) {
+    const mias = cartas.filter(g => misRegalos().has(String(g.id))).length;
+    let txt;
+    if (abierto && !p.dueno) txt = `Las cartas son para ${esc(p.nombre)}, y ya las está leyendo.`;
+    else if (!n) txt = abierto ? 'Este año no ha llegado ninguna carta.' : `Todavía está vacío. Las cartas se echan aquí, firmadas a mano, y ${esc(p.nombre)} las leerá el ${esc(fechaLarga(abreT))}.`;
+    else txt = `Dentro hay ${cuantas}${mias ? (mias === n ? (n === 1 ? ', la tuya' : ', todas tuyas') : ` (${mias === 1 ? 'una es tuya' : mias + ' son tuyas'})`) : ''}. Se abrirá el ${esc(fechaLarga(abreT))}.`;
+    const lista = p.dueno && !abierto && n ? `<ul class="lista-cartas">${cartas.map(g => `<li><span>De: ${esc(g.de)}</span><button class="enlace-quitar" data-quitar="${esc(g.id)}">Retirar</button></li>`).join('')}</ul>` : '';
+    v.innerHTML = `<span class="etiqueta">Buzón real</span><h2>Cartas a los Reyes</h2><p class="sub">${txt}</p>
+      ${!abierto && n ? `<p class="cuenta">${esc((faltan(abreT, t) || '').replace(/^./, c => c.toUpperCase()))}</p>` : ''}${lista}
+      ${!abierto ? '<button class="btn" id="v-escribir">Escribir una carta</button>' : ''}`;
+    $$('#v-cuerpo [data-quitar]').forEach(b => botonQuitar(b, cartas.find(g => String(g.id) === b.dataset.quitar)));
+    const w = $('#v-escribir');
+    if (w) w.onclick = () => { cierra('#m-ver'); empiezaRegalo('carta'); };
+    abre('#m-ver');
+    return;
+  }
+  try {
+    if (!est.contenidos) {
+      const l = await api.abrirRegalos(p.codigo, est.clave);
+      est.contenidos = new Map(l.map(x => [x.id, x]));
+    }
+  } catch (x) { aviso(esc(x.message)); return; }
+  let i = Math.max(0, cartas.findIndex(g => !est.abiertos.has(g.id)));
+  const pinta = () => {
+    const g = cartas[i], c = est.contenidos.get(g.id) || {};
+    marcaAbierto(g.id);
+    const fir = c.imagen && /^data:image\/(jpeg|png|webp);base64,/.test(c.imagen) ? `<img class="firma-img" src="${c.imagen}" alt="Firma de ${esc(g.de)}">` : '';
+    v.innerHTML = `<span class="etiqueta">Carta ${i + 1} de ${n}</span><div class="carta carta-papel">${esc(c.texto || '')}${fir}<p class="firma">${esc(g.de)}</p></div>
+      ${n > 1 ? `<div class="lector-nav"><button class="btn claro" data-i="-1" ${i ? '' : 'disabled'}>Anterior</button><span>${i + 1} / ${n}</span><button class="btn claro" data-i="1" ${i < n - 1 ? '' : 'disabled'}>Siguiente</button></div>` : ''}`;
+    $$('#v-cuerpo [data-i]').forEach(b => b.onclick = () => { i = Math.min(n - 1, Math.max(0, i + +b.dataset.i)); pinta(); });
+  };
+  escena.celebrar('buzon');
+  await espera(350);
+  pinta();
+  abre('#m-ver');
+}
+
+// ---------- tocar las figuritas ----------
+const FRASES = {
+  buey: ['Muuu', 'Aquí se está calentito'], mula: ['Hiii-aaa', '¿Tienes una zanahoria?'],
+  oveja: ['Beee', 'Beee, beee'], 'oveja-tumbada': ['Beee… zzz', 'Cinco minutitos más'],
+  maria: ['Shhh, que se duerme', 'Gracias por venir'], jose: ['Bienvenido al portal', 'Pasa, pasa'],
+  nino: ['Ajó', '¡Gu-gu!'], estrella: ['Sigue la estrella', '✦'], pastorcillo: ['¿Has visto mi oveja?', 'Voy a Belén'],
+  melchor: ['Traigo oro', 'Ya casi llegamos'], gaspar: ['Traigo incienso', 'Seguimos la estrella'], baltasar: ['Traigo mirra', '¡Qué frío hace de noche!'],
+  camello: ['Grrrumf', '¿Queda mucho?']
+};
+function bocadillo(n, e) {
+  if (!e) return;
+  const clave = /^camello/.test(n) ? 'camello' : n, f = FRASES[clave];
+  if (!f) return;
+  const d = document.createElement('div');
+  d.className = 'bocadillo';
+  d.textContent = f[Math.floor(Math.random() * f.length)];
+  d.style.left = e.clientX + 'px'; d.style.top = (e.clientY - 18) + 'px';
+  $('#bocadillos').appendChild(d);
+  setTimeout(() => d.remove(), 1800);
+}
+
 function marcaAbierto(id) {
   est.abiertos.add(id);
   ls.set('portalito-abiertos-' + est.portal.codigo, [...est.abiertos]);
 }
 
 // ---------- dejar un regalo ----------
-const borrador = { tipo: 'texto', forma: 'cubo', color: COLORES[0], lazo: LAZOS[0], estampado: 'liso', imagen: null };
-let pizarra, vista, faseActual = 1;
+const borrador = { tipo: 'carta', forma: 'cubo', color: COLORES[0], lazo: LAZOS[0], estampado: 'liso', imagen: null };
+// lo elegido para los cofres y para los sobres se recuerda por separado
+const eleccion = {
+  cofre: { forma: 'cubo', color: COLORES[0], lazo: LAZOS[0], estampado: 'liso' },
+  sobre: { forma: 'buzon', color: SOBRES[0], lazo: LACRES[0], estampado: 'liso' }
+};
+let pizarra, pluma, vista, faseActual = 1;
+const esCarta = () => borrador.tipo === 'carta';
+function eligeTipo(tipo) {
+  borrador.tipo = tipo;
+  $$('.seg').forEach(x => x.classList.toggle('activo', x.dataset.tipo === tipo));
+  $$('.tipo').forEach(x => x.hidden = x.dataset.tipo !== tipo);
+  $('.nota-img').hidden = tipo === 'carta';
+  $('#e-fase1').hidden = true;
+}
+/** pinta las muestras de la fase 2 según sea cofre o sobre */
+function muestras() {
+  const carta = esCarta(), e = carta ? eleccion.sobre : eleccion.cofre;
+  Object.assign(borrador, e);
+  $('#r-t-fase2').textContent = carta ? 'Elige el sobre' : 'Elige el cofre';
+  $('#r-bloque-forma').hidden = carta;
+  $('#r-t-color').textContent = carta ? 'Papel' : 'Color';
+  $('#r-t-lazo').textContent = carta ? 'Lacre' : 'Herrajes';
+  $('#r-colores').innerHTML = (carta ? SOBRES : COLORES).map(c => `<button style="background:${c}" data-c="${c}" class="${c === e.color ? 'activo' : ''}" aria-label="Color ${c}"></button>`).join('');
+  $('#r-lazos').innerHTML = (carta ? LACRES : LAZOS).map(c => `<button style="background:${c}" data-c="${c}" class="${c === e.lazo ? 'activo' : ''}" aria-label="${carta ? 'Lacre' : 'Herrajes'} ${c}"></button>`).join('');
+  $$('#r-estampados button').forEach(b => b.classList.toggle('activo', b.dataset.e === e.estampado));
+  $$('#r-formas button').forEach(b => b.classList.toggle('activo', b.dataset.f === e.forma));
+  if (!carta) $('#r-forma-n').textContent = FORMAS[e.forma].nombre;
+}
 
 function preparaRegalo() {
   const d = $('#m-regalo');
-  $$('.seg').forEach(b => b.addEventListener('click', () => {
-    borrador.tipo = b.dataset.tipo;
-    $$('.seg').forEach(x => x.classList.toggle('activo', x === b));
-    $$('.tipo').forEach(x => x.hidden = x.dataset.tipo !== borrador.tipo);
-    $('.nota-img').hidden = borrador.tipo === 'texto';
-    $('#e-fase1').hidden = true;
-  }));
+  $$('.seg').forEach(b => b.addEventListener('click', () => eligeTipo(b.dataset.tipo)));
   $('#r-texto').addEventListener('input', e => { $('#r-cont').textContent = e.target.value.length; });
+  pluma = firma($('#r-firma'));
+  $('#r-firma').addEventListener('firma', () => { $('#e-fase1').hidden = true; });
+  $('#r-firma-borrar').addEventListener('click', () => pluma.borrar());
 
   pizarra = lienzo($('#r-lienzo'));
   $('#r-pinturas').innerHTML = PINTURAS.map((c, i) => `<button style="background:${c}" data-c="${c}" class="${i ? '' : 'activo'}" aria-label="Color ${c}"></button>`).join('');
@@ -399,6 +558,7 @@ function preparaRegalo() {
   const elige = (sel, attr, campo) => $(sel).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     borrador[campo] = b.dataset[attr];
+    (esCarta() ? eleccion.sobre : eleccion.cofre)[campo] = b.dataset[attr];
     $$(sel + ' button').forEach(x => x.classList.toggle('activo', x === b));
     if (campo === 'forma') $('#r-forma-n').textContent = FORMAS[borrador.forma].nombre;
     if (vista) vista.pon(borrador);
@@ -422,22 +582,29 @@ function fase(n) {
   $('#r-paso').textContent = `Paso ${n} de 3`;
   $$('#m-regalo .fase').forEach(f => f.hidden = +f.dataset.fase !== n);
   if (n === 2) {
+    muestras();
     if (!vista) vista = vistaPrevia($('#r-vista'));
     vista.pon(borrador); vista.sigue();
   } else if (vista) vista.para();
-  if (n === 3) setTimeout(() => $('#r-de').focus(), 50);
+  if (n === 3) {
+    $('#r-t-fase3').textContent = esCarta() ? 'Irá en el remite, junto a tu firma.' : 'Aparecerá en la etiqueta del cofre.';
+    $('#r-enviar').textContent = esCarta() ? 'Echarla al buzón' : 'Dejarlo en el portal';
+    setTimeout(() => $('#r-de').focus(), 50);
+  }
 }
 function muestraError(sel, m) { const e = $(sel); e.textContent = m; e.hidden = false; }
 function siguiente() {
   if (faseActual === 1) {
     $('#e-fase1').hidden = true;
-    if (borrador.tipo === 'texto' && !$('#r-texto').value.trim()) return muestraError('#e-fase1', 'Escribe algo antes de envolverlo.');
+    if (esCarta() && !$('#r-texto').value.trim()) return muestraError('#e-fase1', 'Escribe la carta antes de echarla al buzón.');
+    if (esCarta() && pluma.tinta() < 90) return muestraError('#e-fase1', pluma.tinta() ? 'Esa firma es muy cortita. Fírmala como lo harías en un papel.' : 'Falta tu firma. Dibújala en el recuadro: escrita no vale.');
     if (borrador.tipo === 'dibujo' && pizarra.vacio()) return muestraError('#e-fase1', 'El lienzo está en blanco.');
     if (borrador.tipo === 'foto' && !borrador.imagen) return muestraError('#e-fase1', 'Elige una foto primero.');
   }
   fase(faseActual + 1);
 }
-function empiezaRegalo() {
+function empiezaRegalo(tipo) {
+  if (tipo) eligeTipo(tipo);
   fase(1);
   $('#r-de').value = ls.get('portalito-mi-nombre', '');
   $('#e-fase3').hidden = true;
@@ -451,13 +618,17 @@ async function enviaRegalo() {
   if (!de) return muestraError('#e-fase3', 'Pon tu nombre (o un mote) para la etiqueta.');
   let imagen = null, texto = '';
   try {
-    if (borrador.tipo === 'texto') texto = $('#r-texto').value.trim();
-    else {
+    if (esCarta()) {
+      texto = $('#r-texto').value.trim();
+      imagen = pluma.exporta();
+      if (!imagen) throw new Error('Falta tu firma (vuelve al paso 1).');
+    } else {
       texto = $('#r-nota').value.trim();
       imagen = borrador.tipo === 'dibujo' ? pizarra.exporta() : borrador.imagen;
     }
   } catch (x) { return muestraError('#e-fase3', x.message); }
-  b.disabled = true; b.textContent = 'Envolviendo…';
+  const carta = esCarta();
+  b.disabled = true; b.textContent = carta ? 'Cerrando el sobre…' : 'Envolviendo…';
   try {
     const g = { de, tipo: borrador.tipo, texto, imagen, forma: borrador.forma, color: borrador.color, lazo: borrador.lazo, estampado: borrador.estampado };
     const r = await api.dejarRegalo(p.codigo, g);
@@ -469,15 +640,17 @@ async function enviaRegalo() {
     escena.soltarRegalo(nuevo, p.regalos.length - 1);
     actualizaPortal();
     $('#r-texto').value = ''; $('#r-cont').textContent = '0'; $('#r-nota').value = '';
-    pizarra.borrar();
+    pizarra.borrar(); pluma.borrar();
     borrador.imagen = null; $('#r-foto-ver').hidden = true; $('#r-foto').value = '';
     $('#r-foto-txt').textContent = 'Elige una foto o una imagen';
-    setTimeout(() => aviso(`Tu regalo ya está junto al pesebre. ${esc(p.nombre)} lo abrirá el ${esc(fechaLarga(Date.parse(p.abre)))}.`, { magia: true }), 900);
+    setTimeout(() => aviso(carta
+      ? `Tu carta ya está en el buzón real. ${esc(p.nombre)} la leerá el ${esc(fechaLarga(Date.parse(p.abre)))}.`
+      : `Tu cofre ya está junto al pesebre. ${esc(p.nombre)} lo abrirá el ${esc(fechaLarga(Date.parse(p.abre)))}.`, { magia: true }), carta ? 1500 : 900);
     if (!p.dueno && !misPortales().some(m => !!m.demo === DEMO)) {
       setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}">Abre tu propio portal</a>`, { ms: 9000 }), 5600);
     }
   } catch (x) { muestraError('#e-fase3', x.message); }
-  b.disabled = false; b.textContent = 'Dejarlo en el portal';
+  b.disabled = false; b.textContent = carta ? 'Echarla al buzón' : 'Dejarlo en el portal';
 }
 
 // el cofre tal como quedará, mientras se elige
@@ -503,9 +676,67 @@ function vistaPrevia(canvas) {
     requestAnimationFrame(frame);
   }
   return {
-    pon(b) { img = dibujoCofre(b); },
+    pon(b) { img = dibujoPrevia(b); },
     sigue() { if (!vivo) { vivo = true; frame(); } },
     para() { vivo = false; }
+  };
+}
+
+// ---------- (solo prueba) un portal de ejemplo con cofres y cartas ----------
+async function preparaEjemplo() {
+  if (misPortales().some(m => m.demo)) return;
+  const lienzoDe = (w, h, pinta) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); return c; };
+  const firmaDe = semilla => lienzoDe(420, 110, (x, w, h) => {
+    x.strokeStyle = '#1f2440'; x.lineWidth = 3.2; x.lineCap = 'round'; x.beginPath();
+    for (let i = 0; i <= 80; i++) { const t = i / 80; x.lineTo(20 + t * 360, 62 - Math.sin(t * (9 + semilla)) * 24 * Math.sin(t * Math.PI) - t * 12); }
+    x.stroke(); x.beginPath(); x.moveTo(60, 88); x.lineTo(330, 80); x.stroke();
+  }).toDataURL('image/png');
+  const dibujo = fondo => lienzoDe(520, 520, (x, w) => {
+    x.fillStyle = fondo; x.fillRect(0, 0, w, w);
+    x.fillStyle = '#d2ac5a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 50 : 120, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(260 + Math.cos(a) * r, 230 + Math.sin(a) * r); } x.fill();
+    x.fillStyle = '#6f8a6a'; x.fillRect(0, 420, w, 100); x.fillStyle = '#2f2d38'; x.font = '44px Georgia'; x.textAlign = 'center'; x.fillText('¡Felices Reyes!', 260, 480);
+  }).toDataURL('image/jpeg', 0.8);
+  const p = await api.crearPortal('Lucía');
+  guardaMio(p);
+  const cofres = [['Mamá', 'cubo', '#a2693f', '#e0b352', 'liso'], ['Tío Juan', 'pelota', '#9e3f4e', '#e0b352', 'rayas'], ['Marta', 'achatado', '#58629b', '#cfd3d8', 'estrellas'],
+    ['Leo', 'disco', '#6f8a6a', '#e0b352', 'liso'], ['Sara', 'alargado', '#d8b0a4', '#c27a4a', 'lunares'], ['Abuelo', 'cono', '#e9dfcc', '#9e4b45', 'liso']];
+  await Promise.all([
+    ...cofres.map(([de, forma, color, lazo, estampado], i) => api.dejarRegalo(p.codigo, { de, tipo: 'dibujo', texto: i % 2 ? '' : 'Para que lo cuelgues en la nevera', imagen: dibujo(['#fffaf0', '#f2dcd6', '#dde5ee'][i % 3]), forma, color, lazo, estampado })),
+    api.dejarRegalo(p.codigo, { de: 'Abuela Rosa', tipo: 'carta', texto: 'Querida Lucía: este año has sido muy buena. Que los Reyes te traigan todo lo que has pedido y mucha salud. Un beso enorme.', imagen: firmaDe(1), forma: 'buzon', color: SOBRES[1], lazo: LACRES[0], estampado: 'liso' }),
+    api.dejarRegalo(p.codigo, { de: 'Pablo', tipo: 'carta', texto: '¡Feliz día de Reyes! Gracias por ser la mejor amiga del mundo.', imagen: firmaDe(4), forma: 'buzon', color: SOBRES[3], lazo: LACRES[2], estampado: 'estrellas' })
+  ]);
+}
+
+// ---------- (solo prueba) viajar en el tiempo ----------
+function preparaSimulador() {
+  const y = new Date(ahora()).getFullYear(), m = new Date(ahora()).getMonth();
+  const anio = m === 0 ? y : y + 1;                   // los Reyes que vienen
+  const dias = [['Hoy', null], ['2 ene', `${anio}-01-02T12:00:00`], ['3 ene · Melchor', `${anio}-01-03T12:00:00`], ['4 ene · Gaspar', `${anio}-01-04T12:00:00`],
+    ['5 ene · Baltasar', `${anio}-01-05T12:00:00`], ['5 ene, 23:59', `${anio}-01-05T23:59:30`], ['6 ene · Reyes', `${anio}-01-06T10:00:00`]];
+  const caja = document.createElement('div');
+  caja.className = 'simulador';
+  const horas = [['Amanecer', 8.5], ['Mediodía', 13], ['Atardecer', 18.35], ['Noche', 23]];
+  caja.innerHTML = `<button class="sim-abre" aria-expanded="false">Prueba · viajar en el tiempo</button>
+    <div class="sim-dias" hidden>${dias.map(([n, f], i) => `<button data-i="${i}">${n}</button>`).join('')}
+    <span class="sim-sep"></span>${horas.map(([n, hh], i) => `<button data-h="${hh}">${n}</button>`).join('')}</div>`;
+  document.body.appendChild(caja);
+  caja.querySelector('.sim-abre').onclick = e => { const d = caja.querySelector('.sim-dias'); d.hidden = !d.hidden; e.target.setAttribute('aria-expanded', !d.hidden); };
+  caja.querySelector('.sim-dias').onclick = e => {
+    const bh = e.target.closest('[data-h]');
+    if (bh) {   // misma fecha (en Madrid), otra hora
+      const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(ahora()));
+      const hh = +bh.dataset.h, t = Date.parse(`${d}T${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.round(hh % 1 * 60)).padStart(2, '0')}:00+01:00`);
+      simulaDia(t); est.contenidos = null;
+      if (est.portal) tictac(); else pintaCielo();
+      return;
+    }
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const f = dias[+b.dataset.i][1];
+    simulaDia(f ? Date.parse(f) : Date.now());
+    $$('.sim-dias button').forEach(x => x.classList.toggle('activo', x === b));
+    est.contenidos = null;
+    if (est.portal) tictac(); else { portada(); pintaCielo(); }
+    aviso(f ? `Ahora es ${new Date(Date.parse(f)).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}` : 'De vuelta a hoy', { ms: 2200 });
   };
 }
 

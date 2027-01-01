@@ -6,8 +6,8 @@ import { cartaPapel, cambiaDibujo } from './papel3d.js';
 
 // las claves coinciden con las que guarda la base de datos
 export const FORMAS = {
-  cubo: { nombre: 'Cofre' }, alargado: { nombre: 'Baúl' }, achatado: { nombre: 'Joyero' },
-  pelota: { nombre: 'Sombrerera' }, disco: { nombre: 'Corazón' }, cono: { nombre: 'Arqueta' }
+  cubo: { nombre: 'Cofre' }, alargado: { nombre: 'Baúl' }, achatado: { nombre: 'Cofrecito' },
+  pelota: { nombre: 'Tesoro' }, disco: { nombre: 'Arcón' }, cono: { nombre: 'Arqueta' }
 };
 export const COLORES = ['#a2693f', '#c99560', '#9e3f4e', '#c86f5a', '#d8b0a4', '#e9dfcc', '#d3a04a', '#6f8a6a', '#58629b', '#7d6b88', '#3f4656'];
 export const LAZOS = ['#e0b352', '#cfd3d8', '#c27a4a', '#f4eee3', '#9e4b45', '#2f3545'];
@@ -154,6 +154,7 @@ const FORMA = {
     cuerpo: c => {
       const { h } = c;
       h.pieza(rr(44, 126, 168, 96, 7), c.color, { relleno: c.est });
+      tablas(h, rr(44, 126, 168, 96, 7), [158, 190], c.oscuro);
       for (const x of [74, 168]) h.pieza(rr(x, 128, 14, 93, 2), c.herraje, { alto: 0.5 });
       for (const [a, s] of [[44, 1], [212, -1]]) h.pieza(poli([[a, 222], [a, 200], [a + 22 * s, 222]]), c.herraje, { alto: 0.5 });
       for (const x of [81, 175]) for (const y of [146, 204]) h.pieza(elipse(x, y, 2.6, 2.6), c.hLuz, { alto: 0.3, filo: 0 });
@@ -202,70 +203,100 @@ const FORMA = {
     }
   },
   achatado: {
-    caja: [36, 104, 220, 232], yb: 164,
-    pies: c => { for (const x of [62, 194]) c.h.pieza(elipse(x, 221, 10, 9), c.herraje, { alto: 0.5 }); },
+    // cofrecito: pequeño, con la tapa muy abombada, patitas de bola y una joya
+    caja: [50, 60, 206, 232], yb: 146,
+    pies: c => { for (const x of [78, 178]) c.h.pieza(elipse(x, 220, 11, 10), c.herraje, { alto: 0.5 }); },
     cuerpo: c => {
-      const { h } = c;
-      h.pieza(rr(50, 160, 156, 58, 8), c.color, { relleno: c.est });
-      h.pieza(rr(58, 184, 140, 26, 5), c.oscuro, { alto: 0.35, relleno: c.est });
-      h.pieza(elipse(128, 197, 5.5, 5.5), c.herraje, { alto: 0.6 });
-    },
-    boca: c => { c.h.pieza(rr(54, 154, 148, 14, 6), c.dentro, { alto: 0, sil: false }); resplandor(c.h, 128, 160, 70); },
-    tapa: (c, dentro) => {
-      const { h } = c, p = rr(42, 132, 172, 34, 12);
-      h.pieza(p, dentro ? c.dentro : c.claro, { relleno: dentro ? null : c.est });
-      if (dentro) return;
-      h.pieza(rr(40, 158, 176, 9, 4), c.herraje, { alto: 0.6 });
-      h.pieza(elipse(128, 130, 16, 8), c.herraje, { alto: 0.7 });
-      h.pieza(poli([[128, 110], [139, 124], [128, 134], [117, 124]]), '#c65468', { alto: 0.8 });
-      h.pieza(poli([[128, 113], [134, 122], [128, 122]]), '#e98a9b', { alto: 0, filo: 0, sil: false });
-    }
-  },
-  pelota: {
-    caja: [36, 66, 220, 232], yb: 124,
-    cuerpo: c => {
-      const { h } = c, p = new Path2D();
-      p.moveTo(58, 122); p.lineTo(58, 198); p.ellipse(128, 198, 70, 20, 0, Math.PI, 0, true); p.lineTo(198, 122); p.closePath();
+      const { h } = c, p = rr(62, 142, 132, 74, 8);
       h.pieza(p, c.color, { relleno: c.est });
-      const b = new Path2D(); b.moveTo(58, 160); b.lineTo(58, 172); b.ellipse(128, 172, 70, 20, 0, Math.PI, 0, true); b.lineTo(198, 160); b.ellipse(128, 160, 70, 20, 0, 0, Math.PI, false); b.closePath();
-      h.pieza(b, c.herraje, { alto: 0.5 });
-      h.pieza(elipse(128, 184, 9, 9), c.herraje, { alto: 0.7 });
-      h.pieza(estrella(128, 184, 5.5, 5, 0.5), c.hLuz, { alto: 0.2, filo: 0, sil: false });
+      tablas(h, p, [166, 190], c.oscuro);
+      h.pieza(rr(120, 144, 16, 71, 2), c.herraje, { alto: 0.5 });
+      for (const [a, s] of [[62, 1], [194, -1]]) { h.pieza(poli([[a, 216], [a, 196], [a + 20 * s, 216]]), c.herraje, { alto: 0.5 }); h.pieza(poli([[a, 142], [a, 160], [a + 18 * s, 142]]), c.herraje, { alto: 0.5 }); }
     },
-    boca: c => { c.h.pieza(elipse(128, 124, 66, 16), c.dentro, { alto: 0, sil: false }); resplandor(c.h, 128, 124, 70); },
+    boca: c => { c.h.pieza(rr(66, 138, 124, 14, 6), c.dentro, { alto: 0, sil: false }); resplandor(c.h, 128, 144, 64); },
     tapa: (c, dentro) => {
       const { h } = c, p = new Path2D();
-      p.moveTo(50, 108); p.lineTo(50, 128); p.ellipse(128, 128, 78, 20, 0, Math.PI, 0, true); p.lineTo(206, 108); p.ellipse(128, 108, 78, 20, 0, 0, Math.PI, true); p.closePath();
+      p.moveTo(58, 150); p.lineTo(58, 126); p.bezierCurveTo(58, 66, 198, 66, 198, 126); p.lineTo(198, 150); p.closePath();
       h.pieza(p, dentro ? c.dentro : c.claro, { relleno: dentro ? null : c.est });
       if (dentro) return;
-      h.pieza(elipse(128, 108, 78, 20), mezcla(c.claro, '#ffffff', 0.1), { alto: 0.3, relleno: c.est });
-      h.pieza(rr(122, 80, 12, 22, 4), c.herraje, { alto: 0.5 });
-      h.pieza(elipse(128, 80, 11, 9), c.herraje, { alto: 0.7 });
-    }
-  },
-  disco: {
-    caja: [34, 56, 222, 232], yb: 124,
-    pies: c => c.h.pieza(rr(104, 214, 48, 16, 5), c.hOsc, { alto: 0.5 }),
-    cuerpo: (c, abierto) => {
-      const { h } = c;
-      h.pieza(abierto ? corazonAbajo(128, 74, 184, 150) : corazon(128, 74, 184, 150), c.color, { relleno: c.est });
-      h.recorta(corazon(128, 74, 184, 150));
-      h.pieza(rr(20, 158, 220, 9, 2), c.herraje, { alto: 0.4 });
-      h.suelta();
-    },
-    boca: c => { c.h.pieza(rr(52, 116, 152, 14, 6), c.dentro, { alto: 0, sil: false }); resplandor(c.h, 128, 122, 80); },
-    tapa: (c, dentro) => {
-      const { h } = c;
-      h.pieza(corazonArriba(128, 70, 192, 154, 128), dentro ? c.dentro : c.claro, { relleno: dentro ? null : c.est });
-      if (dentro) return;
-      h.recorta(corazon(128, 70, 192, 154));
-      h.pieza(rr(20, 118, 220, 12, 3), c.herraje, { alto: 0.7 });
-      h.suelta();
+      h.recorta(p); h.pieza(rr(120, 60, 16, 90, 2), c.herraje, { alto: 0.5 }); h.suelta();
+      h.pieza(rr(54, 138, 148, 13, 5), c.herraje, { alto: 0.7 });
+      h.pieza(elipse(128, 100, 15, 15), c.herraje, { alto: 0.7 });
+      h.pieza(poli([[128, 88], [139, 100], [128, 112], [117, 100]]), '#c65468', { alto: 0.6 });
+      h.pieza(poli([[128, 91], [134, 99], [128, 99]]), '#ee9aab', { alto: 0, filo: 0, sil: false });
     },
     cierre: (c, abierto) => {
       if (abierto) return;
-      c.h.pieza(corazon(128, 116, 30, 28), c.herraje, { alto: 0.9 });
-      c.h.pieza(elipse(128, 128, 3.5, 3.5), TINTA, { alto: 0, filo: 0, sil: false });
+      c.h.pieza(elipse(128, 154, 11, 11), c.herraje, { alto: 0.9 });
+      c.h.pieza(elipse(128, 152, 3, 3), TINTA, { alto: 0, filo: 0, sil: false });
+      c.h.pieza(poli([[126.2, 153], [129.8, 153], [130.5, 160], [125.5, 160]]), TINTA, { alto: 0, filo: 0, sil: false });
+    }
+  },
+  pelota: {
+    // cofre del tesoro: tablas de madera, tapa de barril con flejes, clavos y un candado
+    caja: [28, 36, 228, 232], yb: 128,
+    pies: c => c.h.pieza(rr(38, 214, 180, 14, 4), c.oscuro, { alto: 0.5 }),
+    cuerpo: c => {
+      const { h } = c, p = rr(42, 124, 172, 94, 5);
+      h.pieza(p, c.color, { relleno: c.est });
+      tablas(h, p, [147, 171, 195], c.oscuro);
+      for (const x of [58, 184]) {
+        h.pieza(rr(x, 126, 14, 91, 2), c.herraje, { alto: 0.5 });
+        for (const y of [140, 170, 200]) h.pieza(elipse(x + 7, y, 2.6, 2.6), c.hLuz, { alto: 0.3, filo: 0 });
+      }
+      h.pieza(rr(38, 206, 180, 12, 3), c.herraje, { alto: 0.5 });
+    },
+    boca: c => { c.h.pieza(rr(46, 120, 164, 16, 6), c.dentro, { alto: 0, sil: false }); monedas(c.h, 128, 124); resplandor(c.h, 128, 124, 84); },
+    tapa: (c, dentro) => {
+      const { h } = c, p = new Path2D();
+      p.moveTo(38, 132); p.lineTo(38, 112); p.ellipse(128, 112, 90, 66, 0, Math.PI, 0); p.lineTo(218, 132); p.closePath();
+      h.pieza(p, dentro ? c.dentro : c.claro, { relleno: dentro ? null : c.est });
+      if (dentro) return;
+      h.recorta(p);
+      for (const x of [84, 106, 150, 172]) h.linea([[x, 40], [x, 132]], 2, c.oscuro, 0);
+      for (const x of [58, 184]) h.pieza(rr(x, 40, 14, 92, 2), c.herraje, { alto: 0.5 });
+      h.suelta();
+      h.pieza(rr(34, 120, 188, 14, 4), c.herraje, { alto: 0.7 });
+      // un brillo dorado que asoma por la rendija
+      h.pieza(elipse(150, 135, 7, 3), '#f3cf6a', { alto: 0.2, sil: false });
+    },
+    cierre: (c, abierto) => {
+      if (abierto) return;
+      const a = new Path2D(); a.arc(128, 134, 10, Math.PI, 0);
+      c.h.x.save(); c.h.x.lineWidth = 4.5; c.h.x.strokeStyle = c.hOsc; c.h.x.stroke(a); c.h.x.restore();
+      c.h.pieza(rr(114, 132, 28, 26, 6), c.herraje, { alto: 0.9 });
+      c.h.pieza(elipse(128, 142, 3.6, 3.6), TINTA, { alto: 0, filo: 0, sil: false });
+      c.h.pieza(poli([[126, 143], [130, 143], [131, 151], [125, 151]]), TINTA, { alto: 0, filo: 0, sil: false });
+    }
+  },
+  disco: {
+    // arcón: grande, con tapa plana de moldura, dos cuarterones tallados y patas de garra
+    caja: [20, 66, 236, 232], yb: 112,
+    pies: c => { for (const x of [34, 188]) { c.h.pieza(rr(x, 208, 34, 22, 9), c.hOsc, { alto: 0.5 }); for (const d of [9, 17, 25]) c.h.linea([[x + d, 222], [x + d, 229]], 1.6, mezcla(c.hOsc, '#000000', 0.3), 0); } },
+    cuerpo: c => {
+      const { h } = c;
+      h.pieza(rr(32, 106, 192, 108, 6), c.color, { relleno: c.est });
+      for (const x of [46, 138]) {
+        h.pieza(rr(x, 124, 72, 70, 10), c.oscuro, { alto: 0.35 });
+        h.pieza(rr(x + 7, 131, 58, 56, 8), c.color, { alto: 0.5, relleno: c.est });
+        h.pieza(estrella(x + 36, 159, 9), c.herraje, { alto: 0.4 });
+      }
+      h.pieza(rr(28, 200, 200, 14, 4), c.oscuro, { alto: 0.5 });
+      for (const [a, s] of [[32, 1], [224, -1]]) h.pieza(poli([[a, 106], [a, 124], [a + 18 * s, 106]]), c.herraje, { alto: 0.5 });
+    },
+    boca: c => { c.h.pieza(rr(36, 100, 184, 16, 6), c.dentro, { alto: 0, sil: false }); resplandor(c.h, 128, 108, 96); },
+    tapa: (c, dentro) => {
+      const { h } = c;
+      h.pieza(rr(24, 84, 208, 30, 8), dentro ? c.dentro : c.claro, { relleno: dentro ? null : c.est });
+      if (dentro) return;
+      h.pieza(rr(34, 74, 188, 14, 7), mezcla(c.claro, '#ffffff', 0.12), { alto: 0.5, relleno: c.est });
+      h.pieza(rr(24, 106, 208, 7, 3), c.herraje, { alto: 0.5 });
+    },
+    cierre: (c, abierto) => {
+      if (abierto) return;
+      c.h.pieza(rr(117, 118, 22, 50, 10), c.herraje, { alto: 0.9 });
+      c.h.pieza(elipse(128, 138, 3.8, 3.8), TINTA, { alto: 0, filo: 0, sil: false });
+      c.h.pieza(poli([[125.8, 139], [130.2, 139], [131, 149], [125, 149]]), TINTA, { alto: 0, filo: 0, sil: false });
     }
   },
   cono: {
@@ -294,30 +325,20 @@ const FORMA = {
     }
   }
 };
-FORMA.cubo.boca.ancho = 160; FORMA.alargado.boca.ancho = 208; FORMA.achatado.boca.ancho = 148;
-FORMA.pelota.boca.ancho = 130; FORMA.disco.boca.ancho = 150; FORMA.cono.boca.ancho = 150;
-function corazon(cx, top, w, h) {
-  const p = new Path2D();
-  p.moveTo(cx, top + h * 0.28);
-  p.bezierCurveTo(cx, top - h * 0.02, cx - w * 0.5, top - h * 0.02, cx - w * 0.5, top + h * 0.3);
-  p.bezierCurveTo(cx - w * 0.5, top + h * 0.58, cx - w * 0.12, top + h * 0.78, cx, top + h);
-  p.bezierCurveTo(cx + w * 0.12, top + h * 0.78, cx + w * 0.5, top + h * 0.58, cx + w * 0.5, top + h * 0.3);
-  p.bezierCurveTo(cx + w * 0.5, top - h * 0.02, cx, top - h * 0.02, cx, top + h * 0.28);
-  p.closePath(); return p;
+FORMA.cubo.boca.ancho = 160; FORMA.alargado.boca.ancho = 208; FORMA.achatado.boca.ancho = 124;
+FORMA.pelota.boca.ancho = 164; FORMA.disco.boca.ancho = 184; FORMA.cono.boca.ancho = 150;
+/** juntas de tablas de madera dentro de una pieza */
+function tablas(h, p, ys, color) {
+  h.recorta(p);
+  for (const y of ys) h.linea([[0, y], [256, y + 1.5]], 1.8, mezcla(color, '#000000', 0.08), 0);
+  h.suelta();
 }
-function corazonAbajo(cx, top, w, h) {
-  const p = new Path2D(), y = top + h * 0.3;
-  p.moveTo(cx - w * 0.5, y);
-  p.bezierCurveTo(cx - w * 0.5, top + h * 0.58, cx - w * 0.12, top + h * 0.78, cx, top + h);
-  p.bezierCurveTo(cx + w * 0.12, top + h * 0.78, cx + w * 0.5, top + h * 0.58, cx + w * 0.5, y);
-  p.closePath(); return p;
-}
-function corazonArriba(cx, top, w, h, corte) {
-  const p = new Path2D();
-  p.moveTo(cx - w * 0.5, corte); p.lineTo(cx - w * 0.5, top + h * 0.3);
-  p.bezierCurveTo(cx - w * 0.5, top - h * 0.02, cx, top - h * 0.02, cx, top + h * 0.28);
-  p.bezierCurveTo(cx, top - h * 0.02, cx + w * 0.5, top - h * 0.02, cx + w * 0.5, top + h * 0.3);
-  p.lineTo(cx + w * 0.5, corte); p.closePath(); return p;
+/** montoncito de monedas que asoma del tesoro abierto */
+function monedas(h, x, y) {
+  for (const [dx, dy, r] of [[-44, 2, 9], [-24, -4, 10], [0, -8, 11], [24, -4, 10], [44, 2, 9], [-12, 2, 9], [14, 2, 9]]) {
+    h.pieza(elipse(x + dx, y + dy, r, r * 0.9), '#e6b84c', { alto: 0.4, sil: false });
+    h.pieza(elipse(x + dx, y + dy, r * 0.6, r * 0.54), '#f6d98a', { alto: 0.1, filo: 0.4, sil: false });
+  }
 }
 function resplandor(h, x, y, r) {
   const g = h.x.createRadialGradient(x, y, 0, x, y, r);
@@ -336,7 +357,7 @@ function textura(clave, pinta) {
   }
   return cache.get(clave);
 }
-const ALTOS = { cubo: 0.94, alargado: 0.72, achatado: 0.7, pelota: 0.88, disco: 0.92, cono: 1.02 };
+const ALTOS = { cubo: 0.94, alargado: 0.72, achatado: 0.8, pelota: 0.94, disco: 0.98, cono: 1.02 };
 function montar(map, alto, extra = {}) {
   const ancho = alto * map.userData.w / map.userData.h;
   const c = cartaPapel(map, ancho, alto);
@@ -458,3 +479,77 @@ export function regaloMirra() {
 
 /** imagen (canvas) de un cofre, para mostrarlo en un formulario */
 export function dibujoCofre(b, abierto = false) { return dibujaCofre(FORMA[b.forma] ? b.forma : 'cubo', b.color, b.lazo, b.estampado, abierto); }
+
+// ---------- el buzón real y los sobres de las cartas ----------
+export const SOBRES = ['#f4eee3', '#efe1c4', '#f2dcd6', '#dde5ee', '#e3e9d8', '#f0e3b8'];
+export const LACRES = ['#b3413f', '#8e3b4d', '#58629b', '#c99a3a', '#3f6b4f', '#2f3545'];
+function lacre(h, x, y, r, color) {
+  const pts = [];
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, q = r * (1 + 0.09 * Math.sin(i * 2.7) + 0.05 * Math.cos(i * 5.1)); pts.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); }
+  h.pieza(poli(pts), color, { alto: 0.9 });
+  h.pieza(elipse(x, y, r * 0.66, r * 0.66), mezcla(color, '#000000', 0.12), { alto: 0, filo: 0.6, sil: false });
+  h.pieza(estrella(x, y, r * 0.45), mezcla(color, '#ffffff', 0.3), { alto: 0.15, filo: 0.3, sil: false });
+}
+function dibujaSobre(color, colorLacre, tipoEstampado) {
+  const h = new Hoja([30, 66, 226, 196]), est = estampado(tipoEstampado, color);
+  const cuerpo = rr(34, 70, 188, 122, 6);
+  h.pieza(cuerpo, color, { relleno: est });
+  h.recorta(cuerpo);
+  h.pieza(poli([[30, 196], [128, 126], [226, 196]]), mezcla(color, '#5a4030', 0.07), { alto: 0.5, relleno: est });
+  h.pieza(poli([[30, 66], [128, 142], [226, 66]]), mezcla(color, '#ffffff', 0.12), { alto: 0.8, relleno: est });
+  h.suelta();
+  // sello de correos con una corona
+  h.pieza(rr(184, 80, 28, 32, 2), '#fbf8f1', { alto: 0.5 });
+  h.pieza(rr(188, 84, 20, 24, 1), mezcla(colorLacre, '#ffffff', 0.35), { alto: 0.1, filo: 0.3, sil: false });
+  h.pieza(poli([[191, 102], [191, 92], [194.5, 96], [198, 89], [201.5, 96], [205, 92], [205, 102]]), '#e0b352', { alto: 0.15, filo: 0.3, sil: false });
+  lacre(h, 128, 140, 16, colorLacre);
+  return h.termina(6);
+}
+function dibujaBuzon(conCartas) {
+  const h = new Hoja([48, 18, 208, 300]);
+  const ROJO = '#a8323f', ROJO_O = '#7f2531', ROJO_C = '#bf4854';
+  h.pieza(rr(117, 214, 22, 76, 4), '#6f4a2e', { alto: 0.5 });
+  h.pieza(rr(94, 282, 68, 16, 6), '#5a3b24', { alto: 0.6 });
+  h.pieza(rr(66, 98, 124, 122, 10), ROJO);
+  const techo = new Path2D(); techo.moveTo(58, 106); techo.bezierCurveTo(58, 56, 198, 56, 198, 106); techo.closePath();
+  h.pieza(techo, ROJO_C, { alto: 0.8 });
+  h.recorta(techo); for (const x of [92, 128, 164]) h.linea([[x, 50], [x, 106]], 2, ROJO_O, 0); h.suelta();
+  oroPieza(h, rr(54, 100, 148, 12, 5), { alto: 0.7 });
+  // corona
+  oroPieza(h, poli([[104, 60], [100, 34], [114, 46], [128, 26], [142, 46], [156, 34], [152, 60]]), { alto: 0.9 });
+  for (const [x, y] of [[100, 32], [128, 24], [156, 32]]) oroPieza(h, elipse(x, y, 5, 5), { alto: 0.7 });
+  h.pieza(poli([[128, 40], [134, 48], [128, 56], [122, 48]]), '#c64a5e', { alto: 0.5 });
+  // ranura (con cartas asomando si ya hay)
+  oroPieza(h, rr(82, 118, 92, 26, 9), { alto: 0.7 });
+  h.pieza(rr(90, 125, 76, 11, 5), '#2a1a14', { alto: 0, sil: false });
+  if (conCartas) {
+    h.pieza(poli([[100, 131], [102, 108], [130, 104], [131, 131]]), '#f7f0e0', { alto: 0.6, sil: false });
+    h.pieza(poli([[124, 131], [128, 110], [154, 113], [152, 131]]), '#f0dcd6', { alto: 0.6, sil: false });
+    h.pieza(elipse(140, 122, 4, 4), '#b3413f', { alto: 0.3, sil: false });
+    oroPieza(h, rr(86, 131, 84, 9, 4), { alto: 0.5 });
+  }
+  // placa
+  h.pieza(rr(78, 154, 100, 50, 7), '#f7efdc', { alto: 0.7 });
+  const x = h.x; x.save(); x.fillStyle = ROJO_O; x.textAlign = 'center';
+  x.font = '700 17px Georgia, "Times New Roman", serif'; x.fillText('CARTAS', 128, 177);
+  x.font = 'italic 13px Georgia, "Times New Roman", serif'; x.fillText('a los Reyes Magos', 128, 195); x.restore();
+  for (const [a, b] of [[74, 120], [182, 120]]) h.pieza(estrella(a, b, 7), '#f1cd6a', { alto: 0.5, sil: false });
+  oroPieza(h, rr(60, 212, 136, 12, 4), { alto: 0.6 });
+  return h.termina();
+}
+/** el buzón real de la escena. userData.cartas(n) pone o quita las cartas que asoman */
+export function nuevoBuzon(alto = 1.6) {
+  const vacio = textura('buzon-0', () => dibujaBuzon(false));
+  const g = montar(vacio, alto, { buzon: true, gira: 0.4 });
+  g.userData.cartas = n => cambiaDibujo(g.userData._c, n > 0 ? textura('buzon-1', () => dibujaBuzon(true)) : vacio);
+  return g;
+}
+/** un sobre de papel (para verlo volar hasta el buzón) */
+export function nuevoSobre({ color = SOBRES[0], lazo = LACRES[0], estampado = 'liso' } = {}) {
+  const t = textura(['sobre', color, lazo, estampado].join('|'), () => dibujaSobre(color, lazo, estampado));
+  const g = montar(t, 0.42);
+  g.children.slice(1).forEach(o => { o.visible = false; });   // volando no tiene sombra en el suelo
+  return g;
+}
+/** imagen (canvas) de lo que se está preparando: un cofre o, si es una carta, su sobre */
+export function dibujoPrevia(b) { return b.tipo === 'carta' ? dibujaSobre(b.color, b.lazo, b.estampado) : dibujoCofre(b); }

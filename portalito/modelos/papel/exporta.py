@@ -1,7 +1,7 @@
 # Genera todas las piezas de papel del belén en portalito/img/papel/ y sus medidas en js/papel.js
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mano, portal
+import mano, portal, pastor
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SAL = os.path.join(RAIZ, 'img', 'papel') + '/'
 JS = os.path.join(RAIZ, 'js', 'papel.js')
@@ -18,10 +18,13 @@ FIG = {'maria': (mano.maria, 560), 'jose': (mano.jose, 560), 'nino': (mano.nino,
        'melchor': (mano.melchor, 560), 'gaspar': (mano.gaspar, 560), 'baltasar': (mano.baltasar, 560),
        'camello-melchor': (mano.camello_melchor, 560), 'camello-gaspar': (mano.camello_gaspar, 560), 'camello-baltasar': (mano.camello_baltasar, 460),
        'camello-baltasar-pie': (lambda a: mano.camello('baltasar', a), 560),
-       'oveja': (mano.oveja, 420), 'oveja-tumbada': (mano.oveja_tumbada, 330)}
+       'oveja': (mano.oveja, 420), 'oveja-tumbada': (mano.oveja_tumbada, 330), 'pastorcillo': (pastor.pastorcillo, 520)}
 for n, (f, alto) in FIG.items():
     if solo and n not in solo: continue
     t = time.time(); guarda(n, f(alto).imagen(11))
+if solo and 'estrella' in solo and 'portal' not in solo:
+    De, c = portal.estrella(); img = De.imagen(12, recorta=False, pad=16); guarda('estrella', img)
+    med['_estrella'] = [round((c[0] * 760 + 16) / img.width, 4), round((c[1] * 420 + 16) / img.height, 4)]
 if not solo or 'portal' in solo:
     PAD = 14
     guarda('portal-frente', portal.fachada().imagen(8, recorta=False, pad=PAD))

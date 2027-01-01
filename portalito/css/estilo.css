@@ -13,18 +13,42 @@
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #272e58; color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 button, input, textarea { font: inherit; color: inherit; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 svg .relleno { fill: currentColor; stroke: none; }
 
-/* cielo: franjas de papel recortado colgadas desde arriba, nubes y estrellitas (img/papel/cielo.webp) */
-#cielo { position: fixed; inset: 0; background: #f4f1ec url(../img/papel/cielo.webp) center top / cover no-repeat; }
+/* fondo de papel recortado que sigue la hora de Madrid: día, atardecer y noche (y una versión vertical para el móvil).
+   El sol y la luna cruzan el cielo en arco; la app ajusta las opacidades y su sitio */
+#cielo { position: fixed; inset: 0; background: #272e58; overflow: hidden; }
+#cielo .capa { position: absolute; inset: 0; background: center 38% / cover no-repeat; transition: opacity 1.8s ease; }
+#cielo .noche { background-image: url(../img/papel/cielo-noche.webp); }
+#cielo .tarde { background-image: url(../img/papel/cielo-tarde.webp); opacity: 0; }
+#cielo .dia { background-image: url(../img/papel/cielo-dia.webp); opacity: 0; }
+@media (max-aspect-ratio: 4/5) {
+  #cielo .capa { background-position: center 40%; }
+  #cielo .noche { background-image: url(../img/papel/cielo-noche-v.webp); }
+  #cielo .tarde { background-image: url(../img/papel/cielo-tarde-v.webp); }
+  #cielo .dia { background-image: url(../img/papel/cielo-dia-v.webp); }
+}
+#cielo .astro { position: absolute; left: 12%; top: 22%; width: clamp(44px, 4.6vw, 68px); transform: translate(-50%, -50%); background: center / contain no-repeat;
+  opacity: 0; transition: left 1.8s ease, top 1.8s ease, opacity 1.8s ease; }
+#cielo .sol { aspect-ratio: 167 / 183; background-image: url(../img/papel/sol.webp); filter: drop-shadow(0 0 26px rgba(255, 196, 90, .55)); animation: sol 9s ease-in-out infinite; }
+#cielo .luna { aspect-ratio: 142 / 159; background-image: url(../img/papel/luna.webp); filter: drop-shadow(0 0 20px rgba(255, 240, 200, .35)); animation: luna 7s ease-in-out infinite; }
+@keyframes sol { 50% { rotate: 8deg; } }
+@keyframes luna { 50% { rotate: -6deg; } }
+@media (prefers-reduced-motion: reduce) { #cielo .astro { animation: none; } }
+/* arriba es de noche: textos claros */
+.barra .logo, .barra .icono { color: #fbf3e0; }
+.barra .icono:hover { background: rgba(255,255,255,.12); }
+.barra .prueba { color: #f3e6c8; border-color: rgba(251,243,224,.35); background: rgba(255,255,255,.08); }
+.titular h1 { color: #fcf5e4; text-shadow: 0 2px 18px rgba(20, 22, 50, .35); }
+.titular p { color: rgba(250, 240, 220, .84) !important; text-shadow: 0 1px 10px rgba(20, 22, 50, .4); }
 #mundo { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; outline: none; }
 #mundo:active { cursor: grabbing; }
 
-#cargando { position: fixed; inset: 0; display: grid; place-content: center; background: var(--fondo); color: var(--suave); z-index: 50; transition: opacity .9s; font-family: var(--serif); font-style: italic; font-size: 1.15rem; }
+#cargando { position: fixed; inset: 0; display: grid; place-content: center; background: #272e58; color: #f3e6c8; z-index: 50; transition: opacity .9s; font-family: var(--serif); font-style: italic; font-size: 1.15rem; }
 #cargando.fuera { opacity: 0; pointer-events: none; }
 
 /* barra */
@@ -43,7 +67,7 @@ svg .relleno { fill: currentColor; stroke: none; }
 .pantalla > * { pointer-events: none; }
 .pantalla a, .pantalla button { pointer-events: auto; }
 .titular { text-align: center; max-width: 820px; animation: entra 1s ease both; }
-.titular h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; margin: 0 0 10px; }
+.titular h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; margin: 0 0 6px; }
 .titular p { margin: 0 auto; max-width: 520px; color: var(--suave); font-size: clamp(.95rem, 1.6vw, 1.08rem); line-height: 1.5; }
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
 .abajo { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: entra 1.2s ease both; }
@@ -183,3 +207,32 @@ dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 1.85rem; lin
 .centrado { text-align: center; margin-right: 0 !important; }
 .cerrar:focus-visible { outline: 1.5px solid var(--linea); outline-offset: 2px; }
 .dibujo-rey svg { width: 100%; height: auto; display: block; }
+
+/* firma a mano de las cartas */
+.mini-titulo span { text-transform: none; letter-spacing: 0; color: var(--suave); font-weight: 400; margin-left: 6px; }
+.firma-caja { position: relative; }
+.lienzo-firma { width: 100%; aspect-ratio: 56 / 17; display: block; border-radius: 14px; border: 1px dashed #cfc6b8; background: #fffaf0; touch-action: none; cursor: crosshair; }
+.firma-caja::after { content: ''; position: absolute; left: 7%; right: 7%; bottom: 26%; border-bottom: 1px solid #e3dccf; pointer-events: none; }
+.firma-borrar { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.8); display: grid; place-items: center; cursor: pointer; color: var(--suave); }
+img.firma-img { display: block; margin: 4px 0 0 auto; max-width: 62%; max-height: 90px; mix-blend-mode: multiply; }
+.lector-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.lector-nav span { color: var(--suave); font-size: .9rem; }
+/* bocadillos al tocar las figuras */
+#bocadillos { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+.bocadillo { position: absolute; transform: translate(-50%, -100%); background: #fffaf0; color: var(--tinta); font-family: var(--serif); font-size: 1.05rem;
+  padding: 7px 13px; border-radius: 16px; box-shadow: 0 6px 18px rgba(60, 40, 20, .18); white-space: nowrap; animation: bocadillo 1.7s ease-out forwards; }
+.bocadillo::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+@keyframes bocadillo { 0% { opacity: 0; margin-top: 8px; } 14% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -26px; } }
+@media (prefers-reduced-motion: reduce) { .bocadillo { animation-duration: 2.4s; } }
+.carta-papel { background: #fffaf0; border-radius: 14px; padding: 18px 20px 14px; box-shadow: inset 0 0 0 1px #eee3d0; }
+.carta-papel .firma { margin-top: 2px; }
+.lista-cartas { list-style: none; padding: 0; margin: 10px 0 16px; display: grid; gap: 6px; }
+.lista-cartas li { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #fbf6ec; border-radius: 10px; }
+.lista-cartas .enlace-quitar { margin: 0; }
+.enlace-quitar.seguro { color: #a8323f; font-weight: 600; }
+.simulador { position: fixed; left: 12px; bottom: 12px; z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: .85rem; }
+.simulador button { font: inherit; border: 0; border-radius: 999px; padding: 7px 12px; background: rgba(255, 250, 240, .92); color: var(--tinta); box-shadow: 0 3px 10px rgba(40, 30, 20, .18); cursor: pointer; }
+.simulador .sim-abre { background: #2f2b3a; color: #fff6e6; }
+.sim-dias { display: flex; flex-wrap: wrap; gap: 6px; max-width: 330px; }
+.sim-dias button.activo { background: #e0b352; }
+.sim-sep { flex-basis: 100%; height: 0; }
