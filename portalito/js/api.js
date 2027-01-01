@@ -77,7 +77,9 @@ const demo = {
     return {
       codigo: p.codigo, nombre: p.nombre, abre: p.abre, creado: p.creado, ahora: new Date(ahora()).toISOString(),
       dueno: !!clave && normaliza(clave) === normaliza(p.clave),
-      regalos: p.regalos.map(({ id, de, tipo, forma, color, lazo, estampado, creado }) => ({ id, de, tipo, forma, color, lazo, estampado, creado }))
+      // es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo
+      regalos: p.regalos.map(({ id, de, tipo, forma, color, lazo, estampado, creado }) =>
+        ({ id, de: ahora() >= Date.parse(p.abre) ? de : null, tipo, forma, color, lazo, estampado, creado }))
     };
   },
   async dejarRegalo(codigo, g) {
@@ -96,7 +98,7 @@ const demo = {
     const p = lee().portales[codigo];
     if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede abrir sus regalos');
     if (ahora() < Date.parse(p.abre)) throw new Error('Todavía no: los regalos se abren el 6 de enero');
-    return p.regalos.map(({ id, texto, imagen }) => ({ id, texto, imagen }));
+    return p.regalos.map(({ id, de, texto, imagen }) => ({ id, de, texto, imagen }));
   },
   async quitarRegalo(codigo, clave, id) {
     const db = lee(), p = db.portales[codigo];

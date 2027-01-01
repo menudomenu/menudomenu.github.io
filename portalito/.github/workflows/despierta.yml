@@ -1,0 +1,58 @@
+# Mantiene despierta la base de datos de Supabase.
+#
+# Los proyectos gratis de Supabase se ponen en pausa si pasan una semana casi sin uso,
+# y Portalito solo se usa en Navidad. Esta tarea le hace una pregunta pequeñita cada
+# tres días (busca un portal que no existe) y no guarda nada.
+#
+# GitHub apaga las tareas programadas de los repositorios públicos que pasan 60 días
+# sin cambios. Por eso, si el repositorio lleva más de 45 días quieto, apunta la fecha
+# en .github/latido.txt, y así la tarea sigue viva todo el año.
+#
+# Se puede lanzar a mano en la pestaña Actions → «Despertar Supabase» → Run workflow.
+name: Despertar Supabase
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  despierta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preguntar a Supabase
+        run: |
+          url=$(sed -n 's/^ *supabaseUrl: *"\([^"]*\)".*/\1/p' config.js)
+          key=$(sed -n 's/^ *supabaseKey: *"\([^"]*\)".*/\1/p' config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "config.js no tiene Supabase puesto: no hay nada que despertar."
+            exit 0
+          fi
+          auth=()
+          case "$key" in eyJ*) auth=(-H "Authorization: Bearer $key");; esac
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST "${url%/}/rest/v1/rpc/pt_ver_portal" \
+            -H "apikey: $key" "${auth[@]}" -H 'Content-Type: application/json' -d '{"codigo":"despierta"}')
+          echo "Supabase responde: $code"
+          if [ "$code" != 200 ]; then
+            echo "::error::Supabase no responde bien ($code). Mira en supabase.com si el proyecto está en pausa y pulsa «Restore»."
+            exit 1
+          fi
+
+      - name: Que GitHub no apague esta tarea
+        run: |
+          ultimo=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - ultimo )) -gt $(( 45 * 86400 )) ]; then
+            date -u +%F > .github/latido.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898333+github-actions[bot]@users.noreply.github.com'
+            git add .github/latido.txt
+            git commit -m 'Latido: la tarea que despierta Supabase sigue viva'
+            git push
+          else
+            echo "El repositorio se movió hace poco: no hace falta latido."
+          fi

@@ -136,7 +136,8 @@ returns json language sql stable security definer set search_path = public, exte
     'ahora', now(),
     'dueno', (clave is not null and p.clave_hash = pt_huella(clave)),
     'regalos', coalesce((
-      select json_agg(json_build_object('id', r.id, 'de', r.de, 'tipo', r.tipo, 'forma', r.forma,
+      -- es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo (a nadie, tampoco al dueño)
+      select json_agg(json_build_object('id', r.id, 'de', case when now() >= p.abre then r.de end, 'tipo', r.tipo, 'forma', r.forma,
                                         'color', r.color, 'lazo', r.lazo, 'estampado', r.estampado, 'creado', r.creado) order by r.id)
       from pt_regalos r where r.portal_id = p.id), '[]'::json)
   ) end
@@ -193,7 +194,7 @@ begin
   select * into p from pt_portales x where x.codigo = lower(btrim(pt_abrir_regalos.codigo));
   if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el portal puede abrir sus regalos'; end if;
   if now() < p.abre then raise exception 'Todavía no: los regalos se abren el 6 de enero'; end if;
-  return coalesce((select json_agg(json_build_object('id', r.id, 'texto', r.texto, 'imagen', r.imagen) order by r.id)
+  return coalesce((select json_agg(json_build_object('id', r.id, 'de', r.de, 'texto', r.texto, 'imagen', r.imagen) order by r.id)
                    from pt_regalos r where r.portal_id = p.id), '[]'::json);
 end;
 $$;

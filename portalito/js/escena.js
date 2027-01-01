@@ -160,8 +160,10 @@ function portal() {
   const fondo = recortable('portal-fondo', 2.75, { gira: 0.12, sombra: false }); fondo.position.set(0, 0, -1.25); g.add(fondo);
   fondo.userData.carta.children[0].castShadow = false;
   const pon = (n, alto, x, z, o = {}) => { const f = recortable(n, alto, o); f.position.set(x, 0, z); g.add(f); return f; };
-  pon('buey', 1.18, -0.95, -0.72, { mira: -1 });
-  pon('mula', 1.18, 0.98, -0.78, { mira: 1 });
+  // el buey y la mula, del revés: con la cabeza hacia el centro, asomando junto al Niño (si no, María y José se la tapan)
+  const voltea = f => { f.userData.lado = -1; f.userData.carta.scale.x = -1; return f; };
+  voltea(pon('buey', 1.18, -0.95, -0.72, { mira: -1 }));
+  voltea(pon('mula', 1.18, 0.98, -0.78, { mira: 1 }));
   pon('maria', 1.32, -1.2, -0.05);
   pon('jose', 1.78, 1.3, -0.12);
   pon('nino', 0.86, 0.02, 0.12);

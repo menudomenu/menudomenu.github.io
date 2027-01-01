@@ -199,8 +199,9 @@ function preparaFormularios() {
   $('#b-regalar').addEventListener('click', () => {
     const p = est.portal;
     if (p && ahora() >= Date.parse(p.abre)) { location.href = urlCon(); return; }
-    empiezaRegalo();
+    empiezaRegalo('carta');
   });
+  $('#b-cofre').addEventListener('click', () => empiezaRegalo(ultimoCofre));
   $('#b-copiar').addEventListener('click', () => copia($('#c-enlace').value, 'Enlace copiado'));
   $('#b-copiar2').addEventListener('click', () => copia($('#c-acceso').textContent, 'Código copiado. Guárdalo bien.'));
   if (!RUTA_HASH) addEventListener('popstate', () => location.reload());
@@ -218,7 +219,7 @@ function compartir(recien) {
   const p = est.portal;
   if (!p) return;
   const url = enlacePortal(p.codigo);
-  const msg = `He abierto mi portal de Belén. ¿Me dejas un regalo? Una carta, un dibujo o una foto. Se abre el 6 de enero: ${url}`;
+  const msg = `He abierto mi portal de Belén. ¿Me escribes una carta para su buzón real? También puedes dejarme un dibujo o una foto en un cofre. Se abre el 6 de enero: ${url}`;
   $('#c-enlace').value = url;
   $('#c-titulo').textContent = recien ? 'Tu portal está listo' : 'Invita a tu gente';
   $('#c-acceso-caja').hidden = !est.clave;
@@ -259,10 +260,10 @@ function preparaBorrar() {
 function pintaAccesos(reyes = new Set()) {
   const nav = $('#accesos'), p = est.portal;
   if (!nav || !p) return;
-  const cofres = p.regalos.filter(g => g.forma !== 'buzon'), cartas = p.regalos.length - cofres.length;
+  const cofres = p.regalos.filter(g => g.forma !== 'buzon'), cartas = p.regalos.length - cofres.length, mios = misRegalos();
   nav.innerHTML = '<p>Regalos del portal</p>'
     + `<button data-i="buzon">Buzón real: ${cartas === 1 ? '1 carta' : cartas + ' cartas'}</button>`
-    + cofres.map((g, i) => `<button data-i="${i}">Cofre de ${esc(g.de)}</button>`).join('')
+    + cofres.map((g, i) => `<button data-i="${i}">${g.de ? 'Cofre de ' + esc(g.de) : mios.has(String(g.id)) ? 'Tu cofre' : 'Cofre cerrado ' + (i + 1)}</button>`).join('')
     + [...reyes].map(id => `<button data-rey="${esc(id)}">Regalo de ${esc(REYES[id]?.nombre || id)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.rey) return tocaRegalo({ id: b.dataset.rey, rey: true });
@@ -305,7 +306,7 @@ function actualizaPortal(primera = false) {
   if (!p) return;
   const t = ahora(), abreT = Date.parse(p.abre), abierto = t >= abreT, n = p.regalos.length;
   const nc = p.regalos.filter(g => g.tipo === 'carta').length, nr = n - nc;
-  const regalos = [nr ? (nr === 1 ? '1 cofre' : `${nr} cofres`) : '', nc ? (nc === 1 ? '1 carta' : `${nc} cartas`) : ''].filter(Boolean).join(' y ') || 'ningún regalo aún';
+  const regalos = [nc ? (nc === 1 ? '1 carta' : `${nc} cartas`) : '', nr ? (nr === 1 ? '1 cofre' : `${nr} cofres`) : ''].filter(Boolean).join(' y ') || 'ninguna carta aún';
   $('#p-info').textContent = abierto
     ? `${t < abreT + DIA ? 'Ya es Día de Reyes' : `Los Reyes pasaron el ${fechaLarga(abreT)}`} · ${regalos}`
     : `Se abre el ${fechaLarga(abreT)} · ${faltan(abreT, t)} · ${regalos}`;
@@ -330,21 +331,22 @@ function actualizaPortal(primera = false) {
     ls.set('portalito-reyes-' + p.codigo, [...est.reyesVistos]);
   }
 
-  const bReg = $('#b-regalar'), bInv = $('#b-invitar');
+  const bReg = $('#b-regalar'), bInv = $('#b-invitar'), bCof = $('#b-cofre');
   bInv.hidden = !p.dueno || abierto;
+  bCof.hidden = abierto || !!p.dueno;
   if (abierto) {
     bReg.hidden = p.dueno;
     bReg.classList.remove('claro');
     bReg.textContent = 'Abrir mi propio portal';
-    $('#p-pista').textContent = p.dueno ? 'Toca cada cofre para abrirlo, y el buzón para leer tus cartas' : `${p.nombre} ya está abriendo sus regalos`;
+    $('#p-pista').textContent = p.dueno ? 'Toca el buzón para leer tus cartas, y cada cofre para abrirlo' : `${p.nombre} ya está leyendo sus cartas`;
   } else {
     bReg.hidden = false;
-    bReg.textContent = 'Dejar un regalo';
+    bReg.textContent = 'Escribir una carta';
     bReg.classList.toggle('claro', !!p.dueno);
     bInv.classList.toggle('claro', !p.dueno);
     $('#p-pista').textContent = n
-      ? 'Toca un cofre o el buzón para ver de quién es · arrastra para girar'
-      : (p.dueno ? 'Comparte tu enlace para que te dejen regalos' : 'Sé la primera persona en dejar un regalo');
+      ? 'Toca el buzón o un cofre · arrastra para girar'
+      : (p.dueno ? 'Comparte tu enlace para que te escriban cartas' : 'Sé la primera persona en escribir una carta');
   }
 }
 
@@ -394,7 +396,7 @@ function tictac() {
   const p = est.portal;
   if (!p) return;
   const ya = ahora() >= Date.parse(p.abre);
-  if (abiertoAntes === false && ya) aviso('Ya es Día de Reyes. Puedes abrir tus regalos.', { magia: true, ms: 8000 });
+  if (abiertoAntes === false && ya) { aviso('Ya es Día de Reyes. Puedes abrir tus regalos.', { magia: true, ms: 8000 }); refrescaNombres(); }
   abiertoAntes = ya;
   actualizaPortal();
 }
@@ -403,7 +405,8 @@ function tictac() {
 function pasaRegalo(g, e) {
   const gl = $('#globo');
   if (!g || !e) { gl.hidden = true; return; }
-  gl.textContent = g.buzon ? `Buzón real · ${g.n === 1 ? '1 carta' : g.n + ' cartas'}` : g.rey ? `De: ${REYES[g.id].nombre}` : `De: ${g.de}`;
+  gl.textContent = g.buzon ? `Buzón real · ${g.n === 1 ? '1 carta' : g.n + ' cartas'}` : g.rey ? `De: ${REYES[g.id].nombre}`
+    : g.de ? `De: ${g.de}` : misRegalos().has(String(g.id)) ? 'Tu cofre' : 'Cofre cerrado';
   gl.style.left = e.clientX + 'px';
   gl.style.top = (e.clientY - 14) + 'px';
   gl.hidden = false;
@@ -425,8 +428,8 @@ async function tocaRegalo(g) {
         <p class="sub">Nadie lo vio llegar. Apareció de noche junto al pesebre, al lado de unas huellas de camello.</p>${cuenta}`;
     } else {
       const mio = misRegalos().has(String(g.id));
-      v.innerHTML = `<span class="etiqueta">${esc(FORMAS[g.forma]?.nombre || 'Regalo')}</span><h2>Un regalo de ${esc(g.de)}</h2>
-        <p class="sub">${mio ? 'Este lo dejaste tú.' : 'Está muy bien envuelto. No se puede ver lo que hay dentro, todavía.'}</p>${cuenta}
+      v.innerHTML = `<span class="etiqueta">${esc(FORMAS[g.forma]?.nombre || 'Regalo')}</span><h2>${mio ? 'Tu regalo' : 'Un regalo sorpresa'}</h2>
+        <p class="sub">${mio ? 'Este lo dejaste tú. Nadie sabrá que es tuyo hasta el Día de Reyes.' : 'Está muy bien envuelto. Hasta el Día de Reyes no se sabe de quién es ni qué hay dentro.'}</p>${cuenta}
         ${p.dueno ? '<button class="enlace-quitar" id="v-quitar">Retirar este regalo</button>' : ''}`;
       botonQuitar($('#v-quitar'), g);
     }
@@ -462,26 +465,42 @@ async function tocaRegalo(g) {
     return;
   }
 
-  try {
-    if (!est.contenidos) {
-      const l = await api.abrirRegalos(p.codigo, est.clave);
-      est.contenidos = new Map(l.map(x => [x.id, x]));
-    }
-  } catch (x) { aviso(esc(x.message)); return; }
-  const c = est.contenidos.get(g.id) || {};
+  if (!(await cargaContenidos())) return;
+  const c = est.contenidos.get(g.id) || {}, de = g.de || c.de || '';
   escena.abrir(g.id); marcaAbierto(g.id);
   await espera(650);
   const img = c.imagen && /^data:image\/(jpeg|png|webp);base64,/.test(c.imagen)
-    ? `<img class="foto-regalo" src="${c.imagen}" alt="${g.tipo === 'dibujo' ? 'Dibujo' : 'Foto'} de ${esc(g.de)}">` : '';
-  v.innerHTML = `<span class="etiqueta">De: ${esc(g.de)}</span>${img}${c.texto ? `<div class="carta">${esc(c.texto)}</div>` : ''}<p class="firma">${esc(g.de)}</p>`;
+    ? `<img class="foto-regalo" src="${c.imagen}" alt="${g.tipo === 'dibujo' ? 'Dibujo' : 'Foto'} de ${esc(de)}">` : '';
+  v.innerHTML = `<span class="etiqueta">De: ${esc(de)}</span>${img}${c.texto ? `<div class="carta">${esc(c.texto)}</div>` : ''}<p class="firma">${esc(de)}</p>`;
   abre('#m-ver');
+}
+/** lo de dentro de los regalos (solo el dueño, desde el día 6); de paso, ya se sabe de quién es cada uno */
+async function cargaContenidos() {
+  if (est.contenidos) return true;
+  try {
+    const l = await api.abrirRegalos(est.portal.codigo, est.clave);
+    est.contenidos = new Map(l.map(x => [x.id, x]));
+    for (const g of est.portal.regalos) if (!g.de) g.de = est.contenidos.get(g.id)?.de || null;
+    return true;
+  } catch (x) { aviso(esc(x.message)); return false; }
+}
+/** a las 00:00 del día 6, con el portal abierto: se pregunta otra vez para saber de quién es cada regalo */
+async function refrescaNombres() {
+  const p = est.portal;
+  try {
+    const r = await api.verPortal(p.codigo, est.clave);
+    if (!r || est.portal !== p) return;
+    const m = new Map(r.regalos.map(x => [x.id, x.de]));
+    for (const g of p.regalos) if (!g.de) g.de = m.get(g.id) || null;
+    actualizaPortal();
+  } catch (e) { /* ya se verá al recargar */ }
 }
 /** "Retirar": pide un segundo toque para confirmar (sin ventanitas del navegador) */
 function botonQuitar(b, g) {
   if (!b) return;
   let listo = false;
   b.onclick = async () => {
-    if (!listo) { listo = true; b.textContent = `¿Seguro? Toca otra vez para retirar lo de ${g.de}`; b.classList.add('seguro'); return; }
+    if (!listo) { listo = true; b.textContent = g.de ? `¿Seguro? Toca otra vez para retirar lo de ${g.de}` : '¿Seguro? Toca otra vez para retirarlo'; b.classList.add('seguro'); return; }
     const p = est.portal;
     try {
       await api.quitarRegalo(p.codigo, est.clave, g.id);
@@ -504,8 +523,8 @@ async function tocaBuzon() {
     let txt;
     if (abierto && !p.dueno) txt = `Las cartas son para ${esc(p.nombre)}, y ya las está leyendo.`;
     else if (!n) txt = abierto ? 'Este año no ha llegado ninguna carta.' : `Todavía está vacío. Las cartas se echan aquí, firmadas a mano, y ${esc(p.nombre)} las leerá el ${esc(fechaLarga(abreT))}.`;
-    else txt = `Dentro hay ${cuantas}${mias ? (mias === n ? (n === 1 ? ', la tuya' : ', todas tuyas') : ` (${mias === 1 ? 'una es tuya' : mias + ' son tuyas'})`) : ''}. Se abrirá el ${esc(fechaLarga(abreT))}.`;
-    const lista = p.dueno && !abierto && n ? `<ul class="lista-cartas">${cartas.map(g => `<li><span>De: ${esc(g.de)}</span><button class="enlace-quitar" data-quitar="${esc(g.id)}">Retirar</button></li>`).join('')}</ul>` : '';
+    else txt = `Dentro hay ${cuantas}${mias ? (mias === n ? (n === 1 ? ', la tuya' : ', todas tuyas') : ` (${mias === 1 ? 'una es tuya' : mias + ' son tuyas'})`) : ''}. ${n === 1 ? 'Está cerrada' : 'Están cerradas'}, y hasta el Día de Reyes nadie sabe de quién ${n === 1 ? 'es' : 'son'}. Se abrirá el ${esc(fechaLarga(abreT))}.`;
+    const lista = p.dueno && !abierto && n ? `<ul class="lista-cartas">${cartas.map((g, k) => `<li><span>${g.de ? 'De: ' + esc(g.de) : 'Carta ' + (k + 1)}</span><button class="enlace-quitar" data-quitar="${esc(g.id)}">Retirar</button></li>`).join('')}</ul>` : '';
     v.innerHTML = `<span class="etiqueta">Buzón real</span><h2>Cartas a los Reyes</h2><p class="sub">${txt}</p>
       ${!abierto && n ? `<p class="cuenta">${esc((faltan(abreT, t) || '').replace(/^./, c => c.toUpperCase()))}</p>` : ''}${lista}
       ${!abierto ? '<button class="btn" id="v-escribir">Escribir una carta</button>' : ''}`;
@@ -515,18 +534,13 @@ async function tocaBuzon() {
     abre('#m-ver');
     return;
   }
-  try {
-    if (!est.contenidos) {
-      const l = await api.abrirRegalos(p.codigo, est.clave);
-      est.contenidos = new Map(l.map(x => [x.id, x]));
-    }
-  } catch (x) { aviso(esc(x.message)); return; }
+  if (!(await cargaContenidos())) return;
   let i = Math.max(0, cartas.findIndex(g => !est.abiertos.has(g.id)));
   const pinta = () => {
-    const g = cartas[i], c = est.contenidos.get(g.id) || {};
+    const g = cartas[i], c = est.contenidos.get(g.id) || {}, de = g.de || c.de || '';
     marcaAbierto(g.id);
-    const fir = c.imagen && /^data:image\/(jpeg|png|webp);base64,/.test(c.imagen) ? `<img class="firma-img" src="${c.imagen}" alt="Firma de ${esc(g.de)}">` : '';
-    v.innerHTML = `<span class="etiqueta">Carta ${i + 1} de ${n}</span><div class="carta carta-papel">${esc(c.texto || '')}${fir}<p class="firma">${esc(g.de)}</p></div>
+    const fir = c.imagen && /^data:image\/(jpeg|png|webp);base64,/.test(c.imagen) ? `<img class="firma-img" src="${c.imagen}" alt="Firma de ${esc(de)}">` : '';
+    v.innerHTML = `<span class="etiqueta">Carta ${i + 1} de ${n}</span><div class="carta carta-papel">${esc(c.texto || '')}${fir}<p class="firma">${esc(de)}</p></div>
       ${n > 1 ? `<div class="lector-nav"><button class="btn claro" data-i="-1" ${i ? '' : 'disabled'}>Anterior</button><span>${i + 1} / ${n}</span><button class="btn claro" data-i="1" ${i < n - 1 ? '' : 'disabled'}>Siguiente</button></div>` : ''}`;
     $$('#v-cuerpo [data-i]').forEach(b => b.onclick = () => { i = Math.min(n - 1, Math.max(0, i + +b.dataset.i)); pinta(); });
   };
@@ -589,8 +603,10 @@ const eleccion = {
 };
 let pizarra, pluma, vista, faseActual = 1;
 const esCarta = () => borrador.tipo === 'carta';
+let ultimoCofre = 'dibujo';
 function eligeTipo(tipo) {
   borrador.tipo = tipo;
+  if (tipo !== 'carta') ultimoCofre = tipo;
   $$('.seg').forEach(x => x.classList.toggle('activo', x.dataset.tipo === tipo));
   $$('.tipo').forEach(x => x.hidden = x.dataset.tipo !== tipo);
   $('.nota-img').hidden = tipo === 'carta';
@@ -681,7 +697,8 @@ function fase(n) {
     vista.pon(borrador); vista.sigue();
   } else if (vista) vista.para();
   if (n === 3) {
-    $('#r-t-fase3').textContent = esCarta() ? 'Irá en el remite, junto a tu firma.' : 'Aparecerá en la etiqueta del cofre.';
+    $('#r-t-fase3').textContent = esCarta() ? 'Irá en el remite, junto a tu firma. Es sorpresa: nadie lo verá hasta el Día de Reyes.'
+      : 'Irá en la etiqueta del cofre. Es sorpresa: nadie lo verá hasta el Día de Reyes.';
     $('#r-enviar').textContent = esCarta() ? 'Echarla al buzón' : 'Dejarlo en el portal';
     setTimeout(() => $('#r-de').focus(), 50);
   }

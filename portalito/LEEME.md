@@ -37,6 +37,25 @@ Sorpresas que nadie sabe hasta que pasan:
    Cuando tengas la dirección final, pon en `index.html` la dirección completa de `og.jpg` en `og:image`, porque WhatsApp la
    necesita para la vista previa.
 
+### Publicarlo en un repositorio propio de GitHub
+1. El contenido de esta carpeta va en la raíz del repositorio (con `index.html` arriba del todo). El repositorio tiene que
+   ser **público**: GitHub Pages gratis no publica repositorios privados.
+2. *Settings → Pages*: «Deploy from a branch», rama `main`, carpeta `/ (root)`. El archivo `.nojekyll` hace que GitHub
+   sirva los archivos tal cual.
+3. Con dominio propio (por ejemplo portalito.es): escríbelo en *Settings → Pages → Custom domain*. En la web donde
+   compraste el dominio, añade cuatro registros `A` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y
+   `185.199.111.153`, y un `CNAME` de `www` a `tuusuario.github.io`. Cuando GitHub lo compruebe, marca *Enforce HTTPS*.
+   Conviene también verificar el dominio en los ajustes de tu cuenta (*Settings → Pages → Add a domain*).
+4. Ojo: en una cuenta cuya web principal ya usa un dominio (como la de Menudo), un repositorio nuevo sin dominio propio
+   saldría en `ese-dominio/nombre-del-repositorio`.
+
+### Que Supabase no se duerma
+Los proyectos gratis de Supabase se ponen en pausa tras una semana casi sin uso, y Portalito solo se usa en Navidad.
+La tarea `.github/workflows/despierta.yml` le hace una pregunta pequeñita cada tres días (busca un portal que no existe)
+y, si el repositorio lleva más de 45 días sin cambios, apunta la fecha en `.github/latido.txt` para que GitHub no apague
+la tarea. Funciona sola en cuanto el repositorio está en GitHub; se puede lanzar a mano en *Actions → Despertar Supabase*.
+Si aun así se duerme: entra en supabase.com, abre el proyecto y pulsa **Restore** (tarda unos minutos y no se pierde nada).
+
 Si `config.js` no tiene URL o clave, la app funciona en **modo prueba**: todo se guarda solo en ese navegador.
 
 **Antes de lanzar:**
@@ -53,6 +72,8 @@ Con `simulador: true` en `config.js` (solo en modo prueba) sale un panel «Prueb
 (`hoy` solo funciona en modo prueba: en el modo real manda la hora del servidor, así nadie hace trampas cambiando el reloj del móvil).
 
 ## Seguridad y privacidad
+- **Es sorpresa**: hasta el 6 de enero nadie ve qué hay dentro de cada carta o cofre, ni de quién es. Tampoco el dueño:
+  la base de datos no devuelve los nombres hasta ese día.
 - No hay registro. Quien crea un portal recibe un **código de acceso** tipo `ABCD-EFGH`, que se guarda en su navegador.
   Para entrar desde otro móvil: «¿Ya tienes un portal? Entra con tu código» → código del portal + código de acceso
   (da igual mayúsculas, minúsculas o el guion). En la base de datos solo se guarda su huella sha256.
