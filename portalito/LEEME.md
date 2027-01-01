@@ -23,13 +23,19 @@ Sorpresas que nadie sabe hasta que pasan:
   (Muuu, Hiii-aaa, Beee, Grrrumf) y el corderito del pastorcillo bala.
 - **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña
   su regalo, y en el buzón se leen las cartas una a una, con su firma.
+- En la portada, los Reyes siguen en el portal hasta el domingo siguiente a Reyes (el Bautismo del Señor). El lunes
+  emprenden el viaje del año que viene. Dentro de cada portal se quedan con los regalos hasta que el portal se borra
+  (90 días después, a primeros de abril).
+- Un portal creado el mismo 6 de enero o después se abre el 6 de enero del año siguiente, y al crearlo se avisa.
 
 ## Ponerlo en marcha (una sola vez)
 1. Entra en Supabase → tu proyecto (puede ser el mismo de Menudo: aquí todo va en tablas `pt_...`) → **SQL Editor → New query**.
 2. Pega todo `supabase.sql` y pulsa **Run**. Se puede volver a ejecutar sin miedo si algún día lo cambiamos.
 3. `config.js` ya tiene la URL y la clave publishable de Menudo. Si usas otro proyecto, cámbialas ahí
    (nunca la clave secret ni la service_role).
-4. Con la web publicada en GitHub Pages queda en `https://menudomenu.eu/portalito/`.
+4. La carpeta es una web estática: se puede publicar en GitHub Pages, Netlify o Cloudflare Pages, con o sin dominio propio.
+   Cuando tengas la dirección final, pon en `index.html` la dirección completa de `og.jpg` en `og:image`, porque WhatsApp la
+   necesita para la vista previa.
 
 Si `config.js` no tiene URL o clave, la app funciona en **modo prueba**: todo se guarda solo en ese navegador.
 
@@ -79,9 +85,10 @@ Con `simulador: true` en `config.js` (solo en modo prueba) sale un panel «Prueb
   caben unos 4000–6000 regalos con imagen; las cartas ocupan mucho menos (~15 KB).
   Si se queda corto: pasar a Supabase Pro, mover las imágenes a Supabase Storage o borrar cada febrero los portales del año anterior.
 
-## Ko-fi
-`config.js` ya tiene `kofi: "menudomenu"`: abajo del todo sale «¿Te gusta Portalito? Invítame a un café»,
-en la portada y en cada portal. Para otro usuario, cámbialo ahí; vacío (`""`) lo oculta.
+## Donativos (Ko-fi o Buy Me a Coffee)
+`kofi` en `config.js` está vacío, así que no sale el botón. Para que salga «¿Te gusta Portalito? Invítame a un café»,
+pon un usuario de Ko-fi (`"portalito"`) o el enlace entero (`"https://ko-fi.com/portalito"` o
+`"https://buymeacoffee.com/portalito"`). La página legal nombra la plataforma que pongas.
 
 ## Archivos
 - `index.html`, `css/estilo.css` → la página.

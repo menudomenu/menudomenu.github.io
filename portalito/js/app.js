@@ -80,8 +80,10 @@ async function inicio() {
     return;
   }
   if (DEMO) $('#modo-prueba').hidden = false;
-  const kofi = CFG.kofi !== undefined ? CFG.kofi : 'menudomenu';
-  if (/^[A-Za-z0-9_]{2,40}$/.test(kofi || '')) $$('[data-kofi]').forEach(a => { a.href = 'https://ko-fi.com/' + kofi; a.hidden = false; });
+  const kofi = String(CFG.kofi || '').trim();
+  const donar = /^[A-Za-z0-9_]{2,40}$/.test(kofi) ? 'https://ko-fi.com/' + kofi
+    : /^https:\/\/(www\.)?(ko-fi\.com|buymeacoffee\.com)\/[A-Za-z0-9_]{2,40}\/?$/.test(kofi) ? kofi : '';
+  if (donar) $$('[data-kofi]').forEach(a => { a.href = donar; a.hidden = false; });
   escena.alTocar(tocaRegalo);
   escena.alPasar(pasaRegalo);
   escena.alFigura(bocadillo);
@@ -122,10 +124,24 @@ async function ruta() {
   else portada();
 }
 
+/** los Reyes de la portada: los de este año se quedan en el portal hasta el domingo siguiente al 6 de enero
+    (el Bautismo del Señor, cuando acaba la Navidad); el lunes ya emprenden el viaje del año que viene */
 function proximoReyes() {
   const y = new Date(ahora()).getFullYear();
-  const este = new Date(y, 0, 6).getTime();
+  const este = new Date(y, 0, 6).getTime(), domingo = (7 - new Date(y, 0, 6).getDay()) % 7 || 7;
+  return ahora() < este + (domingo + 1) * DIA ? este : new Date(y + 1, 0, 6).getTime();
+}
+/** el Día de Reyes en que se abriría un portal creado ahora (igual que en el servidor: el mismo día 6 ya cuenta el del año que viene) */
+function abreNuevo() {
+  const y = new Date(ahora()).getFullYear(), este = new Date(y, 0, 6).getTime();
   return ahora() < este ? este : new Date(y + 1, 0, 6).getTime();
+}
+function pintaAbreNuevo() {
+  const a = abreNuevo(), y = new Date(ahora()).getFullYear(), esteAnio = new Date(a).getFullYear() === y;
+  const dias = Math.max(0, Math.ceil((a - ahora()) / DIA));
+  $('#v-abre').textContent = esteAnio
+    ? `Se abrirá el 6 de enero, Día de Reyes (${dias <= 1 ? 'mañana' : 'dentro de ' + dias + ' días'}).`
+    : `Los Reyes de este año ya han pasado: tu portal se abrirá el 6 de enero de ${new Date(a).getFullYear()}.`;
 }
 
 function portada() {
@@ -142,7 +158,7 @@ function portada() {
 }
 
 function preparaFormularios() {
-  $('#b-crear').addEventListener('click', () => { abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); });
+  $('#b-crear').addEventListener('click', () => { pintaAbreNuevo(); abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); });
   $('#i-nombre').addEventListener('input', e => { $('#v-nombre').textContent = 'Portal de ' + (e.target.value.trim() || 'Lucía'); });
   const acepto = $('#i-acepto');
   acepto.addEventListener('invalid', () => acepto.setCustomValidity('Marca la casilla para abrir tu portal'));
@@ -157,7 +173,9 @@ function preparaFormularios() {
       const r = await api.crearPortal(nombre);
       guardaMio(r);
       est.clave = r.clave;
-      if (!RUTA_HASH) history.pushState(null, '', enlacePortal(r.codigo));
+      // la dirección apunta al portal nuevo (en la versión de prueba, en el #, sin disparar otra carga)
+      if (RUTA_HASH) { try { history.replaceState(null, '', enlacePortal(r.codigo)); } catch (e) { /* */ } }
+      else history.pushState(null, '', enlacePortal(r.codigo));
       cierra('#m-crear');
       await cargaPortal(r.codigo);
       setTimeout(() => compartir(true), 900);
@@ -228,7 +246,8 @@ function preparaBorrar() {
       ls.del('portalito-abiertos-' + p.codigo); ls.del('portalito-reyes-' + p.codigo);
       cierra('#m-compartir');
       est.portal = null; est.clave = null;
-      if (RUTA_HASH) location.hash = ''; else history.pushState(null, '', './');
+      if (RUTA_HASH) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
+      else history.pushState(null, '', './');
       await ruta();
       aviso('Tu portal y sus regalos se han borrado', { ms: 3200 });
     } catch (x) { aviso(x.message || 'No se ha podido borrar. Prueba otra vez.', { ms: 3600 }); }
@@ -288,7 +307,7 @@ function actualizaPortal(primera = false) {
   const nc = p.regalos.filter(g => g.tipo === 'carta').length, nr = n - nc;
   const regalos = [nr ? (nr === 1 ? '1 cofre' : `${nr} cofres`) : '', nc ? (nc === 1 ? '1 carta' : `${nc} cartas`) : ''].filter(Boolean).join(' y ') || 'ningún regalo aún';
   $('#p-info').textContent = abierto
-    ? `Ya es Día de Reyes · ${regalos}`
+    ? `${t < abreT + DIA ? 'Ya es Día de Reyes' : `Los Reyes pasaron el ${fechaLarga(abreT)}`} · ${regalos}`
     : `Se abre el ${fechaLarga(abreT)} · ${faltan(abreT, t)} · ${regalos}`;
   escena.setViaje(viaje(abreT, t));
 
@@ -784,10 +803,10 @@ async function preparaEjemplo() {
 
 // ---------- (solo prueba) viajar en el tiempo ----------
 function preparaSimulador() {
-  const y = new Date(ahora()).getFullYear(), m = new Date(ahora()).getMonth();
-  const anio = m === 0 ? y : y + 1;                   // los Reyes que vienen
-  const dias = [['Hoy', null], ['2 ene', `${anio}-01-02T12:00:00`], ['3 ene · Melchor', `${anio}-01-03T12:00:00`], ['4 ene · Gaspar', `${anio}-01-04T12:00:00`],
-    ['5 ene · Baltasar', `${anio}-01-05T12:00:00`], ['5 ene, 23:59', `${anio}-01-05T23:59:30`], ['6 ene · Reyes', `${anio}-01-06T10:00:00`]];
+  // los Reyes del portal que estás mirando; en la portada, los próximos (contando el propio día 6)
+  const anioReyes = () => new Date((est.portal ? Date.parse(est.portal.abre) : proximoReyes()) + DIA / 2).getFullYear();
+  const dias = [['Hoy', null], ['2 ene', '01-02T12:00:00'], ['3 ene · Melchor', '01-03T12:00:00'], ['4 ene · Gaspar', '01-04T12:00:00'],
+    ['5 ene · Baltasar', '01-05T12:00:00'], ['5 ene, 23:59', '01-05T23:59:30'], ['6 ene · Reyes', '01-06T10:00:00']];
   const caja = document.createElement('div');
   caja.className = 'simulador';
   const horas = [['Amanecer', 8.5], ['Mediodía', 13], ['Atardecer', 18.35], ['Noche', 23]];
@@ -806,7 +825,7 @@ function preparaSimulador() {
       return;
     }
     const b = e.target.closest('[data-i]'); if (!b) return;
-    const f = dias[+b.dataset.i][1];
+    const f = dias[+b.dataset.i][1] && `${anioReyes()}-${dias[+b.dataset.i][1]}`;
     simulaDia(f ? Date.parse(f) : Date.now());
     $$('.sim-dias button').forEach(x => x.classList.toggle('activo', x === b));
     est.contenidos = null;

@@ -23,25 +23,25 @@
   <p class="fecha">Última actualización: 1 de enero de 2027</p>
 
   <nav class="indice" aria-label="En esta página">
-    <a href="#aviso">Aviso legal</a><a href="#privacidad">Privacidad</a><a href="#condiciones">Condiciones de uso</a>
+    <a href="#aviso">Quién está detrás</a><a href="#privacidad">Privacidad</a><a href="#condiciones">Condiciones de uso</a>
     <a href="#cookies">Cookies</a><a href="#accesibilidad">Accesibilidad</a><a href="#licencias">Licencias</a>
   </nav>
 
   <section id="aviso">
-    <h2>Aviso legal</h2>
-    <p>Portalito no es una empresa ni vende nada. Lo hace una persona, por gusto.</p>
+    <h2>Quién está detrás</h2>
+    <p>Portalito no es una empresa ni vende nada. Lo hace una persona, por gusto. Si tienes cualquier duda, o ves algo que no debería estar, escribe y se mira.</p>
     <dl class="datos">
       <dt>Titular</dt><dd data-cfg="titular" data-falta="tu nombre y apellidos"></dd>
       <dt data-si="nif">NIF</dt><dd data-cfg="nif" data-si="nif"></dd>
       <dt>Contacto</dt><dd data-cfg="contacto" data-falta="un email de contacto"></dd>
-      <dt>Web</dt><dd>menudomenu.eu/portalito</dd>
+      <dt>Web</dt><dd data-web></dd>
     </dl>
   </section>
 
   <section id="privacidad">
     <h2>Privacidad</h2>
     <h3>Quién se ocupa de tus datos</h3>
-    <p>El responsable es el titular que aparece en el aviso legal. Para cualquier cosa sobre tus datos, escribe a <span data-cfg="contacto" data-falta="un email de contacto"></span>.</p>
+    <p>El responsable es la persona que aparece en «Quién está detrás». Para cualquier cosa sobre tus datos, escribe a <span data-cfg="contacto" data-falta="un email de contacto"></span>.</p>
 
     <h3>Qué guardamos</h3>
     <div class="tabla"><table>
@@ -62,13 +62,13 @@
     <p>Hasta el 6 de enero los regalos no se le enseñan a nadie, ni siquiera al dueño del portal. Desde ese día, solo a quien tenga el código de acceso. Quien visita un portal solo ve los cofres cerrados y los nombres de las etiquetas. Como responsable, el titular tiene acceso técnico a la base de datos para mantenerla. No mira el contenido de los regalos, salvo que haga falta para atender una denuncia o lo exija la ley.</p>
 
     <h3>Cuánto tiempo</h3>
-    <p>Hasta que el dueño retire un regalo o borre su portal. Si no lo hace, <b>el portal y todos sus regalos se borran solos 90 días después de su Día de Reyes</b>.</p>
+    <p>Hasta que el dueño retire un regalo o borre su portal. Si no lo hace, <b>el portal y todos sus regalos se borran solos 90 días después de su Día de Reyes</b>, a primeros de abril. Así hay tiempo de sobra para volver a verlos; siempre es después del Miércoles de Ceniza.</p>
 
     <h3>Con quién se comparten</h3>
     <ul>
       <li><b>Supabase</b> (Estados Unidos) guarda la base de datos por encargo nuestro.</li>
-      <li><b>GitHub Pages</b> (GitHub, Estados Unidos) aloja la web. Ve la IP de cada visita.</li>
-      <li><b>Ko-fi</b> (Reino Unido), solo si pulsas «Invítame a un café» y decides donar. A partir de ahí se aplica su propia política.</li>
+      <li><b data-aloja>GitHub Pages (GitHub, Estados Unidos)</b> aloja la web. Ve la IP de cada visita.</li>
+      <li data-si="kofi"><b data-plataforma>Ko-fi</b>, solo si pulsas «Invítame a un café» y decides donar. A partir de ahí se aplica su propia política.</li>
     </ul>
     <p>Cuando los datos salen de la Unión Europea, lo hacen con las garantías que pide el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea. No se los damos a nadie más, salvo que lo exija la ley.</p>
 
@@ -90,8 +90,8 @@
   <section id="condiciones">
     <h2>Condiciones de uso</h2>
     <h3>Qué es y cuánto cuesta</h3>
-    <p>Portalito es gratis. No hay pagos dentro de la app ni suscripciones, y no hace falta crear una cuenta. El botón «Invítame a un café» lleva a Ko-fi para hacer un donativo, si quieres. El donativo es voluntario y no desbloquea nada. El pago lo gestiona Ko-fi.</p>
-    <p><b>Devoluciones:</b> como no se vende nada, no hay productos que devolver. Si te has equivocado al donar, escríbenos y lo vemos.</p>
+    <p>Portalito es gratis. No hay pagos dentro de la app ni suscripciones, y no hace falta crear una cuenta.</p>
+    <p data-si="kofi">El botón «Invítame a un café» lleva a <span data-plataforma>Ko-fi</span> para hacer un donativo, si quieres. El donativo es voluntario y no desbloquea nada. El pago lo gestiona esa plataforma. Como no se vende nada, no hay productos que devolver: si te has equivocado al donar, escribe y se mira.</p>
 
     <h3>Qué se puede dejar</h3>
     <p>Cartas, dibujos y fotos con buena intención. No se permite:</p>
@@ -130,7 +130,7 @@
         <tr><td><code>portalito-demo-v1</code></td><td>Solo en el modo prueba: los portales de prueba</td></tr>
       </tbody>
     </table></div>
-    <p>Estos datos no salen de tu navegador y duran hasta que los borres. Como hacen falta para el servicio que pides, no necesitan tu permiso (artículo 22.2 de la LSSI). Puedes borrarlos desde los ajustes de tu navegador, con la opción de borrar los datos del sitio. Antes, guarda el código de tu portal para no perder el acceso. Si pulsas en Ko-fi o en WhatsApp, pasas a sus webs, que tienen sus propias cookies.</p>
+    <p>Estos datos no salen de tu navegador y duran hasta que los borres. Como hacen falta para el servicio que pides, no necesitan tu permiso (artículo 22.2 de la LSSI). Puedes borrarlos desde los ajustes de tu navegador, con la opción de borrar los datos del sitio. Antes, guarda el código de tu portal para no perder el acceso. Si pulsas en «Enviar por WhatsApp»<span data-si="kofi"> o en «Invítame a un café»</span>, pasas a otra web, que tiene sus propias cookies.</p>
   </section>
 
   <section id="accesibilidad">

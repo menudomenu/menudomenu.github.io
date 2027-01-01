@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Portalito · Déjame un regalo en mi portal">
 <meta property="og:description" content="Deja una carta, un dibujo o una foto junto al pesebre. Se abrirá el 6 de enero, Día de Reyes.">
-<meta property="og:image" content="https://menudomenu.eu/portalito/og.jpg">
+<meta property="og:image" content="og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fuentes/fuentes.css">
@@ -48,7 +48,7 @@
       <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       ¿Te gusta Portalito? <span>Invítame a un café</span>
     </a>
-    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#condiciones">Condiciones</a><a href="legal.html#aviso">Aviso legal</a></nav>
+    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html">Privacidad y condiciones</a></nav>
   </div>
 </main>
 
@@ -69,7 +69,7 @@
       <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       ¿Te gusta Portalito? <span>Invítame a un café</span>
     </a>
-    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#condiciones">Condiciones</a><a href="legal.html#aviso">Aviso legal</a></nav>
+    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html">Privacidad y condiciones</a></nav>
   </div>
 </section>
 
@@ -89,6 +89,7 @@
   <form id="f-crear" autocomplete="off">
     <label class="campo"><span>Tu nombre</span><input id="i-nombre" maxlength="40" placeholder="Lucía" required></label>
     <p class="vista-nombre">Se llamará <em id="v-nombre">Portal de Lucía</em></p>
+    <p class="vista-abre" id="v-abre"></p>
     <label class="casilla"><input type="checkbox" id="i-acepto" required><span>He leído las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones</a> y la <a href="legal.html#privacidad" target="_blank" rel="noopener">privacidad</a>, y tengo 14 años o más (o me ayuda un adulto).</span></label>
     <p class="error" id="e-crear" hidden></p>
     <button class="btn ancho" type="submit">Abrir mi portal</button>
@@ -222,8 +223,8 @@
     <li>Lo que hay dentro no se le enseña a nadie, ni siquiera a ti, hasta <b>el 6 de enero</b>. Ese día se abren todos.</li>
     <li>Y fíjate en la arena estos días: dicen que hay unos camellos siguiendo la estrella.</li>
   </ol>
-  <p class="nota">Gratis, sin registro y sin anuncios. Las imágenes se reducen para que ocupen poco. Quien abre un portal puede retirar los regalos que no le gusten, o borrar el portal entero. Tres meses después del Día de Reyes, los portales se borran solos.</p>
-  <p class="nota"><a href="legal.html#privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="legal.html#condiciones" target="_blank" rel="noopener">Condiciones de uso</a> · <a href="legal.html#aviso" target="_blank" rel="noopener">Aviso legal</a> · <a href="legal.html#cookies" target="_blank" rel="noopener">Cookies</a></p>
+  <p class="nota">Gratis, sin registro y sin anuncios. Las imágenes se reducen para que ocupen poco. Quien abre un portal puede retirar los regalos que no le gusten, o borrar el portal entero. Los regalos se quedan en el portal hasta primeros de abril. Después, el portal se borra solo.</p>
+  <p class="nota"><a href="legal.html#privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="legal.html#condiciones" target="_blank" rel="noopener">Condiciones de uso</a> · <a href="legal.html#aviso" target="_blank" rel="noopener">Quién está detrás</a> · <a href="legal.html#cookies" target="_blank" rel="noopener">Cookies</a></p>
 </dialog>
 
 <div id="globo" class="globo" hidden></div>

@@ -245,7 +245,8 @@ export function crearEscena(canvas) {
   mundo.add(isla());
   const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); mundo.add(port);
   const ALTO_ESTRELLA = ALTO_PORTAL + 4.68;
-  const est = estrella(); est.position.set(0, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
+  // la cola pesa a la derecha: la estrella se corre un poco a la izquierda para que el conjunto quede centrado sobre el tejado
+  const est = estrella(); est.position.set(PORTAL.x - 0.42, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
   const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja', -1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', -1]];

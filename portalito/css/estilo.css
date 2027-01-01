@@ -122,7 +122,8 @@ dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 1.85rem; lin
 .campo input:focus, .nota-img input:focus { border-color: var(--tinta); background: #fff; }
 .ayuda { font-size: .84rem; color: var(--suave); margin: 0 0 18px; line-height: 1.45; }
 .ayuda code { font-family: var(--sans); background: var(--campo); padding: 3px 8px; border-radius: 8px; font-size: .82rem; }
-.vista-nombre { color: var(--suave); font-size: .9rem; margin: 4px 0 22px; }
+.vista-nombre { color: var(--suave); font-size: .9rem; margin: 4px 0 6px; }
+.vista-abre { color: var(--suave); font-size: .86rem; margin: 0 0 18px; }
 .vista-nombre em { font-family: var(--serif); font-style: italic; color: var(--tinta); font-size: 1.1rem; }
 .nota { font-size: .84rem; color: var(--suave); text-align: center; margin: 12px 0 0; }
 .error { color: #9e3b35; font-size: .9rem; margin: 6px 0 14px; }
