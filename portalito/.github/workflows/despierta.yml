@@ -38,7 +38,10 @@ jobs:
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST "${url%/}/rest/v1/rpc/pt_ver_portal" \
             -H "apikey: $key" "${auth[@]}" -H 'Content-Type: application/json' -d '{"codigo":"despierta"}')
           echo "Supabase responde: $code"
-          if [ "$code" != 200 ]; then
+          if [ "$code" = 404 ]; then
+            echo "::error::Supabase está despierto, pero no encuentra las funciones de Portalito: pega supabase.sql en su SQL Editor y pulsa Run."
+            exit 1
+          elif [ "$code" != 200 ]; then
             echo "::error::Supabase no responde bien ($code). Mira en supabase.com si el proyecto está en pausa y pulsa «Restore»."
             exit 1
           fi
